@@ -3,7 +3,7 @@
 Format: decision — reason — source. Dates are those of the evidence; original discussion dates are mostly [?].
 
 ## Accepted
-- GUI (C++/Qt) + separate Python engine over QProcess/NDJSON — keeps image logic out of C++, enables later packaging swap. [V docs/ARCHITECTURE.md]
+- GUI (C++/Qt) + separate Python engine over QProcess/NDJSON — keeps image logic out of C++, enables later packaging swap. [V CLAUDE.md, ARCHITECTURE.md]
 - Header-only metadata reads (no pixel decode) for analysis. [V]
 - Per-image problems are data (`status != "ok"`), not job failures; absent metadata = null, never 0. [V ROADMAP]
 - Protocol stays v1; new commands additive. [V]
@@ -13,7 +13,7 @@ Format: decision — reason — source. Dates are those of the evidence; origina
 - Duplicates: detect and compare only; SQLite fingerprint cache keyed by path/size/mtime. [V]
 - Brand name RESORA; repo, packages and exe file name keep the old name (`ImageResolutionAnalyzer.exe`) on purpose. [V CLAUDE.md]
 - `main.py` is a legacy prototype: do not extend/modify; `image_analyzer.py` must not return. [U][V]
-- Milestone records in `docs/MILESTONE.md` only after real evidence; unverified work stays NOT FINISHED. [V]
+- Milestone records only after real evidence; unverified work stays NOT FINISHED. [V] (Originally in `docs/MILESTONE.md`, which was removed in `476ba09`; the record now lives in `MILESTONES.md` and `implement.md`.)
 
 ## Rejected
 - Splash screen; Qt Charts; Matplotlib; Windows/Fluent stock look; light theme. (reasons in DESIGN_MEMORY.md)
@@ -37,8 +37,8 @@ Reasons behind some earlier choices (e.g. why phase rail structure) were presuma
 
 ## 2026-11-08 `.resora` container in C++/Qt Core [U]
 - [U] Phase 1 of the `.resora` dashboard export (see root `implement.md`): the open C++ vs Python question is resolved in favour of C++ with Qt Core. Reasons: dashboard state, thumbnails and QSaveFile atomicity are GUI-side (no IPC); Qt Core covers streaming, atomic replace and SHA-256; byte hashing is not image analysis; separate Qt-Core-only library `resora_format` keeps it independent of dashboard UI.
-- [V] Format choices (mine, within the brief): little-endian, SHA-256 everywhere, 64-byte header, 128-byte fixed directory entries, 96-byte trailer, flat ids `[a-z0-9][a-z0-9_-]{0,62}`, uncompressed in v1 (zlib code reserved). Spec: docs/RESORA_FORMAT.md.
-- [V] Whole-file hash = SHA-256 over `[0, N-40)` (excludes its own field and end magic; non-circular, no zero-fill). JSON schemas are documentation-only JSON Schema files in `docs/schemas/resora/` (user review 2026-11-08).
+- [V] Format choices (mine, within the brief): little-endian, SHA-256 everywhere, 64-byte header, 128-byte fixed directory entries, 96-byte trailer, flat ids `[a-z0-9][a-z0-9_-]{0,62}`, uncompressed in v1 (zlib code reserved). Spec was `docs/RESORA_FORMAT.md`, removed in `476ba09` (recover via git history).
+- [V] Whole-file hash = SHA-256 over `[0, N-40)` (excludes its own field and end magic; non-circular, no zero-fill). The JSON schemas in `docs/schemas/resora/` were removed in `476ba09` too; recover via git history if needed.
 
 ## 2026-11-08 Bundled export design [V]
 - Exporter lives in `resora_format`, UI-independent. Source identity (SHA-256+size+mtime) taken in a validation pass; write goes to a temp sibling, is re-verified with the Reader, then swapped in. Compression stays unimplemented (code 0). Writer got an additive progress/cancel callback (justified by the cancel requirement; no format change). Destination equal to a source image is rejected. 2026-11-08 [U review]: the two-rename swap was rejected as not crash-safe; finalization is now `destinationfinalizer.*` (`MoveFileExW` for new, `ReplaceFileW` with backup for existing, retry on sharing violations, `rename(2)` elsewhere); the previous destination is never deleted before success. Same day, after a second review: failure handling must not assume ReplaceFileW keeps original names (1177 moves the replaced file to the backup name); the finalizer observes file state, restores only via non-overwriting move, and on any uncertainty preserves every file (`NeedsAttention`, `keepTemp`) instead of deleting.
@@ -47,7 +47,7 @@ Reasons behind some earlier choices (e.g. why phase rail structure) were presuma
 - User review: hashing sources once misses a same-size edit with restored mtime. Decision: `exportLinked` rehashes every source right before finalizing and compares size + SHA-256 with validation values; mismatch -> `Changed`, destination preserved; cancellable; progress stays monotonic, 1000 only after finalize. Bundled unchanged.
 
 ## 2026-11-08 Linked export path policy [V]
-- Linked references: absolute path first, then `relative_path` against an explicit base (`folder` image root or `document` folder, only when chosen); never assume the .resora folder is the image folder; relative path only when inside the base (no `..`); identity (size + SHA-256) always decides; duplicate file names flagged, never used as ids. Header flags stay 0 (mode lives in the manifest). Details: docs/RESORA_FORMAT.md.
+- Linked references: absolute path first, then `relative_path` against an explicit base (`folder` image root or `document` folder, only when chosen); never assume the .resora folder is the image folder; relative path only when inside the base (no `..`); identity (size + SHA-256) always decides; duplicate file names flagged, never used as ids. Header flags stay 0 (mode lives in the manifest). Details: git history of `docs/RESORA_FORMAT.md` (removed in `476ba09`).
 
 
 ## 2026-11-08 `.resora` Phase 4 decisions [V]
@@ -79,15 +79,16 @@ Reasons behind some earlier choices (e.g. why phase rail structure) were presuma
 - Why: audit found automatic SMB access and a weakly-checked recursive delete. How to apply: new path-taking code must call `isLocalAbsolutePath`; never `removeRecursively` on cache folders.
 
 ## 2026-11-12 Mapped drives and cache race (audit) [V][U-requested policy]
-- Decision: reject remote drive letters via local DOS-device table (no remote I/O); document that local symlinks/junctions to network locations are not detected (OneDrive reparse points rule out blanket rejection). Cache deletion holds a no-share-delete, reparse-aware handle (`DirLock`) from validation to rmdir; guarantee and residual local-attacker window are documented in docs/RESORA_FORMAT.md. Rejected: ACL/ownership hardening and handle-based NtDeleteFile (fragile, no benefit vs same-user attacker). Pending cleanup UI deferred; startup sweep accepted as fallback.
+- Decision: reject remote drive letters via local DOS-device table (no remote I/O); document that local symlinks/junctions to network locations are not detected (OneDrive reparse points rule out blanket rejection). Cache deletion holds a no-share-delete, reparse-aware handle (`DirLock`) from validation to rmdir; guarantee and residual local-attacker window were documented in `docs/RESORA_FORMAT.md` (removed in `476ba09`). Rejected: ACL/ownership hardening and handle-based NtDeleteFile (fragile, no benefit vs same-user attacker). Pending cleanup UI deferred; startup sweep accepted as fallback.
 
 ## LIAS local automation/knowledge system (2026-11-12)
 - [U] User approved building LIAS in `.claude/lias/` (+ `.claude/settings.json` hook, `.claude/skills/lias`). Stage 3 core implemented and unit-tested (29 tests); separate from `.claude/memory/`. Not yet verified in a live Claude session; no credit-savings claims. See `.claude/lias/docs/README.md`.
 - [V] LIAS Stage 4 headless live tests (2026-11-12): skill auto-discovery, hook retrieval, store, unknown-fact all worked; cost benefit unproven (n=1). Desktop-app behaviour not tested.
 
 ## 2026-11-12 Application-level cache cleanup ownership [V][U-requested]
-- Decision: failed cache-folder removals are owned by one shared `dashboard::CacheCleanupManager` (MainWindow member, shared with every Session and the Open dialog's worker session), not by each `Session`. Retry is a single synchronous pass at dashboard replacement, reset points, Open dialog close and shutdown; there is no timer and no UI.
+- Decision: failed cache-folder removals are owned by one shared `dashboard::CacheCleanupManager` (now at `scripts/gui/{include,src}/backend/workflow/cachecleanupmanager.*`; MainWindow member, shared with every Session and the Open dialog's worker session), not by each `Session`. Retry is a single synchronous pass at dashboard replacement, reset points, Open dialog close and shutdown; there is no timer and no UI.
 - Rules: every retry goes through `resora::closeDocument` (full ownership check, pid rule); refused or locked folders stay pending untouched; duplicates ignored by cleaned path. The list is in-memory; the startup sweep remains the cross-run fallback.
 - Why: the per-Session list was destroyed with the Session on replacement and on worker-thread failure, so the sweep was the only recovery. How to apply: new code that drops a Session must do so through MainWindow's owner (or pass the shared pointer); never add a global cleanup list.
 
 - [U] 2026-11-22: `include/widgets|backend` and `src/widgets|backend` split into category subfolders (widgets: charts, controls, dialogs, panels, chrome, analytics, comparison, insights, duplicates; backend: process, dashboard, features, workflow). Includes are now `"widgets/<cat>/x.h"`, `"backend/<cat>/x.h"`. Supersedes the flat layout above. Build + 21 ctest pass (automated); no manual GUI check.
+- [V] 2026-12-23 memory audit: the `docs/` folder no longer exists (removed in `476ba09`); cited `docs/` paths above are historical. Source-path mentions in older entries (e.g. the flat `scripts/gui/include/...` layout) are superseded by the 2026-11-22 subfolder split.

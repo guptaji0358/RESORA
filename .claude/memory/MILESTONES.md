@@ -1,4 +1,4 @@
-# Milestones (status as recorded in docs/MILESTONE.md; evidence stays there)
+# Milestones (status as last recorded; `docs/MILESTONE.md` was removed in `476ba09`, so evidence now lives in `implement.md`, `commit.txt` and git history)
 
 | Milestone | Status | Automated evidence [R] | Manual check |
 |---|---|---|---|
@@ -15,7 +15,10 @@
 | Independent feature organization (ToolRail, 2026-11-07) | NOT FINISHED | ctest 12/12, py tests pass | Not done |
 | Fix: Duplicates page layout (2026-11-07) | NOT FINISHED | ctest 12/12; hosted-page renders inspected at 1180x800 and 960x640 (sample data) | Awaiting user review |
 
-Roadmap (docs/ROADMAP.md): all four features implemented, 2–4 awaiting review. Next milestone: none approved [U: don't start before approval].
+Roadmap (removed `docs/ROADMAP.md`): all four features implemented, 2–4 awaiting review. Next milestone: none approved [U: don't start before approval].
+
+| Milestone | Status | Automated evidence [R] | Manual check |
+|---|---|---|---|
 | Redesign: Duplicates page structure (2026-11-07) | NOT FINISHED | ctest 12/12; renders inspected at 1180x800 and 960x640 | Uncommitted; awaiting user review |
 | Redesign: Duplicates results as group hierarchy (2026-11-08) | NOT FINISHED | ctest 12/12; renders inspected (1 group, many groups, similar, empty) | Uncommitted; awaiting user review |
 | `.resora` Phase 1: file format foundation (2026-11-08) | NOT FINISHED | ctest 13/13 (incl. tst_resorafile) | Uncommitted; awaiting user review; implement.md tracker 0/7 |
@@ -29,4 +32,4 @@ Roadmap (docs/ROADMAP.md): all four features implemented, 2–4 awaiting review.
 
 <!-- 2026-11-12 correction: the Phase 7 row above says "Uncommitted". Superseded: implementation = commit 954c4fb, low-disk audit follow-up = commit de8bedb; only the final test-strengthening (tst_exportlowdisk.cpp, 25 passed; ctest 21/21) is uncommitted. Still IN PROGRESS, not manually verified. -->
 
-- 2026-11-12 `.resora` Phase 7 cache cleanup ownership: IN PROGRESS (awaiting review), uncommitted. Details: docs/MILESTONE.md.
+- 2026-11-12 `.resora` Phase 7 cache cleanup ownership: IN PROGRESS (awaiting review), uncommitted at the time (later state: see the commit correction above). Details: `implement.md`.

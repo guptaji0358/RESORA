@@ -1,5 +1,7 @@
 # Current state (update after each meaningful change)
 
+**Read first:** the newest entry is the 2026-12-23 section near the bottom. Entries dated 2026-11-06 through 2026-11-22 are history; their "uncommitted" and "docs/..." mentions are superseded by the 2026-12-23 audit (`docs/` removed in `476ba09`).
+
 Last updated: 2026-11-06 (memory system creation). Evidence: `git status`/`git log` snapshot at session start + docs read.
 
 ## Git [V]
@@ -106,5 +108,11 @@ Independent-feature organization implemented (ToolRail, hosted Duplicates/Proper
 ## 2026-11-12 Phase 7 application-level cache cleanup ownership [V]
 - Implemented, uncommitted: `dashboard::CacheCleanupManager` (`scripts/gui/include|src/backend/cachecleanupmanager.*`) shared by MainWindow, every `Session` and the Open dialog's import job; retries at dashboard replacement, reset points, Open dialog close and `~MainWindow`. Pending folders survive session destruction; every retry re-applies the close ownership check.
 - Automated: full ctest 21/21 (direct cmake/ninja, Qt on PATH); `tst_dashboardstate` 28 + 1 skipped (4 new cleanup cases). `run.bat` not run; no manual/GUI verification. Phase 7 IN PROGRESS; file association not started. Details: implement.md "Phase 7 - Application-level cache cleanup ownership".
+
+## 2026-12-23 memory refresh (project-memory skill) [V git]
+- HEAD is `0ef01ce` (test(resora): tighten low-disk export tests). Recent commits after the 2026-11-22 entry: `bb5c35d` GUI widgets/backend regrouped into category folders (157 files), `ef8d84f` assets grouped into actions/files/status, `476ba09` **docs/ folder removed**, `0ef01ce` low-disk test tightening. Commit hashes in the 2026-11-12 entries are still valid history.
+- Untracked: `.claude/skills/*` (12 skill folders). Not committed by this refresh.
+- Source paths changed by `bb5c35d`: `scripts/gui/include|src/resora/`, `.../backend/` and similar now sit in category subfolders; older path mentions in this file and DECISIONS.md may be stale. Verify with source before relying on them.
+- No product code changed by this refresh; no tests run; no manual verification.
 
 - 2026-11-22: `scripts/gui/tests/` regrouped into subfolders (backend/, ui/, features/, dashboard/ incl. fixtures, resora/, tools/); `tests/CMakeLists.txt` uses `imgan_add_test(<dir> <name>)` / `resora_add_test`; target and ctest names unchanged. Automated: run.bat build + ctest 21/21 passed. Not committed. Note: run.bat reads only the first switch, so `/nolaunch /nocommit` still auto-commits.

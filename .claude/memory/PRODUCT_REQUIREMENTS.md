@@ -20,4 +20,4 @@ Intended users: [?] not stated in the repo; [I] people auditing photo/image coll
 - Compiled packaging (Nuitka) is a possible later separate task [V].
 
 ## Future direction [?]
-Only the approved four-feature roadmap is documented (all four implemented). Anything beyond is unconfirmed; ask the user.
+Only the approved four-feature roadmap is documented (all four implemented; the roadmap doc itself was removed in `476ba09`). Anything beyond is unconfirmed; ask the user.

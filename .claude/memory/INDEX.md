@@ -1,4 +1,6 @@
-# AgentsMemory — index (read this first)
+# Project memory — index (read this first)
+
+Location: `.claude/memory/` (originally named `AgentsMemory/`). Re-audited 2026-12-23: `docs/` references are historical; see the note below.
 
 Persistent project knowledge for RESORA so agents do not re-explore the repo every task. Created 2026-11-06.
 Memory is a **map, not a substitute for the code**: when implementation details matter, open the source; if memory and code disagree, investigate and fix the memory.
@@ -33,12 +35,14 @@ Never promote [I] or [?] to a decision without the user confirming.
 - `PRODUCT_REQUIREMENTS.md` — what RESORA is, features, scope in/out
 - `DESIGN_MEMORY.md` — identity, dark-only look, rejected styles, UI corrections
 - `DECISIONS.md` — accepted / rejected / deferred, with reasons
-- `MILESTONES.md` — status table of every milestone (details stay in `docs/MILESTONE.md`)
+- `MILESTONES.md` — status table of every milestone (evidence now in `implement.md`, `commit.txt`, git)
 - `KNOWN_ISSUES.md` — defects, limitations, past problems
 - `PROJECT_HISTORY.md` — chronology from git + docs
 
-## Authoritative detail lives elsewhere (link, don't copy)
-`CLAUDE.md`, `docs/ARCHITECTURE.md`, `docs/BACKEND_CONTRACT.md`, `docs/GUI.md`, `docs/MILESTONE.md` (evidence records), `docs/ROADMAP.md`, `docs/ANALYTICS.md`, `docs/DUPLICATES.md`, `docs/IMAGE_ANALYSIS.md`, `scripts/Assets/README.md`.
+## Authoritative detail (link, don't copy)
+- Project instructions: `.claude/CLAUDE.md` (the project's root-level memory linker; no root `CLAUDE.md` exists).
+- `docs/` was **removed** in commit `476ba09` ("docs: remove docs/ folder"). Every `docs/...` path cited in these memory files is historical and no longer in the repo [V git 2026-12-23]. Use git history (`git show 476ba09^:docs/<file>`) to read them, or treat the cited fact as unverified.
+- Still present: `scripts/Assets/README.md` (check before relying on it).
 
 ## Rules for editing memory
 - Concise; no source code dumps; no secrets/tokens/passwords ever.

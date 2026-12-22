@@ -24,4 +24,4 @@ Source: [U] = user's message of 2026-11-06 (memory-system request) or CLAUDE.md 
 - Memory updates after meaningful work are mandatory and automatic; report which memory files were updated. Never invent the user's manual testing. See WORKFLOW.md.
 
 ## Memory/credit
-- Goal: reduce token/credit use by consulting `AgentsMemory/` before work instead of re-exploring. Do not claim a verified reduction (e.g. "20x") without measurement. [U]
+- Goal: reduce token/credit use by consulting `.claude/memory/` before work instead of re-exploring. Do not claim a verified reduction (e.g. "20x") without measurement. [U]

@@ -9,4 +9,5 @@ Source: `git log` (17 commits to 04c9e02) and docs. **The original conversations
 5. `6c6c010` RESORA product identity → `b2bf4c7` import folders/images (Ctrl+O), `run.bat /push`, workflow rules.
 6. `8f42880` Duplicate finder (roadmap milestone 4) → `04c9e02` UI refinement.
 7. No separate commits exist for GUI polish, milestones 1–3 or the dashboard in `git log`; `commit.txt` holds their message blocks, and the working tree no longer shows milestone 1–3 files as modified, so [I] they were folded into earlier commits (e.g. `8f42880`). Exact grouping is [?]. GUI polish was user-verified 2026-11-06. Dashboard and comparison-insights work are uncommitted (see CURRENT_STATE.md).
-8. 2026-11-06: AgentsMemory system requested by user to cut repeated context-gathering cost; created.
+8. 2026-11-06: memory system (originally named `AgentsMemory/`, now `.claude/memory/`) requested by user to cut repeated context-gathering cost; created.
+9. 2026-11-22: GUI widgets/backend and tests regrouped into category subfolders (`bb5c35d`, `ef8d84f` assets). 2026-12-23: `docs/` folder removed (`476ba09`).
