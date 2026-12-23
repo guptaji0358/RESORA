@@ -97,3 +97,7 @@ Reasons behind some earlier choices (e.g. why phase rail structure) were presuma
 - Decision: pending cache folders get no UI surface; retry stays silent (lifecycle retry + startup sweep). Why: the folders are internal cache the user did not choose. Reaffirms the 2026-11-12 "UI deferred" decision.
 - Source note: `docs/RESORA_FORMAT.md` was removed in `476ba09`; decisions live in `implement.md`. Pointers to that file in older memory entries are historical.
 - [U 2026-12-23] User approved the per-user HKCU file association approach as the design. Not implemented; no registry write made. Each implementation or registry change still needs explicit instruction.
+
+## 2026-12-23 File association implementation (per approved design) [V][U]
+- Decision: implemented as `fileassoc` (seam `AssocRegistry`, HKCU\Software\Classes only, owned keys only, foreign `.resora` owner refused, unregister reversible) with an explicit Settings opt-in plus confirm. Why: approved design; the seam makes it testable without the real registry. How to apply: any new registry write goes through the seam; do not add HKLM or automatic registration.
+- Note: the older 2026-12-23 entry "not implemented" is superseded by this entry.
