@@ -9,7 +9,7 @@ set(CMAKE_AUTORCC ON)
 # Visual assets live in the repository-level scripts/Assets/ directory (see scripts/Assets/README.md).
 set(RESORA_ASSETS ${CMAKE_CURRENT_SOURCE_DIR}/../Assets)
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets Svg Test)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Svg Network Test)
 
 # .resora container library: Qt Core only, no widgets / dashboard code (docs/RESORA_FORMAT.md).
 add_library(resora_format STATIC
@@ -33,6 +33,7 @@ file(GLOB_RECURSE RESORA_HEADERS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/i
 add_library(imgan_core STATIC
     ${RESORA_HEADERS}
     src/mainwindow.cpp
+    src/singleinstance/openrequest.cpp src/singleinstance/instanceserver.cpp src/singleinstance/instanceclient.cpp
     src/backend/features/analyticsmodel.cpp
     src/backend/process/backendlocator.cpp
     src/backend/process/backendprocess.cpp
@@ -107,7 +108,7 @@ add_library(imgan_core STATIC
     ${RESORA_ASSETS}/resora.qrc
 )
 target_include_directories(imgan_core PUBLIC include)
-target_link_libraries(imgan_core PUBLIC Qt6::Widgets Qt6::Svg resora_format)
+target_link_libraries(imgan_core PUBLIC Qt6::Widgets Qt6::Svg Qt6::Network resora_format)
 
 # Executable keeps its file name (run.bat, tooling); the Windows resource carries the RESORA
 # icon and display name (ProductName / FileDescription).

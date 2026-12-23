@@ -1,0 +1,117 @@
+// Single-instance forwarding: wire codec + a real QLocalServer/QLocalSocket round trip on a unique name.
+// The client runs on its own thread because forwardOpenRequest() blocks; the server needs this thread's loop.
+#include <QCoreApplication>
+#include <QDateTime>
+#include <QFile>
+#include <QFileInfo>
+#include <QSignalSpy>
+#include <QTemporaryDir>
+#include <QtTest>
+#include <thread>
+
+#include "singleinstance/instanceclient.h"
+#include "singleinstance/instanceserver.h"
+#include "singleinstance/openrequest.h"
+
+using namespace singleinstance;
+
+class TstSingleInstance : public QObject
+{
+    Q_OBJECT
+
+private:
+    static QString uniqueName()
+    {
+        return QStringLiteral("resora-test-%1-%2")
+            .arg(QCoreApplication::applicationPid())
+            .arg(QDateTime::currentMSecsSinceEpoch());
+    }
+
+private slots:
+    void encodeDecodeRoundTrip()
+    {
+        const QString path = QStringLiteral("C:/Dashboards/My Session.RESORA");
+        const QByteArray line = encodeOpenRequest(path);
+        QVERIFY(line.endsWith('\n'));
+        QCOMPARE(decodeOpenRequest(line), path);
+        QCOMPARE(decodeOpenRequest(line.chopped(1)), path);  // newline optional
+    }
+
+    void decodeRejectsBadRequests()
+    {
+        QCOMPARE(decodeOpenRequest(""), QString());
+        QCOMPARE(decodeOpenRequest("not json\n"), QString());
+        QCOMPARE(decodeOpenRequest("[1,2]\n"), QString());
+        QCOMPARE(decodeOpenRequest(R"({"protocol":"other","version":1,"path":"C:/a.resora"})"), QString());
+        QCOMPARE(decodeOpenRequest(R"({"protocol":"resora-open","version":2,"path":"C:/a.resora"})"), QString());
+        QCOMPARE(decodeOpenRequest(R"({"protocol":"resora-open","path":"C:/a.resora"})"), QString());
+        QCOMPARE(decodeOpenRequest(R"({"protocol":"resora-open","version":1,"path":"a.resora"})"), QString());  // relative
+        QCOMPARE(decodeOpenRequest(R"({"protocol":"resora-open","version":1,"path":"C:/a.png"})"), QString());
+        QCOMPARE(decodeOpenRequest(R"({"protocol":"resora-open","version":1,"path":""})"), QString());
+        const QByteArray huge = QByteArray(kMaxRequestBytes + 1, 'x');
+        QCOMPARE(decodeOpenRequest(huge), QString());
+    }
+
+    void noRunningInstanceIsReported()
+    {
+        QCOMPARE(forwardOpenRequest(uniqueName(), QStringLiteral("C:/a.resora"), 300), ForwardResult::NoRunningInstance);
+    }
+
+    void secondServerCannotTakeOwnedName()
+    {
+        const QString name = uniqueName();
+        InstanceServer first;
+        QVERIFY(first.listen(name));
+        InstanceServer second;
+        QVERIFY(!second.listen(name));
+    }
+
+    void forwardsPathToRunningServer()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString file = dir.filePath(QStringLiteral("session.resora"));
+        {
+            QFile f(file);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write("placeholder");
+        }
+        const QString abs = QFileInfo(file).absoluteFilePath();
+
+        const QString name = uniqueName();
+        InstanceServer server;
+        QVERIFY(server.listen(name));
+        QSignalSpy opened(&server, &InstanceServer::openRequested);
+
+        ForwardResult result = ForwardResult::Failed;
+        std::thread client([&] { result = forwardOpenRequest(name, abs, 3000); });
+        const bool got = opened.wait(5000);
+        client.join();
+
+        QCOMPARE(result, ForwardResult::Forwarded);
+        QVERIFY(got);
+        QCOMPARE(opened.count(), 1);
+        QCOMPARE(opened.first().first().toString(), abs);
+    }
+
+    void missingFileIsForwardedButIgnored()
+    {
+        const QString name = uniqueName();
+        InstanceServer server;
+        QVERIFY(server.listen(name));
+        QSignalSpy opened(&server, &InstanceServer::openRequested);
+
+        const QString missing = QStringLiteral("C:/definitely/missing/none.resora");
+        ForwardResult result = ForwardResult::Failed;
+        std::thread client([&] { result = forwardOpenRequest(name, missing, 3000); });
+        // Give the server time to read the line; nothing should be emitted for a file that is not there.
+        QTest::qWait(500);
+        client.join();
+
+        QCOMPARE(result, ForwardResult::Forwarded);
+        QCOMPARE(opened.count(), 0);
+    }
+};
+
+QTEST_MAIN(TstSingleInstance)
+#include "tst_singleinstance.moc"
