@@ -1,6 +1,6 @@
 # Known issues, limitations, past problems
 
-## Open / limitations [R docs/MILESTONE.md]
+## Open / limitations [R from the removed docs/MILESTONE.md, 2026-12-23 note: evidence history only]
 - Duplicate Finder: group list elides long summaries (no horizontal scrollbar); empty folder lists have no placeholder text. At 960x640 the Duplicates page scrolls vertically.
 - Past layout bug (fixed 2026-11-07): metric cards in two separate HBoxes (misaligned, no row gap) and fixed 360 px setup column + scroll area without min width clipped member rows at 960x640. Rule: related cells share one QGridLayout; a column's min width must honour widgets whose minimumSizeHint is their full text (ToggleSwitch).
 - Properties/Settings dialogs repeat the title in title bar and eyebrow (left as is).
@@ -14,7 +14,7 @@
 ## Past problems (fixed) [R]
 - Stray Enter activated implicit default buttons / closed dialogs (autoDefault ChamferButton, QLineEdit ignoring Enter). Fixed: autoDefault off, keyboard-focus-only activation, neutral focus anchor.
 - ChamferButton measured with a different font than painted → squeezed labels. Fixed.
-- Layout defects listed under "UI Refinement" in docs/MILESTONE.md (fixed).
+- Layout defects listed under "UI Refinement" in the removed docs/MILESTONE.md (fixed).
 - Dashboard axis labels 0/0/1 and blank gap above Detailed page (fixed, found by rendering).
 - Dialogs once opened off-screen / unusable controls → frameless + `placeOnScreen`.
 
@@ -27,10 +27,14 @@ None confirmed (per docs). Insights redesign unassessed [?].
 - `.resora` reliability verified on Windows 11 / local NTFS only; network shares, removable drives, FAT, cloud-synced folders, antivirus interference, full disk and power loss are untested. Finalization never deletes the only valid copy but is not power-fail atomic. A stale cache folder may stay up to ~1 h (7 days for pre-Phase-7 markers) or while its pid is reused.
 
 ## 2026-11-12 Test environment [V]
-- Qt test binaries exit 0xc0000135 under plain ctest unless `C:\Qt\6.12.0\mingw_64\bin` and `C:\Qt\Tools\mingw1310_64\bin` are on PATH. Run ctest with those on PATH (run.bat is not used).
+- Qt test binaries exit 0xc0000135 under plain ctest unless `D:\Library\Qt6\6.12.1\mingw_64\bin` and `D:\Library\Qt6\Tools\mingw1510_64\bin` are on PATH. Run ctest with those on PATH (run.bat is not used).
 
 ## 2026-11-12 Low-disk limits [V]
 - The free-space check is a snapshot: concurrent source growth is detected (Bundled budget capped at the estimate -> `SourceProblem`; Linked final rehash), not prevented. The 16 MiB reserve is a margin, not a guarantee. Real ENOSPC surfaces as `WriteFailed` (QSaveFile hides the OS code). Real full disk, network/removable drives and power loss untested.
+
+## 2026-12-23 note [V]
+- `.resora` import: the 2026-11-08 "no stale cache sweep" item above is resolved by the Phase 7 startup sweep (`sweepStaleCache`, 2026-11-10 entry). Treat the line as superseded.
+- Comparison Insights redesign: still unverified in memory (no recorded run, no milestone record).
 
 ## 2026-11-12 Linked-path / cache limits [V]
 - [superseded 2026-11-12 audit] Mapped drive letters ARE now rejected (QueryDosDeviceW + GetDriveTypeW fallback, SUBST followed); cache deletion holds a Windows `DirLock` (no share-delete, reparse-aware). Remaining: local symlink/junction to a network location is undetected before open (OneDrive reparse points make blanket rejection unusable); window between lock release and final rmdir (removes a link only); non-Windows has no lock. UNC paths in old Linked files open as UnsafePath (relink to local). No UI shows `pendingCleanup()`; UI never calls `retryCleanup()`; the pending list dies with the `Session` object on replace/reset, so the startup sweep (owner dead + >1 h) is the accepted fallback. Real SMB/mapped-share and symlink-privilege cases untested (tests use SUBST/DefineDosDevice and junctions).

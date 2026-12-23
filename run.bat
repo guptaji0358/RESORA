@@ -20,8 +20,8 @@ set "BUILD=out\build"
 set "LOGDIR=out\logs"
 set "LOG=%LOGDIR%\run.log"
 set "RUNNER=scripts\launcher\runstage.ps1"
-if not defined QT_DIR set "QT_DIR=C:\Qt\6.12.0\mingw_64"
-if not defined QT_TOOLS set "QT_TOOLS=C:\Qt\Tools"
+if not defined QT_DIR set "QT_DIR=D:\Library\Qt6\6.12.1\mingw_64"
+if not defined QT_TOOLS set "QT_TOOLS=D:\Library\Qt6\Tools"
 set "NOLAUNCH=0"
 set "DOCOMMIT=1"
 if /i "%~1"=="/nocommit" set "DOCOMMIT=0"
@@ -105,7 +105,7 @@ if errorlevel 1 call :stagefail 5 41 "Backend tests failed"& exit /b 41
 call :done 5
 
 rem 6-8. Build Qt GUI (configure once, incremental build afterwards).
-set "PATH=%QT_TOOLS%\mingw1310_64\bin;%QT_TOOLS%\CMake_64\bin;%QT_TOOLS%\Ninja;%QT_DIR%\bin;%PATH%"
+set "PATH=%QT_TOOLS%\mingw1510_64\bin;%QT_TOOLS%\CMake_64\bin;%QT_TOOLS%\Ninja;%QT_DIR%\bin;%PATH%"
 if not exist "%QT_DIR%\lib\cmake\Qt6\Qt6Config.cmake" call :stagefail 6 50 "Qt not found at %QT_DIR% (set QT_DIR)"& exit /b 50
 call :begin 6
 if not exist "%BUILD%\CMakeCache.txt" (

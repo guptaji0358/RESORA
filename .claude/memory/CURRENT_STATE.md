@@ -1,5 +1,7 @@
 # Current state (update after each meaningful change)
 
+**Read first:** the newest entry is the 2026-12-23 section near the bottom. Entries dated 2026-11-06 through 2026-11-22 are history; their "uncommitted" and "docs/..." mentions are superseded by the 2026-12-23 audit (`docs/` removed in `476ba09`).
+
 Last updated: 2026-11-06 (memory system creation). Evidence: `git status`/`git log` snapshot at session start + docs read.
 
 ## Git [V]
@@ -57,7 +59,7 @@ Independent-feature organization implemented (ToolRail, hosted Duplicates/Proper
 - Phase 4 Import/Opening engine implemented, uncommitted: `resora::openResora/relinkAndOpen/closeDocument/readThumbnail` (`resoraimport.h`, 4 .cpp files in `resora_format`), Final correction: extraction cancel is per 1 MiB chunk (`Reader::copyResource` optional chunk callback, default no-op); new test `cancelDuringSingleLargeImageStopsBetweenChunks`; `tst_resoraimport` passed (new case added; CTest hides per-case totals), full ctest 16/16 [V, ctest direct]. Phase 4 stays IN PROGRESS pending review. Linked: abs path then relative (folder vs document base, `imageRoot` override), size+SHA-256 mandatory, all failures collected, `LinksBlocked` returns no document, relink revalidates all. Bundled: extract to marked `doc-<uuid>` cache folder, verified, cleaned on fail/cancel. Awaiting user review; Phase 5 not started. No `run.bat`, no manual verification.
 
 ## 2026-11-08 `.resora` Phase 5 [V]
-- Phase 4 approved [U]. Phase 5 dashboard integration implemented, uncommitted: `dashboard::{plan,exportBundled,exportLinked,restore,Session}` (`backend/dashboardstate.h`), `AnalyticsPanel::result()`; `tst_dashboardstate` 12/12, full ctest 17/17 (direct cmake/ninja, no run.bat). No UI wiring (Phase 6). Awaiting review; Phase 6 not started. implement.md still lists Phase 3 IN PROGRESS (user did not say it was approved).
+- Phase 4 approved [U]. Phase 5 dashboard integration implemented, uncommitted: `dashboard::{plan,exportBundled,exportLinked,restore,Session}` (`backend/dashboard/dashboardstate.h`), `AnalyticsPanel::result()`; `tst_dashboardstate` 12/12, full ctest 17/17 (direct cmake/ninja, no run.bat). No UI wiring (Phase 6). Awaiting review; Phase 6 not started. implement.md still lists Phase 3 IN PROGRESS (user did not say it was approved).
 
 ## 2026-11-08 Phase 5 final-review corrections [V]
 - A: restored dashboard now uses runtime paths: `AnalyticsPanel::showRestored` + `dashboard::runtimePaths`; persisted analytics JSON unchanged; `restore()` rejects unresolved files; no fallback to stale paths. `tst_dashboardstate` 15 passed, full ctest 17/17 (direct cmake/ninja). B: commit f8d169b is unreachable (reflog: made, then `reset --mixed HEAD~1`); HEAD is 85c2626; Phase 5 files are uncommitted/untracked; nothing changed in history. C: tracker now Phase 1-4 COMPLETED (Phase 3 user-approved), Phase 5 IN PROGRESS, 6-7 NOT STARTED (4/7). No run.bat, no manual/GUI verification, nothing committed. Phase 6 not started.
@@ -107,4 +109,24 @@ Independent-feature organization implemented (ToolRail, hosted Duplicates/Proper
 - Implemented, uncommitted: `dashboard::CacheCleanupManager` (`scripts/gui/include|src/backend/cachecleanupmanager.*`) shared by MainWindow, every `Session` and the Open dialog's import job; retries at dashboard replacement, reset points, Open dialog close and `~MainWindow`. Pending folders survive session destruction; every retry re-applies the close ownership check.
 - Automated: full ctest 21/21 (direct cmake/ninja, Qt on PATH); `tst_dashboardstate` 28 + 1 skipped (4 new cleanup cases). `run.bat` not run; no manual/GUI verification. Phase 7 IN PROGRESS; file association not started. Details: implement.md "Phase 7 - Application-level cache cleanup ownership".
 
+## 2026-12-23 memory refresh (project-memory skill) [V git]
+- HEAD is `0ef01ce` (test(resora): tighten low-disk export tests). Recent commits after the 2026-11-22 entry: `bb5c35d` GUI widgets/backend regrouped into category folders (157 files), `ef8d84f` assets grouped into actions/files/status, `476ba09` **docs/ folder removed**, `0ef01ce` low-disk test tightening. Commit hashes in the 2026-11-12 entries are still valid history.
+- Untracked: `.claude/skills/*` (12 skill folders). Not committed by this refresh.
+- Source paths changed by `bb5c35d`: `scripts/gui/include|src/resora/`, `.../backend/` and similar now sit in category subfolders; older path mentions in this file and DECISIONS.md may be stale. Verify with source before relying on them.
+- No product code changed by this refresh; no tests run; no manual verification.
+
 - 2026-11-22: `scripts/gui/tests/` regrouped into subfolders (backend/, ui/, features/, dashboard/ incl. fixtures, resora/, tools/); `tests/CMakeLists.txt` uses `imgan_add_test(<dir> <name>)` / `resora_add_test`; target and ctest names unchanged. Automated: run.bat build + ctest 21/21 passed. Not committed. Note: run.bat reads only the first switch, so `/nolaunch /nocommit` still auto-commits.
+
+## 2026-12-23 file-type icon and registry (icon-design-and-registry skill) [V/U]
+- App icon already present and applied: `setWindowIcon` in main.cpp, mainwindow.cpp, aboutdialog.cpp; `resora.rc` wired in scripts/gui/CMakeLists.txt (Windows). Not changed.
+- Added document icon `scripts/Assets/app/resora-file.ico` (7 sizes, 16-256; badge text at >=48 px), generated by `generate_file_icon.py` (reuses mark cells from `generate_icon.py`). Preview checked by viewing the PNG render.
+- Added `scripts/Assets/app/register_file_types.ps1` (HKCU, ProgID `RESORA.resoraFile.1`, DefaultIcon, `"exe" "%1"`, SHChangeNotify; `-Unregister` switch). Parse-checked only; NOT executed (changes registry).
+- `.resora` opens from the command line: main.cpp passes a `.resora` argument to `MainWindow::openDashboardPath`, which pre-fills the Open dialog (user still confirms). Single-instance forwarding does not exist and was not added.
+- Not done: `.reg` files (paths machine-specific; the .ps1 replaces them); installer (.iss/.wxs/.nsi: none in repo).
+- Verification: `run.bat /nolaunch /nocommit` reached stage 5/9 (engine selfcheck + 128 Python tests OK), then exit 50: Qt 6.12 not installed at C:\Qt\6.12.0\mingw_64. C++ changes NOT compiled; not launched; no manual GUI check.
+
+## 2026-12-23 Qt path moved; C++ verified (supersedes the exit-50 entry above) [V]
+- Qt moved to `D:\Library\Qt6`: kit `6.12.1\mingw_64`, tools `Tools` (compiler `mingw1510_64`, GCC 15.1). `run.bat` defaults, CLAUDE.md and WORKFLOW/KNOWN_ISSUES ctest PATH notes updated. The old `out/build` CMake cache (old compiler and Qt path) was deleted and reconfigured.
+- Automated: CMake configure OK; `cmake --build out/build` exit 0 (includes the .resora open-from-argv change); `ctest` 21/21 passed (58 s).
+- Not run: `run.bat` itself (it would auto-commit and launch; `/nolaunch` cannot be combined with `/nocommit`). Not manually/visually verified: app launch, the new icon in Explorer, the `.resora` double-click path.
+- Not done: registry script not executed (needs user approval; changes HKCU).
