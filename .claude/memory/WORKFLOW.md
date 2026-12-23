@@ -39,7 +39,7 @@ If a memory write fails: don't claim success, name the file that failed, report 
 - Qt 6.12.1 MinGW at `D:\Library\Qt6\6.12.1\mingw_64` (moved from C:\Qt on 2026-12-23; was D:\Apps\Qt6 on 2026-11-21); use Qt's MinGW, not MSYS2 g++. Use `python` not `py -3`.
 - `scripts/gui/tests/tools/grab_screens.cpp` renders real windows to PNGs for visual inspection (sample data) [V path 2026-12-23]. `grab_screens <outdir> dup` renders only the Duplicates states.
 - Qt test binaries need `D:\Library\Qt6\6.12.1\mingw_64\bin` and `D:\Library\Qt6\Tools\mingw1510_64\bin` on PATH when run under plain ctest (see KNOWN_ISSUES, 2026-11-12).
-- `run.bat` reads only its first switch: `/nolaunch /nocommit` still auto-commits. Use `/nocommit` alone when commits are forbidden (that launches the app).
+- `run.bat` reads every switch (fixed 2026-12-23, see CURRENT_STATE.md): `/nolaunch /nocommit` builds and checks without launching and never commits. `/nocommit` alone builds and launches without committing. `/nolaunch` alone still auto-commits.
 
 ## Git [V]
 Check `git status` first. No commit without explicit permission. `out/` (.venv, build, logs) ignored.

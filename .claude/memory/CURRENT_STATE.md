@@ -125,6 +125,11 @@ Independent-feature organization implemented (ToolRail, hosted Duplicates/Proper
 - Not done: `.reg` files (paths machine-specific; the .ps1 replaces them); installer (.iss/.wxs/.nsi: none in repo).
 - Verification: `run.bat /nolaunch /nocommit` reached stage 5/9 (engine selfcheck + 128 Python tests OK), then exit 50: Qt 6.12 not installed at C:\Qt\6.12.0\mingw_64. C++ changes NOT compiled; not launched; no manual GUI check.
 
+## 2026-12-23 run.bat switch parsing fixed [V code / U task]
+- `run.bat` read only `%~1`, so `/nolaunch /nocommit` still auto-committed. Now a `for %%A in (%*)` loop sets NOLAUNCH, DOCOMMIT and DOPUSH from every argument; `/push` still goes straight to `:gitpush`. Unknown switches are ignored, as before.
+- Verified only by a dry copy of the parsing block (temp folder, echo of decided flags): `/nolaunch /nocommit` gives LAUNCH=skipped, COMMIT=no. The real `run.bat` was NOT run (it builds, auto-commits and can launch). Not committed.
+- Old 2026-11 notes saying `/nolaunch /nocommit` still commits are superseded by this entry.
+
 ## 2026-12-23 Qt path moved; C++ verified (supersedes the exit-50 entry above) [V]
 - Qt moved to `D:\Library\Qt6`: kit `6.12.1\mingw_64`, tools `Tools` (compiler `mingw1510_64`, GCC 15.1). `run.bat` defaults, CLAUDE.md and WORKFLOW/KNOWN_ISSUES ctest PATH notes updated. The old `out/build` CMake cache (old compiler and Qt path) was deleted and reconfigured.
 - Automated: CMake configure OK; `cmake --build out/build` exit 0 (includes the .resora open-from-argv change); `ctest` 21/21 passed (58 s).
