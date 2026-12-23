@@ -130,5 +130,10 @@ Independent-feature organization implemented (ToolRail, hosted Duplicates/Proper
 - Automated: CMake configure OK; `cmake --build out/build` exit 0 (includes the .resora open-from-argv change); `ctest` 21/21 passed (58 s).
 - Not run: `run.bat` itself (it would auto-commit and launch; `/nolaunch` cannot be combined with `/nocommit`). Not manually/visually verified: app launch, the new icon in Explorer, the `.resora` double-click path.
 - Not done: registry script not executed (needs user approval; changes HKCU).
+## 2026-12-23 Phase 7 disk-full classification [V]
+- Windows disk-full OS errors (112 ERROR_DISK_FULL, 39 ERROR_HANDLE_DISK_FULL) on Writer write/flush now map to `Error::OutOfSpace`, so Bundled/Linked return `InsufficientStorage` instead of `WriteFailed`. Other OS codes stay `WriteFailed`. New `resora/storageerror.{h,cpp}` (`isDiskFullError`, `failureCodeFromLastError`); test seam `ExportSeams::writeFaultCode` / `detail::WriterLimit::setFault`. Format unchanged.
+- Automated: `tst_exportlowdisk` 30/30 (5 new cases); full ctest 21/21 (direct cmake/ninja, Qt on PATH). No real full disk was created; no run.bat; no manual verification. Caveat: native code read via GetLastError after Qt's failed call is best effort, unverified on a real disk.
+- Phase 7 still IN PROGRESS; not marked complete. Nothing committed or pushed by this session.
+
 ## 2026-12-23 Phase 7 open-item decisions [V]
 - File association: decided "not in code"; any future association is a per-user HKCU opt-in needing user approval (not done). Pending cache folders: no UI (decision reaffirmed). No product code changed. Build: direct cmake/ninja configure+build exit 0; ctest 21/21 passed. `run.bat` and `register_file_types.ps1` not run (script not present in this worktree). `docs/RESORA_FORMAT.md` no longer exists (folder removed in `476ba09`), so the decisions went to `implement.md` and DECISIONS.md. Phase 7 IN PROGRESS, awaiting user review; nothing committed.
