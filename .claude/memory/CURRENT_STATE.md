@@ -130,3 +130,5 @@ Independent-feature organization implemented (ToolRail, hosted Duplicates/Proper
 - Automated: CMake configure OK; `cmake --build out/build` exit 0 (includes the .resora open-from-argv change); `ctest` 21/21 passed (58 s).
 - Not run: `run.bat` itself (it would auto-commit and launch; `/nolaunch` cannot be combined with `/nocommit`). Not manually/visually verified: app launch, the new icon in Explorer, the `.resora` double-click path.
 - Not done: registry script not executed (needs user approval; changes HKCU).
+## 2026-12-23 Phase 7 open-item decisions [V]
+- File association: decided "not in code"; any future association is a per-user HKCU opt-in needing user approval (not done). Pending cache folders: no UI (decision reaffirmed). No product code changed. Build: direct cmake/ninja configure+build exit 0; ctest 21/21 passed. `run.bat` and `register_file_types.ps1` not run (script not present in this worktree). `docs/RESORA_FORMAT.md` no longer exists (folder removed in `476ba09`), so the decisions went to `implement.md` and DECISIONS.md. Phase 7 IN PROGRESS, awaiting user review; nothing committed.
