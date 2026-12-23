@@ -26,7 +26,7 @@ Don't re-explore the whole repo or re-read finished reports. Memory never replac
 One module = one responsibility, independently testable, plain inputs/outputs. Dependencies point downward only (`commands/*` -> `command`, `protocol`, logic modules); feature modules never import each other; no giant `utils`/manager files, no global mutable state. Size: most modules <=150 lines, >250 needs review, >350 needs justification, avoid 500+ (guidelines, never split needlessly). Map and how-tos: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Environment (this machine)
-- Qt 6.12.0 MinGW 64 at `C:\Qt\6.12.0\mingw_64`; MinGW 13.1, CMake, Ninja under `C:\Qt\Tools` (override with `QT_DIR` / `QT_TOOLS`). Use Qt's MinGW, **not** the MSYS2 `g++` on PATH (ABI mismatch).
+- Qt 6.12.1 MinGW 64 at `D:\Library\Qt6\6.12.1\mingw_64`; MinGW 15.1 (`Tools\mingw1510_64`), CMake, Ninja under `D:\Library\Qt6\Tools` (override with `QT_DIR` / `QT_TOOLS`). Use Qt's MinGW, **not** the MSYS2 `g++` on PATH (ABI mismatch).
 - Python 3.11+ from PATH (3.13 installed). `py -3` is broken here (stale 3.15t registration), so `python` is preferred.
 
 ## Build and run

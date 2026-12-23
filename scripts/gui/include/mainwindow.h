@@ -5,12 +5,12 @@
 #include <QMainWindow>
 #include <QPointer>
 
-#include "backend/backendlocator.h"
-#include "backend/cachecleanupmanager.h"
+#include "backend/process/backendlocator.h"
+#include "backend/workflow/cachecleanupmanager.h"
 #include <memory>
 
-#include "backend/dashboardstate.h"
-#include "backend/scanrequest.h"
+#include "backend/dashboard/dashboardstate.h"
+#include "backend/process/scanrequest.h"
 #include "ui/toolrequest.h"
 
 class AppHeader;
@@ -40,6 +40,10 @@ public:
     // `locationsFile`: where Saved Locations are stored; empty = the per-user default (tests pass a temp file).
     explicit MainWindow(QWidget *parent = nullptr, const QString &locationsFile = QString());
     ~MainWindow() override;  // releases the active dashboard, then retries pending cache cleanup once
+
+    // Opens the Open-dashboard dialog pre-filled with `path` (a .resora given on the command line or
+    // by the Windows file association). The user still confirms; nothing is opened silently.
+    void openDashboardPath(const QString &path);
 
     bool isScanning() const;
     SourcePicker *sourcePicker() const { return source_; }
@@ -75,6 +79,7 @@ private:
     void openDuplicates(); // Ctrl+Shift+D
     void exportDashboard();    // Ctrl+Shift+E
     void openDashboardFile();  // Ctrl+Shift+O
+    void openDashboard(const QString &path);  // shared body; empty path = no pre-filled file
     void openInAnalytics();  // Readout hand-off: reuse the scan's analytics
     void retryPendingCleanup();  // one non-blocking pass over failed cache removals (application-level owner)
     void syncCollections();

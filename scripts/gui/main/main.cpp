@@ -1,5 +1,7 @@
 #include <QApplication>
 #include <QDebug>
+#include <QFileInfo>
+#include <QTimer>
 
 #include "resora/resoraimport.h"
 
@@ -21,5 +23,14 @@ int main(int argc, char *argv[])
         qInfo() << "RESORA cache sweep: removed" << swept.removed << "stale folder(s), failed" << swept.failed;
     MainWindow window;
     window.show();
+    // A .resora given on the command line (Windows file association passes "%1"): pre-fill the open dialog.
+    for (const QString &arg : QCoreApplication::arguments().mid(1)) {
+        const QFileInfo fi(arg);
+        if (fi.suffix().compare(QStringLiteral("resora"), Qt::CaseInsensitive) == 0 && fi.isFile()) {
+            const QString path = fi.absoluteFilePath();
+            QTimer::singleShot(0, &window, [&window, path] { window.openDashboardPath(path); });
+            break;
+        }
+    }
     return app.exec();
 }

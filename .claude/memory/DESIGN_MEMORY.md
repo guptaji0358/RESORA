@@ -1,6 +1,6 @@
 # Design memory
 
-## Identity [V docs/GUI.md]
+## Identity [R from removed docs/GUI.md; re-check source before use]
 - Product RESORA (RES from resolution + ORA). Mark = "resolving grid" quadtree: coarse dim cell top-left subdividing into finer, brighter cells to one ember pixel (source `scripts/Assets/branding/mark.svg`). Wordmark Bahnschrift Bold, wide tracking, RES paper / ORA ember.
 - "Darkroom" look: warm black `#0D0C0B`, paper-white text, single ember accent `#FF5B2E`, lime = success, rose = failure; Bahnschrift display, Cascadia Mono for data.
 - **Dark-only**: no light theme, no toggle. [U][V]
@@ -19,7 +19,7 @@ SVG icon family in `scripts/Assets/icons` (24 px grid, 1.5 stroke, mitred joins,
 ## Dialogs [V]
 Shared `FramelessDialog` base: custom title bar, Esc closes, drag via system move, `placeOnScreen` (centre over parent, clamp to screen). Enter must never trigger an implicit default button (past bug; see KNOWN_ISSUES).
 
-## UI corrections found in past work [R docs/MILESTONE.md "UI Refinement"]
+## UI corrections found in past work [R from removed docs/MILESTONE.md "UI Refinement"]
 Compare workspace buried in outer scroll; viewfinder pushed Cancel off screen; action rows squeezed buttons (fixed with `FlowLayout`, fixed label font in ChamferButton); report path elided by buttons; duplicate finder dialog layout; doubled "%%" in image pane. Layout: per-page scrolling, centred 860 px column.
 
 ## Dashboard design [V]
