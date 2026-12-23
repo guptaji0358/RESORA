@@ -28,6 +28,7 @@ imgan_add_test(ui tst_icons)
 imgan_add_test(ui tst_dialogs)
 imgan_add_test(ui tst_mainwindow)
 imgan_add_test(ui tst_singleinstance)
+imgan_add_test(ui tst_fileassociation)
 
 # features/ - properties, analytics, comparison, insights, duplicates
 imgan_add_test(features tst_properties)
