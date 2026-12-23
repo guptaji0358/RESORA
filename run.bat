@@ -3,7 +3,8 @@ rem Development launcher: venv -> deps -> backend checks -> Qt build -> launch.
 rem Usage: run.bat [/nolaunch | /push | /nocommit]
 rem   AUTO-COMMIT (user request 2026-11-08): after a successful build + tests (+ launch) run.bat commits by default.
 rem   /nocommit = build/launch without committing
-rem   /nolaunch = build and check only (also auto-commits; only one switch is read, so /nolaunch cannot be combined with /nocommit)
+rem   /nolaunch = build and check only (also auto-commits unless /nocommit is given too)
+rem   Switches may be combined in any order, e.g. /nolaunch /nocommit = build and check only, never commits.
 rem   /push     = push the current branch to its upstream (Git only; no build, no launch, never stages or commits)
 rem   (commit step) after build + launch, commit everything (git add -A) using the LAST message block of commit.txt
 rem               (exit 67-69, see :gitcommit). Never pushes. Only runs after build, tests and launch succeeded.
@@ -24,9 +25,14 @@ if not defined QT_DIR set "QT_DIR=D:\Library\Qt6\6.12.1\mingw_64"
 if not defined QT_TOOLS set "QT_TOOLS=D:\Library\Qt6\Tools"
 set "NOLAUNCH=0"
 set "DOCOMMIT=1"
-if /i "%~1"=="/nocommit" set "DOCOMMIT=0"
-if /i "%~1"=="/nolaunch" set "NOLAUNCH=1"
-if /i "%~1"=="/push" goto :gitpush
+set "DOPUSH=0"
+rem Read every switch (not only the first). Unknown arguments are ignored, as before.
+for %%A in (%*) do (
+    if /i "%%~A"=="/nocommit" set "DOCOMMIT=0"
+    if /i "%%~A"=="/nolaunch" set "NOLAUNCH=1"
+    if /i "%%~A"=="/push" set "DOPUSH=1"
+)
+if "%DOPUSH%"=="1" goto :gitpush
 
 if not exist "%LOGDIR%" mkdir "%LOGDIR%"
 echo [%date% %time%] run.bat started> "%LOG%"
