@@ -475,6 +475,16 @@ void MainWindow::exportDashboard()  // Ctrl+Shift+E
 
 void MainWindow::openDashboardFile()  // Ctrl+Shift+O
 {
+    openDashboard(QString());
+}
+
+void MainWindow::openDashboardPath(const QString &path)
+{
+    openDashboard(path);
+}
+
+void MainWindow::openDashboard(const QString &path)
+{
     showTool(Tool::Analytics);
     if (dashboardDialogOpen_)
         return;
@@ -482,6 +492,8 @@ void MainWindow::openDashboardFile()  // Ctrl+Shift+O
     std::shared_ptr<dashboard::Session> fresh;
     {
         OpenResoraDialog dlg(QString(), this, cleanup_);
+        if (!path.isEmpty())
+            dlg.setFile(path);
         if (dlg.exec() == QDialog::Accepted)
             fresh = dlg.session();
     }  // dialog (and its worker) destroyed before the session is adopted
