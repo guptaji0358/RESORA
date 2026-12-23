@@ -20,7 +20,7 @@ Tkinter ships with the standard python.org installer.
 ## Run
 
 ```powershell
-python image_analyzer.py
+python main.py
 ```
 
 1. **Browse Folder** and pick a folder (tick *Include subfolders* for recursive scan).

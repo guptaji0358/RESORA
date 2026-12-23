@@ -147,3 +147,18 @@ Independent-feature organization implemented (ToolRail, hosted Duplicates/Proper
 - Implemented, uncommitted: a second launch with a `.resora` argument forwards the path to the running instance (`scripts/gui/{include,src}/singleinstance/`: `openrequest` codec, `instanceserver` QLocalServer + Windows named mutex for ownership, `instanceclient` bounded forward). `main.cpp` forwards first; if no instance answers, startup is unchanged. Qt Network module added to CMake.
 - Automated: `tst_singleinstance` (6 cases: codec round-trip/rejects, mutex ownership, real pipe forward, missing file ignored); direct cmake/ninja build OK; ctest 22/22 passed. No run.bat.
 - NOT verified: real double-click / file association, a full `main()` second-launch end to end, foreground activation behaviour of the raised window on Windows, visual check. Item not marked complete (user decides).
+
+
+## 2026-12-23 docs refresh [V]
+- `.claude/CLAUDE.md` Docs section and the other `docs/...` links now point to existing files (`.claude/memory/*`, `scripts/engine/protocol.py`, `scripts/engine/cli.py`); the removed `docs/` folder is referenced only as history (`git show 476ba09^:docs/<file>`).
+- `README.md` run command corrected to `python main.py` (the file is `main.py`, not `image_analyzer.py`). README still describes the legacy Tkinter prototype.
+- Documentation only: no code, no tests run, no commit made.
+
+## 2026-12-23 independent launch and visual check (verification only, no code changed) [V automated / partial manual]
+- Automated [V]: `run.bat /nocommit` ran all 9 stages: engine selfcheck + 128 Python tests OK, CMake OK, Qt build OK, ctest 21/21 passed (40 s), app launched (run.log ends "Launched"; no FAILED/ERROR lines). Nothing committed.
+- Manual [V, seen on screen]: Analyzer Source step; Analytics empty state ("Collection analytics", Import, "No analytics yet"); Compare empty state ("Image comparison", A/B "No image selected", Replace/Collection buttons); Duplicates header and Sources/Options panels; Settings dialog opened (Saved Locations heading). Dark theme and wordmark render consistently across tabs.
+- Limitation [V]: a grey, empty rectangle (roughly 1035x513 px, centred) appeared over the window after the second launch and covered the middle of every page, so results panes and dialog contents were not readable. Its owner was not identified. Maximizing the window did not remove it.
+- Icon [V static]: exe description "RESORA - Image Resolution Analyzer", version 0.1.0; shell icon extraction returns a 40x40 icon. Not visually checked in Explorer or taskbar (the taskbar was visible but the RESORA icon was not zoomed).
+- Single-instance [V, on pre-rebase commit 8349ac1 only]: no single-instance code there. A second launch started a second process which exited within about 4 s; no activation of the first window was observed.
+- Not seen: .resora Phase 6 dialogs, Comparison Insights panels, Analytics dashboard charts, Duplicates results, Compare with images loaded. Layout rating per capability: not rated (not reached).
+- Milestones awaiting review: Not Tested in this pass.

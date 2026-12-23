@@ -1,10 +1,10 @@
 ﻿﻿# RESORA â€” Image Resolution Analyzer
 
-Product name RESORA, tagline "See every pixel clearly." Identity (mark, wordmark, icon, About) in `scripts/gui/{include,src}/ui/brand.*`, [docs/GUI.md](docs/GUI.md). Repo, packages and exe file name (`ImageResolutionAnalyzer.exe`) intentionally keep the old name.
+Product name RESORA, tagline "See every pixel clearly." Identity (mark, wordmark, icon, About) in `scripts/gui/{include,src}/ui/brand.*`, see `.claude/memory/DESIGN_MEMORY.md`. Repo, packages and exe file name (`ImageResolutionAnalyzer.exe`) intentionally keep the old name.
 
 Windows desktop tool: scan a folder, read each image's pixel dimensions from its header (no pixel decoding), classify the resolution (SD â€¦ 8K+), export reports. Original images are opened read-only and never modified.
 
-**Status:** modular engine + CLI contract + image-analysis backend (`scan` command: discovery, Pillow header metadata, resolution classification, CSV/TXT reports). The Qt GUI is implemented (folder/report selection, scan, progress, cancel, results; see docs/GUI.md). `main.py` (renamed from `image_analyzer.py`; do not restore that name) + `README.md` are the legacy Tkinter prototype (reference for classification rules; do not extend). Do not implement features without an explicit instruction.
+**Status:** modular engine + CLI contract + image-analysis backend (`scan` command: discovery, Pillow header metadata, resolution classification, CSV/TXT reports). The Qt GUI is implemented (folder/report selection, scan, progress, cancel, results; see `.claude/memory/ARCHITECTURE.md`). `main.py` (renamed from `image_analyzer.py`; do not restore that name) + `README.md` are the legacy Tkinter prototype (reference for classification rules; do not extend). Do not implement features without an explicit instruction.
 
 ## Agent memory (read first)
 `.claude/memory/` is the persistent project knowledge base (history, decisions, preferences, design, state). Tags: [V] verified, [U] user statement, [R] recovered from docs, [I] inference, [?] unknown.
@@ -20,10 +20,10 @@ Don't re-explore the whole repo or re-read finished reports. Memory never replac
 ## Architecture
 - **GUI** (`scripts/gui/`): C++17 + Qt 6 Widgets, CMake + Ninja. Presentation only; no image logic.
 - **Engine** (`scripts/engine/`): pure Python package, run as `python -m scripts.engine ...`. All scanning/classification/export logic. Must never import Qt or any GUI toolkit, and must not depend on the GUI's working directory.
-- **IPC:** the GUI launches the backend as a separate process (`QProcess`): NDJSON envelopes on stdout (`progress`*, then one `result`/`error`), diagnostics on stderr, exit codes 0/1/2/3/130. Contract: [docs/BACKEND_CONTRACT.md](docs/BACKEND_CONTRACT.md). New commands go in `scripts/engine/commands/<name>.py` and are registered in `scripts/engine/registry.py`; command modules never import each other, never print to stdout, never import Qt. The GUI finds it via env `IMGAN_PYTHON` + `IMGAN_BACKEND_DIR` (set by `run.bat`). Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+- **IPC:** the GUI launches the backend as a separate process (`QProcess`): NDJSON envelopes on stdout (`progress`*, then one `result`/`error`), diagnostics on stderr, exit codes 0/1/2/3/130. Contract: `scripts/engine/protocol.py` and `scripts/engine/cli.py`. New commands go in `scripts/engine/commands/<name>.py` and are registered in `scripts/engine/registry.py`; command modules never import each other, never print to stdout, never import Qt. The GUI finds it via env `IMGAN_PYTHON` + `IMGAN_BACKEND_DIR` (set by `run.bat`). Details: `.claude/memory/ARCHITECTURE.md`.
 
 ### Module rules (engine)
-One module = one responsibility, independently testable, plain inputs/outputs. Dependencies point downward only (`commands/*` -> `command`, `protocol`, logic modules); feature modules never import each other; no giant `utils`/manager files, no global mutable state. Size: most modules <=150 lines, >250 needs review, >350 needs justification, avoid 500+ (guidelines, never split needlessly). Map and how-tos: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+One module = one responsibility, independently testable, plain inputs/outputs. Dependencies point downward only (`commands/*` -> `command`, `protocol`, logic modules); feature modules never import each other; no giant `utils`/manager files, no global mutable state. Size: most modules <=150 lines, >250 needs review, >350 needs justification, avoid 500+ (guidelines, never split needlessly). Map and how-tos: `.claude/memory/ARCHITECTURE.md`.
 
 ## Environment (this machine)
 - Qt 6.12.1 MinGW 64 at `D:\Library\Qt6\6.12.1\mingw_64`; MinGW 15.1 (`Tools\mingw1510_64`), CMake, Ninja under `D:\Library\Qt6\Tools` (override with `QT_DIR` / `QT_TOOLS`). Use Qt's MinGW, **not** the MSYS2 `g++` on PATH (ABI mismatch).
@@ -63,16 +63,13 @@ One module = one responsibility, independently testable, plain inputs/outputs. D
 - New docs only when genuinely needed; link them here.
 
 ## Docs
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): GUI/engine split.
-- [docs/BACKEND_CONTRACT.md](docs/BACKEND_CONTRACT.md): CLI/IPC contract (protocol v1), QProcess, cancellation, how to add commands.
-- [docs/GUI.md](docs/GUI.md): GUI classes, backend discovery, QProcess, progress, cancellation, reports.
+The former `docs/` folder was removed in `476ba09`; do not recreate it unless asked. Current references:
+- `.claude/memory/ARCHITECTURE.md`: source tree, GUI/engine split, module map.
+- `.claude/memory/DECISIONS.md`: approved and rejected design decisions (including the `.resora` format choices).
+- `.claude/memory/MILESTONES.md`: milestone status; `implement.md`: `.resora` phase tracker and evidence.
+- `.claude/memory/CURRENT_STATE.md`: latest verified state, automated vs manual verification.
+- Old specs (ARCHITECTURE, BACKEND_CONTRACT, GUI, RESORA_FORMAT, ANALYTICS, DUPLICATES, IMAGE_ANALYSIS, ROADMAP, MILESTONE): `git show 476ba09^:docs/<file>`.
 - [scripts/Assets/README.md](scripts/Assets/README.md): visual assets (SVG icons, branding, ICO), colour tokens, how to add an icon.
-- [docs/MILESTONE.md](docs/MILESTONE.md): permanent per-milestone completion record (append only; evidence-based).
-- [docs/ROADMAP.md](docs/ROADMAP.md): approved four-feature roadmap (properties, analytics, comparison, duplicates) and per-milestone plan; Milestones 1-4 are implemented (awaiting review).
-- [docs/ANALYTICS.md](docs/ANALYTICS.md): Resolution analytics definitions (averages, percentages, categories), `analytics` command, TXT option.
-- [docs/DUPLICATES.md](docs/DUPLICATES.md): Duplicate Finder (`duplicates` command): exact/similar algorithms, thresholds, storage savings.
-- [docs/RESORA_FORMAT.md](docs/RESORA_FORMAT.md): `.resora` binary container format (Phase 1 of `implement.md`).
-- [docs/IMAGE_ANALYSIS.md](docs/IMAGE_ANALYSIS.md): `scan` command, classification strategy, EXIF/multi-frame behaviour, reports.
 
 ## Independent Testing and Evaluation (global policy)
 
