@@ -1,6 +1,7 @@
 #include <winver.h>
 
 IDI_ICON1 ICON "resora.ico"
+2 ICON "resora-file.ico"  // .resora document icon (DefaultIcon ",-2")
 
 VS_VERSION_INFO VERSIONINFO
 FILEVERSION 0,1,0,0
