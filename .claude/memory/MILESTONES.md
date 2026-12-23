@@ -33,3 +33,22 @@ Roadmap (removed `docs/ROADMAP.md`): all four features implemented, 2–4 awaiti
 <!-- 2026-11-12 correction: the Phase 7 row above says "Uncommitted". Superseded: implementation = commit 954c4fb, low-disk audit follow-up = commit de8bedb; only the final test-strengthening (tst_exportlowdisk.cpp, 25 passed; ctest 21/21) is uncommitted. Still IN PROGRESS, not manually verified. -->
 
 - 2026-11-12 `.resora` Phase 7 cache cleanup ownership: IN PROGRESS (awaiting review), uncommitted at the time (later state: see the commit correction above). Details: `implement.md`.
+
+## 2026-12-23 independent verification pass (automated + rendered; NOT user verification)
+Source checked: main checkout, branch lias-stage5-6-and-phase7 @ 8349ac1 (clean tree). Build: `out/build` reconfigured and rebuilt with Qt 6.12.1 MinGW + Tools\mingw1510_64. Tests run with both Qt and MinGW bin folders on PATH.
+- Engine `python -m unittest discover -s scripts/tests` (out\.venv python): 128 tests, OK.
+- GUI ctest: 21/21 passed.
+- QTest PASS counts: tst_insights 10 (Totals 10, 0 failed); tst_analytics 11; tst_dashboard 10; tst_duplicates 8; tst_comparison 11; tst_dialogs 19; tst_mainwindow 7; tst_widgets 21; tst_resoraui 18.
+- Renders (grab_screens, sample data): main/analytics/compare/duplicates at 1180x800 and 960x640; insights at 340/520/900 px (identical, different, same-aspect, extreme, invalid). Inspected by eye.
+
+| Area | Rating | Status | Evidence / limits |
+|---|---|---|---|
+| Comparison Insights redesign | 7/10 | Working (automated + render) | Committed (bb5c35d and later), not uncommitted as earlier rows said. tst_insights 10/10. Renders show verdict, resolution/file-size bars, dimension diagram, aspect ruler, metadata table; invalid/zero-size inputs show explicit "unavailable" states. Limit: populated real-image data not used. |
+| Image Comparison (GUI; no engine command) | 7/10 | Working (automated + render) | tst_comparison 11/11. A/B panels, swap, fit, sync zoom/pan toggles render at both sizes. Limit: placeholder images only, zoom/pan not exercised by hand. |
+| Resolution Analytics (engine `analytics`) | 7/10 | Partially Working | test_analytics.py within the 128 engine tests. Analytics page renders only in the empty state; populated page not rendered (grab_screens needs an analytics.json that is not in the repo). |
+| Analytics Dashboard (Dashboard + Detailed) | 6/10 | Partially Working | tst_dashboard 10/10, tst_dashboardstate in ctest. Renders show only the empty state; populated Dashboard/Detailed not inspected by eye. |
+| Duplicate Finder page | 7/10 | Working (automated + render) | tst_duplicates 8/8. Results at 1180x800 and 960x640 show group hierarchy, stats, tabs. Limits: left column note clipped at bottom of 1180x800 (scrolls); "No preview" on sample paths expected. |
+| UI Refinement (layout/spacing) | 7/10 | Working (automated + render) | Consistent spacing and typography across Analyzer readout, Compare, Duplicates, Analytics at both sizes. Open question: every render shows a header badge "FAILED" with no explanation; not investigated (likely sample state, unconfirmed). |
+
+Observed, not bugs: the "UHD 4K" resolution class for 32x24 and 800x600 images in the Properties table comes from hard-coded sample data in scripts/gui/tests/tools/grab_screens.cpp, not from the engine.
+Not done: real-image visual checks, populated analytics renders, 360 px width, display scaling, hover/keyboard behaviour. The user has NOT manually verified any of these areas in this pass.
