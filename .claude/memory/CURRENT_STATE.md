@@ -147,3 +147,9 @@ Independent-feature organization implemented (ToolRail, hosted Duplicates/Proper
 - Implemented, uncommitted: a second launch with a `.resora` argument forwards the path to the running instance (`scripts/gui/{include,src}/singleinstance/`: `openrequest` codec, `instanceserver` QLocalServer + Windows named mutex for ownership, `instanceclient` bounded forward). `main.cpp` forwards first; if no instance answers, startup is unchanged. Qt Network module added to CMake.
 - Automated: `tst_singleinstance` (6 cases: codec round-trip/rejects, mutex ownership, real pipe forward, missing file ignored); direct cmake/ninja build OK; ctest 22/22 passed. No run.bat.
 - NOT verified: real double-click / file association, a full `main()` second-launch end to end, foreground activation behaviour of the raised window on Windows, visual check. Item not marked complete (user decides).
+
+
+## 2026-12-23 docs refresh [V]
+- `.claude/CLAUDE.md` Docs section and the other `docs/...` links now point to existing files (`.claude/memory/*`, `scripts/engine/protocol.py`, `scripts/engine/cli.py`); the removed `docs/` folder is referenced only as history (`git show 476ba09^:docs/<file>`).
+- `README.md` run command corrected to `python main.py` (the file is `main.py`, not `image_analyzer.py`). README still describes the legacy Tkinter prototype.
+- Documentation only: no code, no tests run, no commit made.
