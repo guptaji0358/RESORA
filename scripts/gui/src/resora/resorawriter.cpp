@@ -1,6 +1,7 @@
 ﻿#include "resora/resorawriter.h"
 
 #include "resora/resorareader.h"  // ResourceInfo
+#include "resora/storageerror.h"
 
 #include <QCryptographicHash>
 #include <QFile>
@@ -12,11 +13,16 @@ namespace resora {
 namespace {
 constexpr qint64 kChunk = 1 << 20;
 
-// Writes to the file and feeds both hashers; false on a short write.
-bool putAndHash(QSaveFile &f, QCryptographicHash &whole, const char *p, qint64 n)
+// Writes to the file and feeds both hashers. Returns 0 on success, else the OS error code.
+// A non-zero `injected` (test seam) fails the write with that code without touching the device.
+quint32 putAndHash(QSaveFile &f, QCryptographicHash &whole, const char *p, qint64 n, quint32 injected)
 {
+    if (injected != 0)
+        return injected;
     whole.addData(QByteArrayView(p, n));
-    return f.write(p, n) == n;
+    if (f.write(p, n) == n)
+        return 0;
+    return failureCodeFromLastError();
 }
 }  // namespace
 
@@ -85,8 +91,12 @@ Result Writer::write(const QString &targetPath, const ProgressFn &progress) cons
 
     QCryptographicHash whole(QCryptographicHash::Sha256);
     quint64 written = 0;  // bytes handed to the device so far (checked against limit_)
-    const auto ioFail = [&](const QString &why) {
+    // A full volume is reported as OutOfSpace (exporters map it to InsufficientStorage); any other
+    // OS failure stays WriteFailed. `native` is the OS error code, 0 when unknown.
+    const auto ioFail = [&](const QString &why, quint32 native = 0) {
         out.cancelWriting();
+        if (isDiskFullError(native))
+            return Result::fail(Error::OutOfSpace, QStringLiteral("Not enough space on the destination drive (%1)").arg(why));
         return Result::fail(Error::WriteFailed, why);
     };
     const auto full = [&]() {
@@ -104,8 +114,8 @@ Result Writer::write(const QString &targetPath, const ProgressFn &progress) cons
     head.append(QCryptographicHash::hash(head, QCryptographicHash::Sha256));
     if (!budgetOk(quint64(head.size()), written))
         return full();
-    if (!putAndHash(out, whole, head.constData(), head.size()))
-        return ioFail(QStringLiteral("Write failed: ") + out.errorString());
+    if (const quint32 e = putAndHash(out, whole, head.constData(), head.size(), faultCode_))
+        return ioFail(QStringLiteral("Write failed: ") + out.errorString(), e);
 
     // Payloads, streamed; each hashed as it is written.
     QList<ResourceInfo> entries;
@@ -122,8 +132,8 @@ Result Writer::write(const QString &targetPath, const ProgressFn &progress) cons
             len = quint64(it.bytes.size());
             if (!budgetOk(len, written))
                 return full();
-            if (!putAndHash(out, whole, it.bytes.constData(), it.bytes.size()))
-                return ioFail(QStringLiteral("Write failed: ") + out.errorString());
+            if (const quint32 e = putAndHash(out, whole, it.bytes.constData(), it.bytes.size(), faultCode_))
+                return ioFail(QStringLiteral("Write failed: ") + out.errorString(), e);
         } else {
             QFile src(it.sourcePath);
             if (!src.open(QIODevice::ReadOnly)) {
@@ -152,8 +162,8 @@ Result Writer::write(const QString &targetPath, const ProgressFn &progress) cons
                 }
                 if (!budgetOk(quint64(n), written))
                     return full();
-                if (!putAndHash(out, whole, buf.constData(), n))
-                    return ioFail(QStringLiteral("Write failed: ") + out.errorString());
+                if (const quint32 e = putAndHash(out, whole, buf.constData(), n, faultCode_))
+                    return ioFail(QStringLiteral("Write failed: ") + out.errorString(), e);
             }
         }
         if (it.sourcePath.isEmpty()) {
@@ -187,8 +197,8 @@ Result Writer::write(const QString &targetPath, const ProgressFn &progress) cons
     const quint64 dirOffset = pos;
     if (!budgetOk(quint64(dir.size()), written))
         return full();
-    if (!putAndHash(out, whole, dir.constData(), dir.size()))
-        return ioFail(QStringLiteral("Write failed: ") + out.errorString());
+    if (const quint32 e = putAndHash(out, whole, dir.constData(), dir.size(), faultCode_))
+        return ioFail(QStringLiteral("Write failed: ") + out.errorString(), e);
 
     // Trailer: the file hash covers every byte before the file-hash field itself (bytes [0, size-40)),
     // so there is no circular dependency; the field and the end magic are excluded by construction.
@@ -204,7 +214,7 @@ Result Writer::write(const QString &targetPath, const ProgressFn &progress) cons
     if (!budgetOk(quint64(tr.size()), written))
         return full();
     if (out.write(tr) != tr.size())
-        return ioFail(QStringLiteral("Write failed: ") + out.errorString());
+        return ioFail(QStringLiteral("Write failed: ") + out.errorString(), failureCodeFromLastError());
 
     // Pre-commit integrity check, using only public QSaveFile API: the structure we serialised must
     // be self-consistent and the device must hold exactly the bytes we produced. (Payload bytes are
@@ -213,7 +223,7 @@ Result Writer::write(const QString &targetPath, const ProgressFn &progress) cons
     if (tr.size() != kTrailerSize || quint64(dir.size()) != quint64(kDirHeaderSize) + quint64(entries.size()) * kEntrySize)
         return ioFail(QStringLiteral("Internal error: inconsistent container layout"));
     if (!out.flush())
-        return ioFail(QStringLiteral("Flush failed: ") + out.errorString());
+        return ioFail(QStringLiteral("Flush failed: ") + out.errorString(), failureCodeFromLastError());
     if (quint64(out.size()) != expectedSize || quint64(out.pos()) != expectedSize)
         return ioFail(QStringLiteral("Output size mismatch: expected %1 bytes, device holds %2").arg(expectedSize).arg(out.size()));
 

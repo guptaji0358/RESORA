@@ -179,6 +179,7 @@ ExportResult exportBundledWith(const BundledExportInput &in, const QString &targ
     // Budget = the estimate the free-space check was based on (a test capacity may only lower it). An
     // unchanged container is exactly `estimate` bytes, so exceeding it means a source grew after the check.
     detail::WriterLimit::set(w, seams.writeLimit != 0 ? qMin<quint64>(seams.writeLimit, estimate) : estimate);
+    detail::WriterLimit::setFault(w, seams.writeFaultCode);
     const Result wr = w.write(tmp, [&](quint64 d, quint64 t) { return report(ExportProgress::Writing, d, t, -1); });
     if (!wr.ok()) {
         cleanup();

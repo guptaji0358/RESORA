@@ -239,6 +239,7 @@ LinkedExportResult exportLinkedWith(const LinkedExportInput &in, const QString &
     const QString tmp = tempSiblingName(targetPath);
     const auto cleanup = [&]() { QFile::remove(tmp); };
     detail::WriterLimit::set(w, seams.writeLimit);
+    detail::WriterLimit::setFault(w, seams.writeFaultCode);
     const Result wr = w.write(tmp, [&](quint64 d, quint64 t) { return report(ExportProgress::Writing, d, t, -1); });
     if (!wr.ok()) {
         cleanup();

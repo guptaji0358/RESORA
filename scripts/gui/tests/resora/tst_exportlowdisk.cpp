@@ -6,6 +6,8 @@
 #include "resora/exportinternal.h"
 #include "resora/exportseams.h"
 #include "resora/linkedexport.h"
+#include "resora/resorawriter.h"
+#include "resora/storageerror.h"
 
 #include <QDir>
 #include <QFile>
@@ -649,6 +651,73 @@ private slots:
         QVERIFY(rec.maxPermille() < 1000);
         QCOMPARE(slurp(p("out/keep.resora")), QByteArray("previous"));
         QCOMPARE(entries(p("out")), QStringList{"keep.resora"});  // export cleanup removed the temp
+    }
+
+    // ---------------- OS error classification (ERROR_DISK_FULL / ERROR_HANDLE_DISK_FULL) ----------------
+
+    void diskFullCodesAreOnlyTheSpaceCodes()
+    {
+        QVERIFY(isDiskFullError(112));  // ERROR_DISK_FULL
+        QVERIFY(isDiskFullError(39));   // ERROR_HANDLE_DISK_FULL
+        QVERIFY(!isDiskFullError(5));   // ERROR_ACCESS_DENIED
+        QVERIFY(!isDiskFullError(32));  // ERROR_SHARING_VIOLATION
+        QVERIFY(!isDiskFullError(0));
+        QVERIFY(failureCodeFromLastError() != 0);
+    }
+
+    void writerMapsDiskFullWriteErrorToOutOfSpace()
+    {
+        for (const quint32 code : {quint32(112), quint32(39)}) {
+            resetOut();
+            Writer w;
+            QVERIFY(w.addBytes(QStringLiteral("a"), 1, pattern(4096, 4)).ok());
+            detail::WriterLimit::setFault(w, code);
+            const Result r = w.write(p("out/w.resora"));
+            QCOMPARE(r.error, Error::OutOfSpace);
+            QVERIFY(!r.ok());
+            QVERIFY(!QFile::exists(p("out/w.resora")));  // target never created
+            QCOMPARE(entries(p("out")), QStringList());   // temp file removed
+        }
+    }
+
+    void writerKeepsOtherOsErrorsAsWriteFailed()
+    {
+        resetOut();
+        Writer w;
+        QVERIFY(w.addBytes(QStringLiteral("a"), 1, pattern(4096, 5)).ok());
+        detail::WriterLimit::setFault(w, 5);  // ERROR_ACCESS_DENIED: not a space problem
+        const Result r = w.write(p("out/w.resora"));
+        QCOMPARE(r.error, Error::WriteFailed);
+        QCOMPARE(entries(p("out")), QStringList());
+    }
+
+    void bundledDiskFullDuringWriteIsInsufficientStorage()
+    {
+        resetOut();
+        QVERIFY(put(p("src/d.png"), pattern(64 << 10, 17)));
+        QVERIFY(put(p("out/keep.resora"), "previous"));
+        auto seams = roomy();  // pre-check passes; the OS then reports a full disk on write
+        seams.writeFaultCode = 112;
+        Recorder rec;
+        const auto r = detail::exportBundledWith(bundledBase({bundledImg(p("src/d.png"))}), p("out/keep.resora"),
+                                                 rec.fn(), seams);
+        QCOMPARE(r.error, ExportError::InsufficientStorage);
+        QVERIFY(!rec.sawDone());
+        QCOMPARE(slurp(p("out/keep.resora")), QByteArray("previous"));
+        QCOMPARE(entries(p("out")), QStringList{"keep.resora"});
+    }
+
+    void linkedDiskFullDuringWriteIsInsufficientStorage()
+    {
+        resetOut();
+        QVERIFY(put(p("src/e.png"), pattern(64 << 10, 18)));
+        QVERIFY(put(p("out/keep.resora"), "previous"));
+        auto seams = roomy();
+        seams.writeFaultCode = 39;  // ERROR_HANDLE_DISK_FULL
+        const auto r = detail::exportLinkedWith(linkedBase({linkedImg(p("src/e.png"))}), p("out/keep.resora"), {}, seams);
+        QCOMPARE(r.error, ExportError::InsufficientStorage);
+        QCOMPARE(slurp(p("out/keep.resora")), QByteArray("previous"));
+        QCOMPARE(entries(p("out")), QStringList{"keep.resora"});
     }
 
     void linkedDistinctErrorCodesPerFailure()
