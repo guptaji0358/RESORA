@@ -132,3 +132,8 @@ Independent-feature organization implemented (ToolRail, hosted Duplicates/Proper
 - Not done: registry script not executed (needs user approval; changes HKCU).
 ## 2026-12-23 Phase 7 open-item decisions [V]
 - File association: decided "not in code"; any future association is a per-user HKCU opt-in needing user approval (not done). Pending cache folders: no UI (decision reaffirmed). No product code changed. Build: direct cmake/ninja configure+build exit 0; ctest 21/21 passed. `run.bat` and `register_file_types.ps1` not run (script not present in this worktree). `docs/RESORA_FORMAT.md` no longer exists (folder removed in `476ba09`), so the decisions went to `implement.md` and DECISIONS.md. Phase 7 IN PROGRESS, awaiting user review; nothing committed.
+
+## 2026-12-23 Single-instance forwarding [V]
+- Implemented, uncommitted: a second launch with a `.resora` argument forwards the path to the running instance (`scripts/gui/{include,src}/singleinstance/`: `openrequest` codec, `instanceserver` QLocalServer + Windows named mutex for ownership, `instanceclient` bounded forward). `main.cpp` forwards first; if no instance answers, startup is unchanged. Qt Network module added to CMake.
+- Automated: `tst_singleinstance` (6 cases: codec round-trip/rejects, mutex ownership, real pipe forward, missing file ignored); direct cmake/ninja build OK; ctest 22/22 passed. No run.bat.
+- NOT verified: real double-click / file association, a full `main()` second-launch end to end, foreground activation behaviour of the raised window on Windows, visual check. Item not marked complete (user decides).
