@@ -6,12 +6,37 @@
 #include "resora/resoraimport.h"
 
 #include "mainwindow.h"
+#include "singleinstance/instanceclient.h"
+#include "singleinstance/instanceserver.h"
 #include "ui/brand.h"
 #include "ui/theme.h"
+
+namespace {
+// The first .resora given on the command line (Windows file association passes "%1"), or empty.
+QString resoraArgument()
+{
+    for (const QString &arg : QCoreApplication::arguments().mid(1)) {
+        const QFileInfo fi(arg);
+        if (fi.suffix().compare(QStringLiteral("resora"), Qt::CaseInsensitive) == 0 && fi.isFile())
+            return fi.absoluteFilePath();
+    }
+    return {};
+}
+}  // namespace
 
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
+
+    // A .resora given to a second launch goes to the running instance, which opens it and comes to the front.
+    // If no instance answers, this process continues exactly as a normal first launch.
+    const QString requested = resoraArgument();
+    if (!requested.isEmpty()) {
+        const auto result = singleinstance::forwardOpenRequest(singleinstance::InstanceServer::defaultServerName(), requested);
+        if (result == singleinstance::ForwardResult::Forwarded)
+            return 0;
+    }
+
     Theme::applyPalette(app);
     app.setApplicationName(Brand::name());
     app.setApplicationDisplayName(Brand::name());
@@ -23,14 +48,21 @@ int main(int argc, char *argv[])
         qInfo() << "RESORA cache sweep: removed" << swept.removed << "stale folder(s), failed" << swept.failed;
     MainWindow window;
     window.show();
-    // A .resora given on the command line (Windows file association passes "%1"): pre-fill the open dialog.
-    for (const QString &arg : QCoreApplication::arguments().mid(1)) {
-        const QFileInfo fi(arg);
-        if (fi.suffix().compare(QStringLiteral("resora"), Qt::CaseInsensitive) == 0 && fi.isFile()) {
-            const QString path = fi.absoluteFilePath();
-            QTimer::singleShot(0, &window, [&window, path] { window.openDashboardPath(path); });
-            break;
-        }
+
+    // Later launches hand their .resora to this window. If the name is taken (e.g. a race with another
+    // starting instance), this process simply runs without forwarding, as before.
+    singleinstance::InstanceServer server;
+    if (server.listen(singleinstance::InstanceServer::defaultServerName())) {
+        QObject::connect(&server, &singleinstance::InstanceServer::openRequested, &window, [&window](const QString &path) {
+            if (window.isMinimized())
+                window.showNormal();
+            window.raise();
+            window.activateWindow();
+            window.openDashboardPath(path);
+        });
     }
+
+    if (!requested.isEmpty())
+        QTimer::singleShot(0, &window, [&window, requested] { window.openDashboardPath(requested); });
     return app.exec();
 }
