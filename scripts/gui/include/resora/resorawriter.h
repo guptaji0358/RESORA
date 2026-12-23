@@ -37,6 +37,7 @@ private:
     friend struct detail::WriterLimit;  // test-only capacity seam (exportseams.h)
     bool budgetOk(quint64 n, quint64 &written) const;
     quint64 limit_ = 0;
+    quint32 faultCode_ = 0;  // test-only: every write fails with this OS error code (0 = off)
 
     struct Item
     {

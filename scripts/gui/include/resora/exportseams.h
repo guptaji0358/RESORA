@@ -17,6 +17,8 @@ inline constexpr quint64 kExportReserveBytes = quint64(16) << 20;  // safety res
 struct WriterLimit
 {
     static void set(Writer &w, quint64 bytes) { w.limit_ = bytes; }
+    // Makes the Writer's next device write fail as if the OS had returned `osCode` (0 = off).
+    static void setFault(Writer &w, quint32 osCode) { w.faultCode_ = osCode; }
 };
 
 struct ExportSeams
@@ -28,6 +30,8 @@ struct ExportSeams
     quint64 reserveBytes = kExportReserveBytes;
     // Simulated device capacity for the temporary file (0 = unlimited).
     quint64 writeLimit = 0;
+    // OS error code every device write reports (0 = real behaviour). E.g. 112 = ERROR_DISK_FULL.
+    quint32 writeFaultCode = 0;
     // Called once the temporary file is complete and before it is verified (tests may damage it).
     std::function<void(const QString &tmp)> afterWrite;
     // Destination swap. Default: finalizeDestination.
