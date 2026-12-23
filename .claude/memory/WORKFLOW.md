@@ -36,9 +36,9 @@ If a memory write fails: don't claim success, name the file that failed, report 
 ## Build / test (from CLAUDE.md) [V]
 - `run.bat` = launcher (kills only `ImageResolutionAnalyzer.exe`, venv, selfcheck, unittest, build, ctest, launch). `run.bat /nolaunch` builds and checks only. Log: `out/logs/run.log`. Never invent other launch commands.
 - Engine tests: `out\.venv\Scripts\python -m unittest discover -s scripts/tests`. GUI tests: ctest via run.bat. Prefer focused tests for what changed.
-- Qt 6.12.0 MinGW at `C:\Qt\6.12.0\mingw_64` (moved from D:\Apps\Qt6, 2026-11-21); use Qt's MinGW, not MSYS2 g++. Use `python` not `py -3`.
+- Qt 6.12.1 MinGW at `D:\Library\Qt6\6.12.1\mingw_64` (moved from C:\Qt on 2026-12-23; was D:\Apps\Qt6 on 2026-11-21); use Qt's MinGW, not MSYS2 g++. Use `python` not `py -3`.
 - `scripts/gui/tests/tools/grab_screens.cpp` renders real windows to PNGs for visual inspection (sample data) [V path 2026-12-23]. `grab_screens <outdir> dup` renders only the Duplicates states.
-- Qt test binaries need `C:\Qt\6.12.0\mingw_64\bin` and `C:\Qt\Tools\mingw1310_64\bin` on PATH when run under plain ctest (see KNOWN_ISSUES, 2026-11-12).
+- Qt test binaries need `D:\Library\Qt6\6.12.1\mingw_64\bin` and `D:\Library\Qt6\Tools\mingw1510_64\bin` on PATH when run under plain ctest (see KNOWN_ISSUES, 2026-11-12).
 - `run.bat` reads only its first switch: `/nolaunch /nocommit` still auto-commits. Use `/nocommit` alone when commits are forbidden (that launches the app).
 
 ## Git [V]
