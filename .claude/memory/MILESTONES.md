@@ -52,3 +52,5 @@ Source checked: main checkout, branch lias-stage5-6-and-phase7 @ 8349ac1 (clean 
 
 Observed, not bugs: the "UHD 4K" resolution class for 32x24 and 800x600 images in the Properties table comes from hard-coded sample data in scripts/gui/tests/tools/grab_screens.cpp, not from the engine.
 Not done: real-image visual checks, populated analytics renders, 360 px width, display scaling, hover/keyboard behaviour. The user has NOT manually verified any of these areas in this pass.
+
+<!-- 2026-12-23 manual pass: empty-state screens seen for Analyzer, Analytics, Compare, Duplicates; Settings dialog opened. A grey overlay hid page contents. Single-instance: not present on the pre-rebase branch 8349ac1; PR #10 (main 8610ff3) adds it, and it has not been re-tested after the rebase. .resora UI, Comparison Insights, and content of the review milestones: Not Tested. Automated ctest 21/21 passed. -->
