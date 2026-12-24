@@ -179,3 +179,19 @@ Independent-feature organization implemented (ToolRail, hosted Duplicates/Proper
 - Comparison Insights: six of nine manual cases pass in the real app (`935f217`; record in `.claude/memory/manual-tests/comparison-insights-verification.md`). Cases 7-9 not run. User sign-off outstanding.
 - File association: stale `HKCU\...\Explorer\FileExts\.resora` (OpenWithList and OpenWithProgids, including a `Cursor.exe` entry) removed after user approval. Backup: session scratchpad `fileassoc_resora_backup.reg`. No HKLM change. Windows Shell open test NOT re-run; "Access denied" cause still undiagnosed. Manual-test doc on branch `fileassoc-manual-verification` (`2edc1d8`, local only, not merged).
 - Not started: Phase 6 visual verification, milestones 1-8 individual verification, final integration and audit. Phase 7 hardware items are BLOCKED.
+
+## 2026-12-24 Phase 7 integration audit (read-only on source; automated only) [V]
+Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit start. No commit, no push, no source edits.
+- Ancestry: `954c4fb` (Phase 7 low-disk reliability) IS an ancestor of HEAD (`git merge-base --is-ancestor` exit 0). `de8bedb` (low-disk audit follow-up) IS an ancestor of HEAD (exit 0).
+- Automated, direct cmake/ninja build (`out/build`, Qt 6.12.1 MinGW + Tools on PATH; `run.bat` not used): build "no work to do" (exit 0). ctest 23/23 passed, 0 failed (incl. tst_singleinstance, tst_fileassociation, tst_insights, tst_resorareliability, tst_exportlowdisk). Engine `python -m unittest discover -s scripts/tests` (out\.venv): 128 tests, OK.
+- MILESTONES.md "Uncommitted" rows (lines 22-30) checked against git log:
+  - Duplicates structure (2026-11-07): STALE. Commits `c1ef529`, `ef41b4d` (2026-11-07) are in history.
+  - Duplicates grouped hierarchy (2026-11-08): STALE in part. `ef41b4d` subject says "grouped results"; no separate commit found, so exact attribution is [?].
+  - `.resora` Phase 1 format (2026-11-08): STALE. Format headers/readers/writers are tracked in HEAD; the exact Phase 1 commit was not identified [?].
+  - Phase 2 bundled export and Phase 3 linked export: STALE. Commits `a56b245`, `c6982a9`, `04b78ee` (2026-11-08/09).
+  - Phase 4 import engine: STALE. Commit `85c2626` (2026-11-08).
+  - Phase 5 dashboard integration: [?] no commit subject found; code is tracked, attribution not established.
+  - Phase 6 export/import UI: STALE. Commits `a467857`, `c2b4898` (2026-11-10).
+  - Phase 7 row: STALE on "Uncommitted". Implementation `954c4fb` and follow-up `de8bedb` are ancestors of HEAD. Phase 7 stays IN PROGRESS.
+- Manual verification: NONE in this audit. Hardware tests (real full disk, SMB/USB, power loss, antivirus lock) remain BLOCKED and out of scope.
+- MILESTONES.md row text was not changed by this audit; the evidence above is the record.
