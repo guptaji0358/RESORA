@@ -206,3 +206,19 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 - Export dialog now states that only the dashboard's images are exported (scope line, Bundled card, success status). Code `d1db776`, memory `63d1bc1`, both local commits, not pushed. Scan summary unchanged (no export text there).
 - Automated: `run.bat /nolaunch /nocommit` build OK, engine 128 OK, ctest 23/23. Not inspected in the running app; the wording is not yet seen on screen.
 - Progress review updated: `tmp/project-progress-review.html`.
+
+## 2026-12-24 full-disk test on 16 MiB VHD (partial) [V user-reported, not reproduced by Claude]
+- Run by the user on a 16 MiB test VHD (R: only, 2026-12-23/24). Bundled and Linked return `InsufficientStorage` on a full volume. The native 112 is inferred for the export and was observed on a raw fill.
+- One Linked success (a re-export over an existing target) is unexplained and not reproduced.
+- Still open: a full disk on a real user volume is not tested. Phase 7 stays IN PROGRESS. Claude did not run these tests in this session; no code changed.
+
+## 2026-12-24 real full-volume run (elevated script, new 16 MiB VHD) [V]
+- Created and mounted a fresh 16 MiB NTFS VHD via diskpart (Hyper-V not installed), filled it with a raw write: Windows returned 'There is not enough space on the disk' (real ENOSPC, free 0 bytes).
+- tst_exportlowdisk run with TEMP/TMP on that full volume: 2 passed, 28 failed. All 28 failed at setup (QTemporaryDir could not create its folder), so they say nothing about export behaviour. Not a valid export result.
+- Cleanup verified: VHD detached and deleted, Z: gone. Nothing committed.
+- Open: a real export on a full volume still needs a test that starts with some space and runs out mid-export; the current harness needs free space for its own temp folder.
+
+## 2026-12-24 real-volume export test (no seams) [V]
+- New `tst_exportrealvolume` (scripts/gui/tests/resora/): calls exportBundled/exportLinked with no seams; skips unless RESORA_REALVOL_DIR is set and the volume has under 16 MiB free. Sources stay on the system drive; only the target is on the constrained volume.
+- Run on a fresh 16 MiB VHD left at 2 MiB free (elevated scratchpad script): PASS bundledRefusedOnRealShortVolume, PASS linkedRefusedOnRealShortVolume. Real preflight returned InsufficientStorage, previous destination kept, no temp left. Cleanup verified.
+- Not covered: mid-write ENOSPC on a real volume (preflight refuses first); success on a real volume; the earlier 'Linked success on re-export' remains unexplained. Full ctest not re-run; nothing committed.
