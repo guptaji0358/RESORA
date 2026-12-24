@@ -12,8 +12,9 @@ using namespace resora;
 namespace {
 QByteArray sha(const QByteArray &b) { return QCryptographicHash::hash(b, QCryptographicHash::Sha256); }
 
-QByteArray slurp(const QString &p) { QFile f(p); f.open(QIODevice::ReadOnly); return f.readAll(); }
-void spit(const QString &p, const QByteArray &b) { QFile f(p); f.open(QIODevice::WriteOnly); f.write(b); }
+// A failed open yields empty data, so the calling test's content comparison fails instead of passing silently.
+QByteArray slurp(const QString &p) { QFile f(p); if (!f.open(QIODevice::ReadOnly)) return {}; return f.readAll(); }
+void spit(const QString &p, const QByteArray &b) { QFile f(p); if (!f.open(QIODevice::WriteOnly)) return; f.write(b); }
 
 struct RawEntry { QByteArray id; quint32 comp = 0; quint64 offset = 0, stored = 0, orig = 0; QByteArray sha; };
 
