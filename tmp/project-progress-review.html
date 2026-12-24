@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RESORA - Project Progress Review</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#ffffff; --ink:#1d2330; --muted:#6b7280; --ok:#15803d; --todo:#b45309; --verify:#1d4ed8; --line:#e5e7eb; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", system-ui, sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+  main { max-width: 900px; margin: 40px auto; padding: 0 20px 60px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; font-size: 14px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 22px; margin-bottom: 20px; }
+  h2 { font-size: 17px; margin: 0 0 12px; letter-spacing: .04em; text-transform: uppercase; }
+  h2.completed { color: var(--ok); }
+  h2.remaining { color: var(--todo); }
+  h2.deps { color: var(--verify); }
+  h3 { font-size: 14px; margin: 16px 0 6px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  ul.checklist { list-style: none; padding: 0; margin: 0; }
+  ul.checklist li { padding: 8px 0; border-bottom: 1px solid var(--line); display: flex; gap: 10px; }
+  ul.checklist li:last-child { border-bottom: none; }
+  .box { flex: 0 0 18px; height: 18px; margin-top: 3px; border-radius: 4px; border: 2px solid var(--muted); display:inline-flex; align-items:center; justify-content:center; font-size: 12px; }
+  .box.done { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .tag { display:inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; margin-left: 6px; vertical-align: 1px; font-weight: 600; }
+  .tag.verify { background:#dbeafe; color: var(--verify); }
+  .tag.open { background:#fef3c7; color: var(--todo); }
+  .tag.merged { background:#dcfce7; color: var(--ok); }
+  code { background:#f1f3f6; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+  .note { color: var(--muted); font-size: 13px; margin-top: 14px; }
+  ol.deps { padding-left: 20px; margin: 0; }
+  ol.deps li { margin: 6px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>RESORA - Project Progress Review</h1>
+  <p class="sub">Scope: whole project (engine, Qt GUI, <code>.resora</code> format). Updated 2026-12-24 for branch <code>lias-stage5-6-and-phase7</code> (pushed to origin, HEAD <code>c7103d4</code>, which contains the merged file-association branch <code>347bc2c</code>). Earlier state: 2026-12-23, <code>main</code> at <code>8610ff3</code>.</p>
+
+  <section>
+    <h2 class="completed">Update 2026-12-24 (verified this session)</h2>
+    <ul class="checklist">
+      <li><span class="box done">&#10003;</span><div><strong>Merge: file association</strong> <span class="tag merged">merged locally</span> - <code>Claude/nice-robinson-dcb759</code> merged into <code>lias-stage5-6-and-phase7</code> as <code>347bc2c</code>; three memory-file conflicts resolved by keeping both entries. Not manually tested. No registry write.</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>GUI build</strong> - Qt 6.12.1 MinGW, configure and build exit 0 on <code>347bc2c</code>. Two compiler warnings in <code>tst_resorafile.cpp</code> (ignored <code>QFile::open()</code> results) fixed in <code>91205c6</code>; that test rebuilt warning-free and passes.</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>Full CTest</strong> - 23 of 23 passed on <code>347bc2c</code> (about 35.5 s, Qt on PATH). Engine unit tests: 128 OK. This resolves the 21-vs-23 mismatch below.</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>Startup smoke check</strong> - <code>ImageResolutionAnalyzer.exe</code> stayed up about 10 s, responding, with the expected window title. Not visually inspected.</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>Hardware-related tests reviewed</strong> - <code>tst_exportlowdisk</code> and <code>tst_resorareliability</code> use simulated seams or temp folders only; neither touches a real full disk, USB, SMB or power state.</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>Decisions recorded</strong> - Linked rename-window gap added to <code>KNOWN_ISSUES.md</code>; pending-cache-list loss accepted (startup sweep is the fallback); HKCU file association design approved. Memory commit <code>e9a5b74</code>.</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>Push</strong> - <code>lias-stage5-6-and-phase7</code> created on origin (new branch) with HEAD <code>c7103d4</code> (includes the test fix and the HTML docs commit). PR link: https://github.com/guptaji0358/RESORA/pull/new/lias-stage5-6-and-phase7</div></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="completed">Completed</h2>
+    <ul class="checklist">
+      <li><span class="box done">&#10003;</span><div><strong>Engine: scan, classification, CSV/TXT reports</strong> - implemented; Python unit tests pass (last recorded run 128 tests, Phase 1-era run).</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>GUI polish: Saved Locations, SVG assets, frameless dialogs</strong> - marked FINISHED; user verified 2026-11-06.</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>Advanced Image Properties</strong> - implemented (<code>properties.py</code>, <code>tst_properties</code>).</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>.resora Phase 1: file format foundation</strong> - user-approved 2026-11-08.</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>.resora Phase 2: Bundled export</strong> - user-approved; crash-safe destination replacement included.</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>.resora Phase 3: Linked export</strong> - user-approved; final source rehash before finalizing.</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>.resora Phase 4: import / opening engine</strong> - user-approved 2026-11-08.</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>.resora Phase 5: dashboard integration</strong> - user-approved 2026-11-09.</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>.resora Phase 6: export / import UI</strong> - user-approved 2026-11-10.</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>Cache cleanup ownership</strong> (<code>cachecleanupmanager</code>) and startup sweep of stale cache.</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>Document icon and open-from-argument</strong> - <code>resora-file.ico</code> generated; <code>.resora</code> path on command line pre-fills the Open dialog (commit <code>c7126c8</code>).</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>Qt build path</strong> moved to <code>D:\Library\Qt6\6.12.1</code>; CMake configure + build succeed; ctest 21/21 passed (automated, 2026-12-23).</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>run.bat reads every switch</strong> <span class="tag merged">merged PR #8</span> - <code>/nolaunch /nocommit</code> never commits. Dry test of the parsing block only; the real <code>run.bat</code> was not run.</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>Disk-full write errors map to InsufficientStorage</strong> <span class="tag merged">merged PR #9</span> - Windows codes 112 and 39 become <code>OutOfSpace</code>. ctest 21/21 (30/30 in <code>tst_exportlowdisk</code>).</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>Single-instance forwarding of <code>.resora</code></strong> <span class="tag merged">merged PR #10</span> - a second launch hands its path to the running window. ctest 22/22 including <code>tst_singleinstance</code>.</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>Comparison Insights redesign: implemented</strong> - in HEAD (440eb47); <code>tst_insights</code> 10/10 on a direct build. Visual check in the real app still open (see below).</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>Docs sync after the merges</strong> - <code>CURRENT_STATE.md</code> and <code>implement.md</code> updated, committed as <code>6bdf6e8</code> on <code>docs/sync-merged-state</code>. Not pushed.</div></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="remaining">Remaining tasks</h2>
+
+    <h3>.resora Phase 7 - compatibility and reliability (IN PROGRESS, awaiting your approval)</h3>
+    <ul class="checklist">
+      <li><span class="box"></span><div><strong>Real full-disk test</strong> <span class="tag verify">partly done</span> - run on a 16 MiB test VHD (R: only, 2026-12-23/24): Bundled and Linked return <code>InsufficientStorage</code> on a full volume; the native 112 is inferred for the export, observed on a raw fill. One Linked success (a re-export over an existing target) is unexplained and not reproduced. Still open: a full disk on a real user volume is not tested.</div></li>
+      <li><span class="box"></span><div><strong>Network share and removable drive tests</strong> <span class="tag verify">checklist written</span> - <code>.claude/memory/manual-tests/phase7-removable-drive-checklist.md</code> (committed locally <code>a6aaaa3</code>). Not run; needs real SMB and USB hardware.</div></li>
+      <li><span class="box"></span><div><strong>Power-loss and antivirus-lock tests</strong> <span class="tag verify">partly done</span> - five Windows lock tests added (<code>7529c35</code>, locally committed); ctest 23/23 reported. Power cut and antivirus not performed; VM procedure in <code>implement.md</code>.</div></li>
+      <li><span class="box"></span><div><strong>Source growth after free-space check</strong> <span class="tag verify">documented</span> - Bundled growth is stopped by an exact write budget; Linked has an untested rename-window gap; the 16 MiB reserve is one margin, not a guarantee (committed locally <code>3c7d319</code>). Open: the Linked gap is not yet in <code>KNOWN_ISSUES.md</code>.</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>Accepted gap (decided 2026-12-24):</strong> pending cache list is lost at process exit; startup sweep is the fallback. Linked rename-window gap recorded in <code>KNOWN_ISSUES.md</code>.</div></li>
+      <li><span class="box"></span><div><strong>File association</strong> - design approved 2026-12-24; merged locally (<code>347bc2c</code>) and pushed with the branch. Per-user <code>HKCU\Software\Classes</code> opt-in, never HKLM, reversible. Not manually tested. No real registry write made. <span class="tag open">manual test and registry step still need your instruction</span></div></li>
+      <li><span class="box"></span><div><strong>Full-disk, SMB/USB, power-loss, antivirus-lock tests</strong> - Antivirus locks, SMB/USB and the power cut still need real hardware or your manual run.</div></li>
+    </ul>
+
+    <h3>Needs verification</h3>
+    <ul class="checklist">
+      <li><span class="box"></span><div><strong>Comparison Insights in the real app</strong> <span class="tag verify">needs verification</span> - the test passes on synthetic data only; the 2026-12-23 pass did not reach the Insights panel, and the user has not signed off.</div></li>
+      <li><span class="box"></span><div><strong>Milestones awaiting manual review</strong> <span class="tag verify">needs verification</span> - Resolution Analytics, Image Comparison, Duplicate Finder, UI Refinement, Analytics Dashboard, Duplicates page redesign (both stages), Independent feature organization.</div></li>
+      <li><span class="box"></span><div><strong>.resora UI (Phase 6) on screen</strong> <span class="tag verify">needs verification</span> - automated tests pass; never visually inspected.</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>App launch</strong> - run 2026-12-23 with <code>run.bat /nocommit</code>: all stages passed, ctest 21/21, app launched (automated). Icon: static check only (exe description and icon extraction); not seen in Explorer or the taskbar.</div></li>
+      <li><span class="box"></span><div><strong>Defect: grey empty rectangle over the window</strong> <span class="tag open">open bug</span> - after a second launch, a ~1035x513 px grey box covered the middle of every page; owner unknown. Reported by the verification pass; not fixed.</div></li>
+      <li><span class="box"></span><div><strong>Single-instance behaviour</strong> <span class="tag verify">needs verification</span> - the 2026-12-23 pass on this branch found no single-instance code in <code>scripts/gui</code>; a second launch exited after about 4 s without activating the first window. The merged PR #10 is on <code>main</code> (<code>8610ff3</code>), which this branch does not contain, so the check must be repeated on <code>main</code>.</div></li>
+    </ul>
+
+    <h3>Not done</h3>
+    <ul class="checklist">
+      <li><span class="box"></span><div><strong>Register file types</strong> - <code>scripts/Assets/app/register_file_types.ps1</code> parse-checked only; not executed (changes HKCU; needs a separate instruction).</div></li>
+      <li><span class="box"></span><div><strong>Installer</strong> - none exists in the repo.</div></li>
+      <li><span class="box"></span><div><strong>Open the PR</strong> for <code>lias-stage5-6-and-phase7</code> (link above). Not opened by this update.</div></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="deps">Task dependencies</h2>
+    <ol class="deps">
+      <li>Phase 7 completion depends on the real-disk, network and power-loss tests and on your approval (the phase rule requires it).</li>
+      <li>Verifying <code>.resora</code> double-click depends on the registry step, which needs a separate instruction from you.</li>
+      <li>Pushing the docs sync depends on your go-ahead; nothing in it blocks other work.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2 class="deps">Session results, 2026-12-23</h2>
+    <ul class="checklist">
+      <li><span class="box done">&#10003;</span><div><strong>Phase 7 session</strong> (<code>Claude/nice-robinson-dcb759</code>): file association, its Settings opt-in, <code>resora.rc</code>, CMake wiring and <code>tst_fileassociation</code> committed locally; <code>register_file_types.ps1</code> removed. Reported ctest 23/23 and engine 128 OK before the commit split; not re-run after it. Not pushed.</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>Verification session</strong> (this checkout): launch, empty-state screens and Settings dialog seen; grey overlay defect and single-instance gap recorded. Memory updated, uncommitted. The ctest count differs from the Phase 7 report (21 vs 23) and must be reconciled.</div></li>
+    </ul>
+  </section>
+
+  <p class="note">Basis: git state on 2026-12-24 (<code>lias-stage5-6-and-phase7</code> at <code>c7103d4</code>, pushed) and the session reports of 2026-12-24 (build, CTest, startup check). The docs-sync commit <code>6bdf6e8</code> on <code>docs/sync-merged-state</code> was not re-checked in this update. Only the automated results above were run; no hardware tests and no visual inspection were done.</p>
+</main>
+</body>
+</html>
