@@ -30,6 +30,8 @@ public:
 signals:
     // Emitted with a validated absolute .resora path that exists as a file at receive time.
     void openRequested(const QString &path);
+    // Emitted for a valid activate request: a later launch wants this window brought forward.
+    void activateRequested();
 
 private:
     void onNewConnection();

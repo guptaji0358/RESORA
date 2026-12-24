@@ -111,6 +111,38 @@ private slots:
         QCOMPARE(result, ForwardResult::Forwarded);
         QCOMPARE(opened.count(), 0);
     }
+
+    void activateRequestCodecRoundTrip()
+    {
+        const QByteArray line = encodeActivateRequest();
+        QVERIFY(line.endsWith('\n'));
+        QVERIFY(decodeActivateRequest(line));
+        QVERIFY(decodeActivateRequest(line.chopped(1)));
+        // An activate line is never an open request, and an open line is never an activate request.
+        QCOMPARE(decodeOpenRequest(line), QString());
+        QVERIFY(!decodeActivateRequest(encodeOpenRequest(QStringLiteral("C:/a.resora"))));
+        QVERIFY(!decodeActivateRequest(R"({"protocol":"resora-open","version":1,"activate":false})"));
+        QVERIFY(!decodeActivateRequest(R"({"protocol":"other","version":1,"activate":true})"));
+    }
+
+    void activateRequestEmitsActivateNotOpen()
+    {
+        const QString name = uniqueName();
+        InstanceServer server;
+        QVERIFY(server.listen(name));
+        QSignalSpy activated(&server, &InstanceServer::activateRequested);
+        QSignalSpy opened(&server, &InstanceServer::openRequested);
+
+        ForwardResult result = ForwardResult::Failed;
+        std::thread client([&] { result = forwardActivateRequest(name, 3000); });
+        const bool got = activated.wait(5000);
+        client.join();
+
+        QCOMPARE(result, ForwardResult::Forwarded);
+        QVERIFY(got);
+        QCOMPARE(activated.count(), 1);
+        QCOMPARE(opened.count(), 0);
+    }
 };
 
 QTEST_MAIN(TstSingleInstance)

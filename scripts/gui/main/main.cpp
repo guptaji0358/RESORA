@@ -30,12 +30,14 @@ int main(int argc, char *argv[])
 
     // A .resora given to a second launch goes to the running instance, which opens it and comes to the front.
     // If no instance answers, this process continues exactly as a normal first launch.
+    // A launch with no .resora only asks the running window to come forward.
     const QString requested = resoraArgument();
-    if (!requested.isEmpty()) {
-        const auto result = singleinstance::forwardOpenRequest(singleinstance::InstanceServer::defaultServerName(), requested);
-        if (result == singleinstance::ForwardResult::Forwarded)
-            return 0;
-    }
+    const QString serverName = singleinstance::InstanceServer::defaultServerName();
+    const auto result = requested.isEmpty()
+        ? singleinstance::forwardActivateRequest(serverName)
+        : singleinstance::forwardOpenRequest(serverName, requested);
+    if (result == singleinstance::ForwardResult::Forwarded)
+        return 0;
 
     Theme::applyPalette(app);
     app.setApplicationName(Brand::name());
@@ -53,13 +55,17 @@ int main(int argc, char *argv[])
     // starting instance), this process simply runs without forwarding, as before.
     singleinstance::InstanceServer server;
     if (server.listen(singleinstance::InstanceServer::defaultServerName())) {
-        QObject::connect(&server, &singleinstance::InstanceServer::openRequested, &window, [&window](const QString &path) {
+        auto bringForward = [&window] {
             if (window.isMinimized())
                 window.showNormal();
             window.raise();
             window.activateWindow();
+        };
+        QObject::connect(&server, &singleinstance::InstanceServer::openRequested, &window, [&window, bringForward](const QString &path) {
+            bringForward();
             window.openDashboardPath(path);
         });
+        QObject::connect(&server, &singleinstance::InstanceServer::activateRequested, &window, bringForward);
     }
 
     if (!requested.isEmpty())

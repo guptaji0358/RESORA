@@ -103,11 +103,16 @@ void InstanceServer::onReadyRead(QLocalSocket *socket)
     const int nl = buffered.indexOf('\n');
     if (nl < 0)
         return;  // wait for the rest of the line
-    const QString path = decodeOpenRequest(buffered.left(nl + 1));
+    const QByteArray line = buffered.left(nl + 1);
     buffers_.remove(socket);
-    // Re-check on this side: the file must still exist; a bad request is ignored (never an error dialog).
-    if (!path.isEmpty() && QFileInfo(path).isFile())
-        emit openRequested(path);
+    if (decodeActivateRequest(line)) {
+        emit activateRequested();
+    } else {
+        // Re-check on this side: the file must still exist; a bad request is ignored (never an error dialog).
+        const QString path = decodeOpenRequest(line);
+        if (!path.isEmpty() && QFileInfo(path).isFile())
+            emit openRequested(path);
+    }
     socket->disconnectFromServer();
 }
 

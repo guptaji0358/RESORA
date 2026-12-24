@@ -6,9 +6,8 @@
 
 namespace singleinstance {
 
-ForwardResult forwardOpenRequest(const QString &serverName, const QString &absolutePath, int timeoutMs)
+static ForwardResult sendLine(const QString &serverName, const QByteArray &request, int timeoutMs)
 {
-    const QByteArray request = encodeOpenRequest(absolutePath);
     QLocalSocket socket;
     socket.connectToServer(serverName);
     if (!socket.waitForConnected(timeoutMs)) {
@@ -23,6 +22,16 @@ ForwardResult forwardOpenRequest(const QString &serverName, const QString &absol
     if (!socket.waitForDisconnected(timeoutMs))
         return ForwardResult::Failed;
     return ForwardResult::Forwarded;
+}
+
+ForwardResult forwardOpenRequest(const QString &serverName, const QString &absolutePath, int timeoutMs)
+{
+    return sendLine(serverName, encodeOpenRequest(absolutePath), timeoutMs);
+}
+
+ForwardResult forwardActivateRequest(const QString &serverName, int timeoutMs)
+{
+    return sendLine(serverName, encodeActivateRequest(), timeoutMs);
 }
 
 }  // namespace singleinstance
