@@ -34,7 +34,7 @@ add_library(imgan_core STATIC
     ${RESORA_HEADERS}
     src/mainwindow.cpp
     src/fileassoc/assocregistry.cpp src/fileassoc/fileassociation.cpp
-    src/singleinstance/openrequest.cpp src/singleinstance/instanceserver.cpp src/singleinstance/instanceclient.cpp
+    src/singleinstance/openrequest.cpp src/singleinstance/instanceserver.cpp src/singleinstance/instanceclient.cpp src/singleinstance/foreground.cpp
     src/backend/features/analyticsmodel.cpp
     src/backend/process/backendlocator.cpp
     src/backend/process/backendprocess.cpp

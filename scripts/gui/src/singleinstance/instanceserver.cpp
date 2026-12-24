@@ -105,6 +105,9 @@ void InstanceServer::onReadyRead(QLocalSocket *socket)
         return;  // wait for the rest of the line
     const QByteArray line = buffered.left(nl + 1);
     buffers_.remove(socket);
+    // Close the connection before reacting: the sender waits for it, and the reaction may open a
+    // modal dialog that runs a nested event loop for a long time.
+    socket->disconnectFromServer();
     if (decodeActivateRequest(line)) {
         emit activateRequested();
     } else {

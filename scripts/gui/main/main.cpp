@@ -6,6 +6,7 @@
 #include "resora/resoraimport.h"
 
 #include "mainwindow.h"
+#include "singleinstance/foreground.h"
 #include "singleinstance/instanceclient.h"
 #include "singleinstance/instanceserver.h"
 #include "ui/brand.h"
@@ -60,6 +61,7 @@ int main(int argc, char *argv[])
                 window.showNormal();
             window.raise();
             window.activateWindow();
+            singleinstance::bringToForeground(window.winId());
         };
         QObject::connect(&server, &singleinstance::InstanceServer::openRequested, &window, [&window, bringForward](const QString &path) {
             bringForward();
