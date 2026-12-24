@@ -195,3 +195,9 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
   - Phase 7 row: STALE on "Uncommitted". Implementation `954c4fb` and follow-up `de8bedb` are ancestors of HEAD. Phase 7 stays IN PROGRESS.
 - Manual verification: NONE in this audit. Hardware tests (real full disk, SMB/USB, power loss, antivirus lock) remain BLOCKED and out of scope.
 - MILESTONES.md row text was not changed by this audit; the evidence above is the record.
+
+## 2026-12-24 Phase 6 relink fixture run [V manual + automated]
+- Fixture: `scratchpad\relink-fixture` (red/green/blue 64x64 PNGs, generated test files); Linked file `scratchpad\relink-test.resora`. Scan 3/3, Linked export, and the relink panel (missing `blue.png` listed; CHECK AND OPEN disabled; CLOSE works) were exercised. Findings are in KNOWN_ISSUES.md (2026-12-24 Phase 6 entry): Linked count 2 vs 3 analyzed (undecided), table clipped, subfolder label contradiction, first-run segfault cause unknown.
+- Automated: rerun `run.bat /nocommit` ctest 23/23; the first run was 22/23 (`tst_singleinstance` segfault, exit 53). Engine unittest not run in this session.
+- Phase 6 remains NOT visually verified: Replacement and Remove from Dashboard were not used; the export dialog was only seen via the Linked export path.
+- Nothing in the repo was edited, committed or pushed by this entry.

@@ -48,3 +48,12 @@ None confirmed (per docs). Insights redesign unassessed [?].
 
 ## 2026-12-24 Linked rename-window gap [V code review, untested]
 - Linked export has a gap between the final rehash and the rename: a source changed in that window can be published unnoticed. Bundled is protected by its exact write budget; Linked is not. Not yet fixed; not tested on real disks. Recorded per user decision 2026-12-24.
+
+## 2026-12-24 Phase 6 manual relink-fixture findings [V manual, full control, screenshots]
+- Linked export count mismatch: the scan reports 3 images analyzed, the Linked export reports "2 image(s) linked" and the file contains only red.png and blue.png (green.png, same size as the others, is absent). The dialog does not explain this. Intended or a bug: undecided, needs the user's decision.
+- Relink table layout: the table is wider than the dialog, so the Status and Actions columns need horizontal scrolling. Layout only.
+- Analytics label contradiction: the subfolder caption says "subfolders included" while the "Include subfolders" toggle is off.
+- Averages: "Average megapixels" shows 0.00 MP for 64x64 images (rounding). Display only.
+- Unexplained segfault: the first `run.bat /nocommit` run had `tst_singleinstance` segfault (22/23) and the launcher stopped with exit 53. A rerun passed 23/23. Cause unknown.
+- Not tested: Replacement (Choose Replacement) and Remove from Dashboard, so the resolve path is unverified. Ctrl+Shift+E from the Analytics page after export was not re-tested.
+- Resolved decision (2026-12-24): the 2 vs 3 count is intended; export includes only dashboard-referenced images (DECISIONS.md, 2026-12-24 export image scope). Remaining issue: the dialog does not explain it.
