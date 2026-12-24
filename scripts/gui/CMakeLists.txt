@@ -33,6 +33,7 @@ file(GLOB_RECURSE RESORA_HEADERS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/i
 add_library(imgan_core STATIC
     ${RESORA_HEADERS}
     src/mainwindow.cpp
+    src/fileassoc/assocregistry.cpp src/fileassoc/fileassociation.cpp
     src/singleinstance/openrequest.cpp src/singleinstance/instanceserver.cpp src/singleinstance/instanceclient.cpp
     src/backend/features/analyticsmodel.cpp
     src/backend/process/backendlocator.cpp
@@ -78,7 +79,7 @@ add_library(imgan_core STATIC
     src/backend/dashboard/dashboardserialize.cpp src/backend/dashboard/dashboardrestore.cpp src/backend/dashboard/dashboardsession.cpp
     src/backend/workflow/cachecleanupmanager.cpp
     src/backend/workflow/resoraworkflow.cpp src/backend/workflow/resorajobs.cpp src/backend/workflow/relinkmodel.cpp
-    src/widgets/dialogs/confirmdialog.cpp src/widgets/dialogs/exportdialog.cpp src/widgets/panels/relinkpanel.cpp
+    src/widgets/dialogs/confirmdialog.cpp src/widgets/dialogs/exportdialog.cpp src/widgets/panels/relinkpanel.cpp src/widgets/panels/fileassociationpanel.cpp
     src/widgets/dialogs/openresoradialog.cpp
     src/widgets/analytics/pixelspan.cpp
     src/widgets/charts/sharechart.cpp
@@ -109,6 +110,9 @@ add_library(imgan_core STATIC
 )
 target_include_directories(imgan_core PUBLIC include)
 target_link_libraries(imgan_core PUBLIC Qt6::Widgets Qt6::Svg Qt6::Network resora_format)
+if(WIN32)
+    target_link_libraries(imgan_core PRIVATE advapi32 shell32)
+endif()
 
 # Executable keeps its file name (run.bat, tooling); the Windows resource carries the RESORA
 # icon and display name (ProductName / FileDescription).

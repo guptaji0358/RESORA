@@ -1,14 +1,19 @@
 #include "widgets/dialogs/settingsdialog.h"
 
 #include <QHBoxLayout>
+#include <QCoreApplication>
 #include <QLabel>
 #include <QPushButton>
 #include <QVBoxLayout>
 
+#include "fileassoc/assocregistry.h"
 #include "widgets/controls/chamferbutton.h"
+#include "widgets/panels/fileassociationpanel.h"
 #include "widgets/panels/savedlocationspanel.h"
 #include "ui/icons.h"
 #include "ui/theme.h"
+
+SettingsDialog::~SettingsDialog() = default;
 
 SettingsDialog::SettingsDialog(LocationStore *store, QWidget *parent) : FramelessDialog(tr("Settings"), parent)
 {
@@ -24,6 +29,9 @@ SettingsDialog::SettingsDialog(LocationStore *store, QWidget *parent) : Frameles
     lede->setProperty("role", QStringLiteral("muted"));
     lede->setWordWrap(true);
     panel_ = new SavedLocationsPanel(store);
+    registry_ = makeCurrentUserRegistry();
+    // DefaultIcon id -2 = the .resora document icon embedded as RC id 2 (Assets/app/resora.rc).
+    association_ = new FileAssociationPanel(*registry_, QCoreApplication::applicationFilePath(), -2);
 
     auto *close = new ChamferButton(tr("Done"));
     close->setProperty("variant", QStringLiteral("primary"));
@@ -43,5 +51,7 @@ SettingsDialog::SettingsDialog(LocationStore *store, QWidget *parent) : Frameles
     col->addWidget(lede);
     col->addSpacing(8);
     col->addWidget(panel_, 1);
+    col->addSpacing(12);
+    col->addWidget(association_);
     col->addWidget(close, 0, Qt::AlignRight);
 }

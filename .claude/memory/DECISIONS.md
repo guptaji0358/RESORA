@@ -101,3 +101,6 @@ Reasons behind some earlier choices (e.g. why phase rail structure) were presuma
 ## 2026-12-24 Phase 7 open decisions [U]
 - Accepted (user decision 2026-12-24): the in-memory pending cache list is lost at process exit; the startup sweep (owner pid dead and folder older than 1 h) is the accepted fallback. Not a blocker for Phase 7.
 - Approved (user decision 2026-12-24): the per-user HKCU `.resora` file association design on branch `Claude/nice-robinson-dcb759` (commits 6686921, a60d631, 0bdf8bc). Approval covers the design only. Not pushed, not merged, no real registry write made. Each push, merge or registry write still needs its own explicit instruction.
+## 2026-12-23 File association implementation (per approved design) [V][U]
+- Decision: implemented as `fileassoc` (seam `AssocRegistry`, HKCU\Software\Classes only, owned keys only, foreign `.resora` owner refused, unregister reversible) with an explicit Settings opt-in plus confirm. Why: approved design; the seam makes it testable without the real registry. How to apply: any new registry write goes through the seam; do not add HKLM or automatic registration.
+- Note: the older 2026-12-23 entry "not implemented" is superseded by this entry.
