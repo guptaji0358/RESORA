@@ -56,4 +56,4 @@ None confirmed (per docs). Insights redesign unassessed [?].
 - Averages: "Average megapixels" shows 0.00 MP for 64x64 images (rounding). Display only.
 - Unexplained segfault: the first `run.bat /nocommit` run had `tst_singleinstance` segfault (22/23) and the launcher stopped with exit 53. A rerun passed 23/23. Cause unknown.
 - Not tested: Replacement (Choose Replacement) and Remove from Dashboard, so the resolve path is unverified. Ctrl+Shift+E from the Analytics page after export was not re-tested.
-- Resolved decision (2026-12-24): the 2 vs 3 count is intended; export includes only dashboard-referenced images (DECISIONS.md, 2026-12-24 export image scope). Remaining issue: the dialog does not explain it.
+- Resolved decision (2026-12-24): the 2 vs 3 count is intended; export includes only dashboard-referenced images (DECISIONS.md, 2026-12-24 export image scope). Resolved 2026-12-24: the export dialog now states the scope (see DECISIONS.md wording entry); not yet checked visually in the running app.
