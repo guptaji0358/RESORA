@@ -75,16 +75,21 @@ ExportDialog::ExportDialog(const dashboard::State &state, const QString &appVers
     head->setStyleSheet(QStringLiteral("color:#EFE9DD;"));
     col->addWidget(eyebrow);
     col->addWidget(head);
+    auto *scope = new QLabel(tr("Only the %1 image(s) this dashboard shows are exported, not every scanned image.")
+                                  .arg(estimate_.images));
+    scope->setWordWrap(true);
+    scope->setProperty("role", QStringLiteral("muted"));
+    col->addWidget(scope);
     col->addSpacing(6);
 
     const QString size = QLocale().formattedDataSize(qint64(estimate_.bytes));
     bundled_ = modeCard(QStringLiteral("bundled"), tr("Bundled"), tr("SELF-CONTAINED"),
-                        tr("Includes the original images (%1 image(s), about %2). Opens anywhere, even if the "
+                        tr("Includes copies of the dashboard's %1 image(s), about %2. Opens anywhere, even if the "
                            "originals move. Larger file.").arg(estimate_.images).arg(size),
                         QStringLiteral("#FF5B2E"));
     linked_ = modeCard(QStringLiteral("linked"), tr("Linked"), tr("SMALL FILE"),
                        tr("No image bytes: stores references plus each image's size and SHA-256. The originals "
-                          "must stay accessible; opening checks that each one is the same file."),
+                          "must stay accessible; opening checks that each of the dashboard's images is the same file."),
                        QStringLiteral("#6FB58A"));
     col->addWidget(bundled_);
     col->addWidget(linked_);
@@ -229,7 +234,7 @@ void ExportDialog::onFinished(const resoraui::ExportOutcome &o)
     status_->show();
     if (o.ok) {
         status_->setStyleSheet(QStringLiteral("color:%1;").arg(Theme::successColor()));
-        status_->setText(tr("Exported %1 (%2, %3 image(s) %4).")
+        status_->setText(tr("Exported %1 (%2). %3 of the dashboard's image(s) %4; other scanned images are not in the file.")
                              .arg(QDir::toNativeSeparators(o.path), QLocale().formattedDataSize(qint64(o.fileBytes)))
                              .arg(o.images)
                              .arg(mode_ == Mode::Bundled ? tr("included") : tr("linked")));
