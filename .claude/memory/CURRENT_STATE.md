@@ -201,3 +201,8 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 - Automated: rerun `run.bat /nocommit` ctest 23/23; the first run was 22/23 (`tst_singleinstance` segfault, exit 53). Engine unittest not run in this session.
 - Phase 6 remains NOT visually verified: Replacement and Remove from Dashboard were not used; the export dialog was only seen via the Linked export path.
 - Nothing in the repo was edited, committed or pushed by this entry.
+
+## 2026-12-24 export scope wording [V]
+- Export dialog now states that only the dashboard's images are exported (scope line, Bundled card, success status). Code `d1db776`, memory `63d1bc1`, both local commits, not pushed. Scan summary unchanged (no export text there).
+- Automated: `run.bat /nolaunch /nocommit` build OK, engine 128 OK, ctest 23/23. Not inspected in the running app; the wording is not yet seen on screen.
+- Progress review updated: `tmp/project-progress-review.html`.
