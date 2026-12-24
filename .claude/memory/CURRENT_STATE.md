@@ -162,3 +162,7 @@ Independent-feature organization implemented (ToolRail, hosted Duplicates/Proper
 - Single-instance [V, on pre-rebase commit 8349ac1 only]: no single-instance code there. A second launch started a second process which exited within about 4 s; no activation of the first window was observed.
 - Not seen: .resora Phase 6 dialogs, Comparison Insights panels, Analytics dashboard charts, Duplicates results, Compare with images loaded. Layout rating per capability: not rated (not reached).
 - Milestones awaiting review: Not Tested in this pass.
+
+## 2026-12-24 Phase 7 decisions [U]
+- User decided all three open items: (1) Linked rename-window gap recorded in KNOWN_ISSUES.md; (2) in-memory pending cache list loss accepted (startup sweep is the fallback), see DECISIONS.md; (3) per-user HKCU file association approved as design, branch `Claude/nice-robinson-dcb759` still unpushed and unmerged, no registry write.
+- Still open, needs real hardware or a manual run: full disk on a real user volume, SMB/removable drive tests, power cut, antivirus locks. Nothing run in this task; no code changed; nothing committed.

@@ -97,3 +97,7 @@ Reasons behind some earlier choices (e.g. why phase rail structure) were presuma
 - Decision: pending cache folders get no UI surface; retry stays silent (lifecycle retry + startup sweep). Why: the folders are internal cache the user did not choose. Reaffirms the 2026-11-12 "UI deferred" decision.
 - Source note: `docs/RESORA_FORMAT.md` was removed in `476ba09`; decisions live in `implement.md`. Pointers to that file in older memory entries are historical.
 - [U 2026-12-23] User approved the per-user HKCU file association approach as the design. Not implemented; no registry write made. Each implementation or registry change still needs explicit instruction.
+
+## 2026-12-24 Phase 7 open decisions [U]
+- Accepted (user decision 2026-12-24): the in-memory pending cache list is lost at process exit; the startup sweep (owner pid dead and folder older than 1 h) is the accepted fallback. Not a blocker for Phase 7.
+- Approved (user decision 2026-12-24): the per-user HKCU `.resora` file association design on branch `Claude/nice-robinson-dcb759` (commits 6686921, a60d631, 0bdf8bc). Approval covers the design only. Not pushed, not merged, no real registry write made. Each push, merge or registry write still needs its own explicit instruction.

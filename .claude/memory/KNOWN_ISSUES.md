@@ -45,3 +45,6 @@ None confirmed (per docs). Insights redesign unassessed [?].
 - Duplicates at 1180x800: the left-column note under FIND DUPLICATES is clipped at the bottom (the column scrolls). Layout only.
 - Analytics Dashboard and Resolution Analytics were rendered only in the empty state. Populated views are not verified by eye.
 - Comparison Insights redesign: now recorded as committed with tst_insights 10/10 (supersedes the "unverified" note above).
+
+## 2026-12-24 Linked rename-window gap [V code review, untested]
+- Linked export has a gap between the final rehash and the rename: a source changed in that window can be published unnoticed. Bundled is protected by its exact write budget; Linked is not. Not yet fixed; not tested on real disks. Recorded per user decision 2026-12-24.
