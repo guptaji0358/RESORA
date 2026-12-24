@@ -160,6 +160,18 @@ private slots:
         QVERIFY(!reg.keyExists(kProg));
     }
 
+    void unregisterKeepsOtherProgramsUnderOwnExtension()
+    {
+        // Known gap (found 2026-12-24 while verifying a60d631): unregister deletes the whole .resora
+        // tree, so other programs' subkeys under it (e.g. OpenWithProgids entries) are removed too.
+        FakeAssocRegistry reg;
+        QCOMPARE(fileassoc::registerAssociation(reg, kExe, -2).status, fileassoc::Status::Registered);
+        reg.setNamedValue(QStringLiteral(".resora\\OpenWithProgids"), QStringLiteral("Other.Program"), QString());
+        QCOMPARE(fileassoc::unregisterAssociation(reg).status, fileassoc::Status::Unregistered);
+        QEXPECT_FAIL("", "Known gap: unregister removes other programs' subkeys under .resora", Continue);
+        QVERIFY(reg.values.value(QStringLiteral(".resora\\OpenWithProgids")).contains(QStringLiteral("Other.Program")));
+    }
+
     void unregisterWhenAbsentIsNoop()
     {
         FakeAssocRegistry reg;
