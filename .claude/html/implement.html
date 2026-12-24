@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>RESORA - implement</title>
+<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1d1d1f}
+nav{border-bottom:1px solid #ddd;margin-bottom:1rem;padding-bottom:.5rem;font-size:.9rem}
+pre{background:#f4f4f6;padding:.8rem;overflow-x:auto;border-radius:6px}
+code{background:#f4f4f6;padding:0 .2rem;border-radius:3px}
+table{border-collapse:collapse;margin:1rem 0}td,th{border:1px solid #ccc;padding:.3rem .6rem;vertical-align:top}
+th{background:#eef}a{color:#0b5cad}</style></head><body>
+<nav><a href="contents.html">Index</a></nav>
+<h1 id="implementmd-resora-dashboard-export-implementation-guide">implement.md — <code>.resora</code> dashboard export: implementation guide</h1>
+<p>Permanent implementation guide for RESORA's proprietary dashboard export format (<code>.resora</code>). Created 2026-11-08.
+Labels used throughout: <strong>[CONFIRMED]</strong> = verified in the repository on 2026-11-08; <strong>[PROPOSED]</strong> = future architecture, not yet existing; <strong>[DECISION]</strong> = product decision from the user, preserved exactly.</p>
+<h2 id="rules-for-future-work-read-first">Rules for future work (read first)</h2>
+<ul>
+<li>A separate prompt will be provided for each phase.</li>
+<li>Implement <strong>only</strong> the explicitly requested phase. Do <strong>not</strong> automatically begin subsequent phases.</li>
+<li>After each completed phase, update this file (section 14 and the phase's status), the relevant <code>AgentsMemory/</code> files (<code>CURRENT_STATE.md</code>, <code>MILESTONES.md</code>, <code>DECISIONS.md</code> as needed) and <code>docs/MILESTONE.md</code>.</li>
+<li>Preserve completed phases unless a necessary correction is approved by the user.</li>
+<li>Do <strong>not</strong> commit or push unless explicitly instructed.</li>
+<li>Follow <code>CLAUDE.md</code>: modules small and single-purpose, tests with every change, never claim manual/visual verification that did not happen, never modify user images.</li>
+<li>Do not invent existing classes or APIs: anything under [PROPOSED] must be created in its phase.</li>
+</ul>
+<hr />
+<h2 id="phase-tracker-permanent-update-after-every-phase">Phase tracker (permanent; update after every phase)</h2>
+<p>Statuses: NOT STARTED, IN PROGRESS, COMPLETED, BLOCKED. A phase is COMPLETED only when its completion criteria and required tests have passed.</p>
+<table>
+<thead>
+<tr>
+<th>Total phases</th>
+<th>Completed</th>
+<th>In progress</th>
+<th>Not started</th>
+<th>Blocked</th>
+<th>Overall completion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7</td>
+<td>5</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>71.43% (5/7 completed)</td>
+</tr>
+</tbody>
+</table>
+<p>Phase 1 status: COMPLETED. Formally approved by the user (2026-11-08); evidence in section 14.
+Phase 2 status: COMPLETED (approved by the user 2026-11-08).
+Phase 3 status: COMPLETED (approved by the user; confirmed in the Phase 5 final-review request, 2026-11-08).
+Phase 4 status: COMPLETED (approved by the user 2026-11-08, stated at the start of the Phase 5 request).
+Phase 5 status: COMPLETED (approved by the user; stated at the start of the Phase 6 request, 2026-11-09).
+Phase 6 status: COMPLETED (approved by the user; stated at the start of the Phase 7 request, 2026-11-10).
+Phase 7 status: IN PROGRESS (started 2026-11-10).</p>
+<hr />
+<h2 id="1-project-objective">1. Project objective</h2>
+<p>Let the user export an Analytics dashboard (the result of an analysis, with its layout, charts, configuration, metadata and thumbnails) to a single <code>.resora</code> file, and later reopen it in RESORA to reconstruct the same dashboard. Two export modes: <strong>Bundled</strong> (self-contained, includes original images) and <strong>Linked Data</strong> (small, keeps references to the original images). Opening must be safe (no path traversal, integrity-checked) and honest (never silently accept missing, replaced or modified images).</p>
+<h2 id="2-resora-file-format-overview">2. <code>.resora</code> file format overview</h2>
+<ul>
+<li>[DECISION] Extension <code>.resora</code>. RESORA-owned proprietary <strong>binary container</strong>; <strong>not</strong> a ZIP renamed to <code>.resora</code>. Everything lives in one file. Flat resource structure; no internal subfolders.</li>
+<li>[DECISION] Format versioning, checksums, safe extraction and atomic export are mandatory.</li>
+<li>[DECISION] Both modes reconstruct the <strong>same</strong> dashboard when their dependencies are available.</li>
+<li>[DECISION] The file-format engine is independent of dashboard UI code.</li>
+<li>[DECISION] Original user images are never modified (opened read-only only).</li>
+</ul>
+<p>Content of every file: container header, a resource directory (index), the resources themselves, and a trailer/integrity record. Mode-specific difference is only whether image resources are present (Bundled) or replaced by image references plus identity records (Linked Data).</p>
+<h2 id="3-bundled-export-specification">3. Bundled Export specification</h2>
+<ul>
+<li>[DECISION] Includes: dashboard layout, charts, configurations, metadata, thumbnails and <strong>original images</strong>.</li>
+<li>[DECISION] Must work independently of the original image locations.</li>
+<li>[DECISION] On opening, bundled resources are extracted into application-managed temporary/cache storage (never next to the user's originals, never into a user-chosen folder without consent).</li>
+<li>[PROPOSED] Bundled images are stored byte-for-byte with their checksum; extraction verifies each checksum before the file is exposed.</li>
+<li>[PROPOSED] The cache location comes from Qt's per-user cache location (<code>QStandardPaths::CacheLocation</code>), one subfolder per opened document id, cleaned on close and by a startup sweep of stale entries. (The "no internal subfolders" rule applies to the container, not to the on-disk cache.)</li>
+<li>[PROPOSED] Because bundles can be large, writing and extraction stream in chunks; whole images are never held in memory.</li>
+</ul>
+<h2 id="4-linked-data-export-specification">4. Linked Data Export specification</h2>
+<ul>
+<li>[DECISION] Includes: dashboard layout, charts, configurations, metadata, thumbnails and <strong>image references</strong>. Excludes original image files. Preserves the external image references. Smaller, but dependent on the original images.</li>
+<li>[PROPOSED] Each reference stores: original absolute path, file name, file size, modified time, and a content identity (SHA-256 of the file bytes; optionally also pixel dimensions from the header) used for identity validation at open time.</li>
+<li>[PROPOSED] Thumbnails are still embedded so the dashboard can present itself, but opening is blocked until references validate (section 8).</li>
+</ul>
+<h2 id="5-internal-binary-container-architecture-proposed">5. Internal binary container architecture [PROPOSED]</h2>
+<ul>
+<li>Fixed header: magic bytes (RESORA-specific, not <code>PK</code>), format major/minor version, flags (mode: bundled/linked), header length, header checksum.</li>
+<li>Resource directory: entry count, then fixed-layout entries — resource id (flat name, e.g. <code>layout</code>, <code>charts</code>, <code>thumb-0001</code>, <code>image-0001</code>), type, offset, stored length, original length, per-resource checksum (SHA-256). Names are validated identifiers, never paths.</li>
+<li>Resource payloads: concatenated, length-prefixed. JSON resources may be compressed (zlib); image payloads are stored as-is (already compressed).</li>
+<li>Trailer: directory offset, whole-file checksum, end magic — lets a reader detect truncation immediately.</li>
+<li>Byte order: little-endian, fixed-width integers (explicit sizes, 64-bit offsets).</li>
+<li>Writer: writes to <code>&lt;target&gt;.tmp</code> in the same folder, flushes, verifies by re-reading the directory and checksums, then atomically renames over the target (same pattern as <code>QSaveFile</code> in <code>LocationStore</code> and <code>scripts/engine/reports/atomic.py</code>). A failed or cancelled export never leaves a partial <code>.resora</code> under the final name.</li>
+<li>Reader: random access via the directory; reads only requested resources; validates every offset/length against file size before use.</li>
+<li>Forward compatibility: unknown minor version fields ignored; unknown major version rejected with a clear message; unknown resource types preserved/skipped, never fatal.</li>
+</ul>
+<h2 id="6-resource-and-json-schema-design-proposed">6. Resource and JSON schema design [PROPOSED]</h2>
+<p>Flat resource ids. Core JSON resources (UTF-8, each carries <code>schema_version</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Resource id</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>manifest</code></td>
+<td>format version, app version, mode, created timestamp, document id, resource inventory summary, source description (folder / file list), image count</td>
+</tr>
+<tr>
+<td><code>layout</code></td>
+<td>dashboard view state: active view (Dashboard / Detailed), widget arrangement and visible sections</td>
+</tr>
+<tr>
+<td><code>charts</code></td>
+<td>chart definitions and the chart-ready data needed to draw them</td>
+</tr>
+<tr>
+<td><code>analytics</code></td>
+<td>the engine's <code>analytics</code> object as returned (see <code>docs/ANALYTICS.md</code>), stored unmodified</td>
+</tr>
+<tr>
+<td><code>config</code></td>
+<td>analysis options used (recursive, report options, etc.)</td>
+</tr>
+<tr>
+<td><code>images-index</code></td>
+<td>one record per image: stable image id, name, metadata (format, width, height, file size, status), thumbnail resource id, and either bundled image resource id (Bundled) or reference + identity (Linked)</td>
+</tr>
+<tr>
+<td><code>thumb-NNNN</code></td>
+<td>thumbnail bytes (PNG/JPEG, size-capped)</td>
+</tr>
+<tr>
+<td><code>image-NNNN</code></td>
+<td>original image bytes (Bundled mode only)</td>
+</tr>
+</tbody>
+</table>
+<p>Schema rules: explicit <code>schema_version</code> per JSON resource; unknown fields ignored; missing optional values are <code>null</code>, never <code>0</code> (consistent with the project-wide rule in <code>docs/ANALYTICS.md</code>); the analytics payload is the engine's own object, so no statistic is recomputed by the format layer.</p>
+<hr />
+<h2 id="7-import-and-opening-workflow">7. Import and opening workflow</h2>
+<ol>
+<li>User chooses a <code>.resora</code> file (open dialog, drag-and-drop, or recent).</li>
+<li>Container opened read-only; header, trailer and directory validated (magic, versions, bounds, directory checksum). Failure → clear error, nothing else touched.</li>
+<li><code>manifest</code> read; mode determined; unsupported major version rejected.</li>
+<li>JSON resources parsed and schema-validated.</li>
+<li><strong>Bundled:</strong> images extracted to app-managed cache with per-file checksum verification; paths in the in-memory document point to the cache.
+   <strong>Linked:</strong> every reference validated (section 8). Opening is blocked until all pass.</li>
+<li>The dashboard model is rebuilt from <code>analytics</code> + <code>layout</code> + <code>charts</code> and handed to the existing dashboard presentation. The file layer never touches widgets.</li>
+<li>On close: cache entry for that document removed; originals never written.</li>
+</ol>
+<h2 id="8-missing-image-validation-and-relinking-behavior">8. Missing-image validation and relinking behavior</h2>
+<ul>
+<li>[DECISION] Block dashboard opening if any required linked image is <strong>missing, unreadable, or fails identity validation</strong>.</li>
+<li>[DECISION] Show the affected <strong>filenames and paths</strong>.</li>
+<li>[DECISION] Allow users to locate/relink images.</li>
+<li>[DECISION] <strong>Revalidate all references before opening</strong> (not only the relinked ones).</li>
+<li>[DECISION] Do not silently accept replaced or modified images.</li>
+<li>[PROPOSED] Validation states per reference: <code>ok</code>, <code>missing</code>, <code>unreadable</code>, <code>identity_mismatch</code> (size and/or SHA-256 differ). The list is presented in a dialog with Locate (single file), Locate folder (match remaining by file name, then identity-check each), and Cancel.</li>
+<li>[PROPOSED] A relinked file is accepted only if its identity matches the stored one; a same-named but different file is reported as a mismatch, never accepted. Relinks apply to the open session; saving updated references is a separate, explicit user action (never overwrite the source <code>.resora</code> silently).</li>
+<li>[PROPOSED] Validation reads files read-only and streams hashing off the GUI thread with progress and cancel.</li>
+</ul>
+<h2 id="9-security-and-integrity-requirements">9. Security and integrity requirements</h2>
+<ul>
+<li>All paths/ids from the file are untrusted: resource ids restricted to a safe character set; no path separators, no <code>..</code>, no drive letters; extraction target built only from a generated name inside the cache folder.</li>
+<li>Every offset/length bounds-checked against file size; integer overflow guarded; maximum counts and sizes enforced (resource count, JSON size, thumbnail size) to prevent decompression/allocation bombs.</li>
+<li>Per-resource and whole-file SHA-256 verified before use; any mismatch fails the open with a specific reason.</li>
+<li>Linked image paths are references only: they are validated and opened read-only, never executed or used to write anywhere.</li>
+<li>Export is atomic (temp + verified + rename); extraction is atomic per file and cleaned on failure.</li>
+<li>Original images are never modified, moved or deleted by export, open or relink.</li>
+<li>No secrets in the file; absolute paths in Linked mode are disclosed to the user in the export dialog.</li>
+</ul>
+<hr />
+<h2 id="10-seven-implementation-phases">10. Seven implementation phases</h2>
+<p>Each phase lists: Objective, Scope, Expected files/modules, Dependencies, Implementation requirements, Testing requirements, Completion criteria. File names are <strong>[PROPOSED]</strong>; C++ vs Python placement is decided in Phase 1 (section 13).</p>
+<h3 id="phase-1-file-format-foundation">Phase 1: File Format Foundation</h3>
+<ul>
+<li><strong>Objective:</strong> a standalone, UI-independent library that reads and writes the <code>.resora</code> container.</li>
+<li><strong>Scope:</strong> header/directory/trailer layout, versioning, checksums, bounds-checked reader, atomic writer, resource id validation. No dashboard knowledge; resources are opaque bytes.</li>
+<li><strong>Expected files:</strong> a new self-contained module, e.g. <code>gui/include/resora/*.h</code> + <code>gui/src/resora/*.cpp</code> (Qt Core only, no widgets), added to <code>gui/CMakeLists.txt</code> [IMPLEMENTED: <code>resora_format</code> library, <code>resorafmt</code>/<code>resorareader</code>/<code>resorawriter</code>]. No changes to existing widgets.</li>
+<li><strong>Dependencies:</strong> none.</li>
+<li><strong>Requirements:</strong> sections 5 and 9 fully; streaming I/O; typed error codes with messages; deterministic output for identical input (aside from timestamps).</li>
+<li><strong>Testing:</strong> new <code>tst_resorafile</code> via <code>imgan_add_test</code>: round-trip, truncated file, flipped bytes, bad magic, future major version, oversized counts, out-of-range offsets, duplicate/invalid ids, atomic write leaves no partial file on failure.</li>
+<li><strong>Completion:</strong> tests pass; module has no <code>QtWidgets</code> dependency; a document can be written and read back byte-identically.</li>
+</ul>
+<h3 id="phase-2-bundled-export">Phase 2: Bundled Export</h3>
+<ul>
+<li><strong>Objective:</strong> produce a Bundled <code>.resora</code> from a completed analysis.</li>
+<li><strong>Scope:</strong> collect manifest, analytics, layout, charts, config, images-index, thumbnails and original image bytes; write via Phase 1.</li>
+<li><strong>Expected files:</strong> exporter module beside the Phase 1 library (e.g. <code>bundledexporter</code>); thumbnails generated with the read-only <code>PreviewLoader</code> approach.</li>
+<li><strong>Dependencies:</strong> Phase 1.</li>
+<li><strong>Requirements:</strong> originals opened read-only; progress and cancel; streaming; size estimate and disk-space check before writing; schema per section 6; thumbnails size-capped.</li>
+<li><strong>Testing:</strong> export a fixture folder, reopen with the Phase 1 reader, compare checksums with sources; cancel mid-export leaves no file; unreadable source reported, not skipped silently; sources unchanged (hash before/after).</li>
+<li><strong>Completion:</strong> a bundled file exports atomically and verifies; originals byte-identical afterwards.</li>
+</ul>
+<h3 id="phase-3-linked-data-export">Phase 3: Linked Data Export</h3>
+<ul>
+<li><strong>Objective:</strong> produce a Linked Data <code>.resora</code>.</li>
+<li><strong>Scope:</strong> same resources as Phase 2 minus image bytes; add references and identity records (path, name, size, mtime, SHA-256).</li>
+<li><strong>Expected files:</strong> linked exporter next to the bundled one; a shared document builder for the common parts so both modes build the same dashboard resources.</li>
+<li><strong>Dependencies:</strong> Phases 1-2 (shared builder).</li>
+<li><strong>Requirements:</strong> identical <code>layout</code>/<code>charts</code>/<code>analytics</code> content in both modes for the same input; hashing streamed; progress/cancel.</li>
+<li><strong>Testing:</strong> linked file much smaller than bundled for the same input; common resources equal in both modes; identity records match the files; sources unchanged.</li>
+<li><strong>Completion:</strong> both modes produce equivalent dashboard resources; the Linked file contains no image bytes.</li>
+</ul>
+<h3 id="phase-4-import-and-opening-engine">Phase 4: Import and Opening Engine</h3>
+<ul>
+<li><strong>Objective:</strong> open either mode into an in-memory document, UI-independent.</li>
+<li><strong>Scope:</strong> validate container, parse/schema-check JSON, Bundled extraction to app cache, Linked validation and relink logic (section 8), cache cleanup.</li>
+<li><strong>Expected files:</strong> document opener, link validator and cache manager modules in the same library.</li>
+<li><strong>Dependencies:</strong> Phases 1-3.</li>
+<li><strong>Requirements:</strong> sections 7, 8, 9; any non-<code>ok</code> reference blocks opening; full revalidation immediately before opening; background threads with progress/cancel.</li>
+<li><strong>Testing:</strong> round-trip both modes; missing / unreadable / replaced / modified image each blocks; relink with correct and wrong file; traversal-style ids rejected; cache removed on close; corrupted bundle resource fails extraction.</li>
+<li><strong>Completion:</strong> both modes reconstruct equal document models; every failure path yields a specific, non-silent result.</li>
+</ul>
+<h3 id="phase-5-dashboard-integration">Phase 5: Dashboard Integration</h3>
+<ul>
+<li><strong>Objective:</strong> connect the format library to the existing Analytics dashboard.</li>
+<li><strong>Scope:</strong> an adapter that builds export input from the current <code>AnalyticsData</code>/dashboard state and rebuilds the dashboard from an opened document.</li>
+<li><strong>Expected files:</strong> a thin Qt-Core adapter in <code>gui/src/backend/</code> and minimal hooks in <code>AnalyticsPanel</code>/<code>MainWindow</code>.</li>
+<li><strong>Dependencies:</strong> Phase 4.</li>
+<li><strong>Requirements:</strong> the format layer includes no dashboard widgets; no statistic recomputed (engine numbers stored and restored); reopened dashboard equals the exported one.</li>
+<li><strong>Testing:</strong> export, open, compare <code>AnalyticsData</code> field by field; both modes equal; <code>DashboardModel</code> <code>ChartItem</code> lists equal.</li>
+<li><strong>Completion:</strong> reopened dashboard is data-identical to the original in both modes.</li>
+</ul>
+<h3 id="phase-6-exportimport-ui">Phase 6: Export/Import UI</h3>
+<ul>
+<li><strong>Objective:</strong> user-facing flows.</li>
+<li><strong>Scope:</strong> Export dialog (mode choice, size estimate, linked-paths notice, destination, progress/cancel), Open flow, missing-image dialog with filenames, paths and Locate/Relink, error messages. Uses the project's frameless dark dialogs and <code>ChamferButton</code>.</li>
+<li><strong>Expected files:</strong> dialogs under <code>gui/include/widgets/</code> and <code>gui/src/widgets/</code>; wiring in <code>MainWindow</code>.</li>
+<li><strong>Dependencies:</strong> Phases 4-5.</li>
+<li><strong>Requirements:</strong> dark-only RESORA identity (<code>Theme</code>); no blocking calls on the GUI thread; confirm before overwriting an existing file.</li>
+<li><strong>Testing:</strong> offscreen widget tests (pattern of <code>tst_dialogs</code>); <code>grab_screens</code> renders inspected by Claude; real use by the user recorded separately.</li>
+<li><strong>Completion:</strong> the user can export both modes, open both, and resolve missing images entirely through the UI.</li>
+</ul>
+<h3 id="phase-7-compatibility-and-reliability">Phase 7: Compatibility and Reliability</h3>
+<ul>
+<li><strong>Objective:</strong> harden the feature.</li>
+<li><strong>Scope:</strong> version migration policy, corruption tests, large-dataset and low-disk behavior, long-path and Unicode path handling on Windows, cache sweep, crash safety, a <code>docs/</code> entry; file association decision.</li>
+<li><strong>Expected files:</strong> tests and docs mainly; fixes in earlier modules only where defects are found.</li>
+<li><strong>Dependencies:</strong> Phases 1-6.</li>
+<li><strong>Requirements:</strong> older/newer file handling per section 5; no leaked cache files; bounded memory on large bundles.</li>
+<li><strong>Testing:</strong> corruption matrix, large-image-count fixture, cancel at each stage, forward/backward version fixtures.</li>
+<li><strong>Completion:</strong> reliability suite green; limits documented; user reviews the whole feature.</li>
+</ul>
+<h2 id="11-phase-completion-criteria-all-phases">11. Phase completion criteria (all phases)</h2>
+<p>A phase is complete only when: (1) its scope is implemented and nothing from later phases; (2) its tests exist and passed (command and result recorded); (3) existing tests still pass; (4) <code>run.bat /nolaunch</code> succeeds when GUI code changed; (5) <code>implement.md</code>, <code>AgentsMemory/</code> and <code>docs/MILESTONE.md</code> are updated; (6) automated and manual verification are recorded separately; (7) nothing is committed or pushed without instruction. In <code>docs/MILESTONE.md</code> a phase stays NOT FINISHED until the user verifies it.</p>
+<h2 id="12-testing-strategy">12. Testing strategy</h2>
+<ul>
+<li>C++ format library: Qt Test executables via <code>imgan_add_test</code> in <code>gui/tests/CMakeLists.txt</code> (<strong>[CONFIRMED]</strong> pattern: <code>tst_*.cpp</code>, offscreen, linked to <code>imgan_core</code>).</li>
+<li>Engine (only if Python is involved): <code>unittest</code> in <code>tests/</code>, run by <code>run.bat</code> (<strong>[CONFIRMED]</strong>).</li>
+<li>Fixture images generated in temp folders; hash sources before and after every export/open to prove no modification.</li>
+<li>Negative-first: corruption, truncation, traversal, version skew, replaced images.</li>
+<li>Report automated and manual verification separately; never claim visual verification without inspecting renders.</li>
+</ul>
+<h2 id="13-technical-decisions-and-constraints">13. Technical decisions and constraints</h2>
+<ul>
+<li>Decided by the user: everything marked [DECISION] above.</li>
+<li>Repo constraints (<strong>[CONFIRMED]</strong>): C++17 / Qt 6 Widgets, CMake + Ninja, Qt MinGW; no image-analysis logic in C++; the engine is pure Python with no Qt and talks via NDJSON/QProcess; Qt modules are added explicitly in <code>gui/CMakeLists.txt</code> (currently Widgets, Svg, Test); AUTOMOC needs headers under <code>include/</code>; modules should stay small.</li>
+<li><strong>[DECISION 2026-11-08, user] Container is C++ with Qt Core</strong> (resolves the earlier open C++ vs Python question). Reasoning: dashboard state, thumbnails and <code>QSaveFile</code> atomicity already live GUI-side, so no QProcess/NDJSON round trip is needed to save or open a dashboard; <code>QFile</code>/<code>QSaveFile</code>/<code>QCryptographicHash</code> cover streaming, atomic replace and SHA-256 without new dependencies; hashing bytes is not image analysis, so it does not violate "no image logic in C++"; it is built as a separate Qt-Core-only library (<code>resora_format</code>) so it stays independent of dashboard UI code and testable without widgets. The Python engine stays free of dashboard persistence.</li>
+<li><strong>[DECISION 2026-11-08] Compression:</strong> Phase 1 stores everything uncompressed; compression code 1 is reserved for an explicit zlib stream in a later phase (never <code>qCompress</code> framing). Binary layout and rules: <a href="docs/RESORA_FORMAT.md">docs/RESORA_FORMAT.md</a>.</li>
+<li>Not decided: file association/icon, recent-files list. Relative paths in Linked mode: decided in Phase 3 (docs/RESORA_FORMAT.md, "Path-resolution policy").</li>
+</ul>
+<h2 id="14-current-implementation-status">14. Current implementation status</h2>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Phase 1: File Format Foundation</td>
+<td>COMPLETED (formally approved by the user 2026-11-08)</td>
+</tr>
+<tr>
+<td>Phase 2: Bundled Export</td>
+<td>COMPLETED (approved by the user 2026-11-08)</td>
+</tr>
+<tr>
+<td>Phase 3: Linked Data Export</td>
+<td>COMPLETED (approved by the user 2026-11-08)</td>
+</tr>
+<tr>
+<td>Phase 4: Import and Opening Engine</td>
+<td>COMPLETED (approved by the user 2026-11-08)</td>
+</tr>
+<tr>
+<td>Phase 5: Dashboard Integration</td>
+<td>COMPLETED (approved by the user 2026-11-09)</td>
+</tr>
+<tr>
+<td>Phase 6: Export/Import UI</td>
+<td>COMPLETED (approved by the user 2026-11-10)</td>
+</tr>
+<tr>
+<td>Phase 7: Compatibility and Reliability</td>
+<td>IN PROGRESS (started 2026-11-10)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="confirmed-repository-facts-used-inspected-2026-11-08">Confirmed repository facts used (inspected 2026-11-08)</h3>
+<ul>
+<li><code>AnalyticsData</code> / <code>AnalyticsModel::fromJson</code> (<code>gui/include/backend/analyticsmodel.h</code>): Qt-Core struct parsed from the engine's <code>analytics</code> object. <code>DashboardModel</code> (<code>dashboardmodel.h</code>) turns it into <code>ChartItem</code> lists; <code>AnalyticsPanel</code> / <code>AnalyticsDashboard</code> render it. Analytics results are not persisted anywhere today.</li>
+<li>Engine <code>ImageRecord</code> (<code>scripts/engine/imaging/records.py</code>): path, status, format, width, height, file_size, resolution; header-only reads.</li>
+<li><code>PreviewLoader</code> (<code>previewloader.h</code>): read-only, size-capped Qt decoding, usable for thumbnails.</li>
+<li><code>LocationStore</code> uses <code>QSaveFile</code>, versioned JSON and read-only mode for newer versions (precedent); <code>scripts/engine/reports/atomic.py</code> is the engine-side atomic-write precedent.</li>
+<li><code>scripts/engine/duplicates/</code> uses hashing and a SQLite cache in the engine; no GUI-side hashing exists.</li>
+<li>No <code>.resora</code> code, no <code>QCryptographicHash</code> use in the GUI, and no dashboard export/import exists. The feature is entirely [PROPOSED].</li>
+</ul>
+<h3 id="phase-1-evidence-2026-11-08">Phase 1 evidence (2026-11-08)</h3>
+<ul>
+<li>Implemented: <code>gui/include/resora/{resorafmt,resorareader,resorawriter}.h</code>, <code>gui/src/resora/*.cpp</code>, <code>resora_format</code> target (Qt Core only), <code>gui/tests/tst_resorafile.cpp</code>; spec in docs/RESORA_FORMAT.md.</li>
+<li>Automated: <code>ctest -R tst_resorafile</code> passed (see docs/MILESTONE.md for the exact record). Covers round-trip (incl. 3 MiB streamed file, empty and unknown-type resources), determinism, atomic write, bad magic, truncation, version, header/dir/file/resource checksums, flipped bytes, bad offsets/sizes/overflow/overlap, duplicate/invalid ids, oversized counts, unsupported compression.</li>
+<li>Review round 1 (2026-11-08): whole-file hash defined precisely (SHA-256 over bytes <code>[0, N-40)</code>, excluding the hash field and end magic; non-circular) in docs/RESORA_FORMAT.md with new tests; writer validates layout, flush and exact output size before <code>commit()</code>; formal versioned JSON Schemas (dashboard/manifest+layout, charts, settings, analytics, metadata, image-references) added under <code>docs/schemas/resora/</code> (documentation only; <code>x-phase</code> fields depend on later phases). Section 6 table is the resource overview; the schema files are authoritative for fields.</li>
+<li>Automated: <code>run.bat /nolaunch</code> OK, ctest 13/13 passed (incl. <code>tst_resorafile</code>). Not done: no manual verification by the user; user approval pending, so Phase 1 stays IN PROGRESS.</li>
+</ul>
+<h3 id="phase-2-evidence-2026-11-08">Phase 2 evidence (2026-11-08)</h3>
+<ul>
+<li>Implemented: <code>gui/include/resora/bundledexport.h</code>, <code>gui/src/resora/bundledexport.cpp</code> (in <code>resora_format</code>), additive <code>Writer::write</code> progress/cancel callback and <code>Error::Cancelled</code>, <code>gui/tests/tst_bundledexport.cpp</code>; API and resource mapping in docs/RESORA_FORMAT.md ("Bundled Export").</li>
+<li>Automated: <code>ctest -R "resorafile|bundledexport|duplicates|analytics"</code> 4/4 passed; <code>tst_bundledexport</code> 11/11. Not run: full ctest / <code>run.bat</code> (auto-commit risk). Manual: none. Status stays IN PROGRESS until the user approves.</li>
+<li>Final verification pass (2026-11-08, after review): <strong>full ctest 14/14 suites passed, 0 failed, 0 skipped; 184 test functions passed</strong> (per-suite QtTest totals). <code>tst_bundledexport</code> now 15/15. New tests: source changed mid-export (same-size content change with mtime restored, and size change) -&gt; SourceProblem/Changed, previous destination intact; destination held open (Windows) -&gt; FinalizeFailed, previous kept, no leftovers; cancel at Validating/Writing/Verifying keeps an existing destination; progress monotonic, 100% only at <code>Stage::Done</code> after the swap. Additive change: <code>ExportProgress::permille</code> + <code>Stage::Done</code>.</li>
+<li>Windows replacement (superseded 2026-11-08, crash-safety fix): the earlier two-rename swap is gone. Now isolated in <code>gui/{include,src}/resora/destinationfinalizer.*</code> (<code>finalizeDestination</code>): flush temp, then <code>MoveFileExW(tmp, dst, 0)</code> for a new destination (no overwrite flag, same volume); if it reports the destination exists, <code>ReplaceFileW(dst, tmp, backup, IGNORE_MERGE_ERRORS)</code> which swaps in one OS call and keeps the old content under a <code>.tmp</code> backup until success, then the backup is removed (best effort). Sharing/lock/access-denied errors retried 6x (50-250 ms backoff), then <code>FinalizeFailed</code> with the previous file intact; temp removed by the caller. Non-Windows: <code>rename(2)</code>. Limits: not durable-fsync of the directory entry (<code>REPLACEFILE_WRITE_THROUGH</code> unsupported by Windows); a crash can leave a stray <code>*.tmp</code>, never a missing/partial destination; ReplaceFileW is not atomic on every filesystem (network shares). Source-change detection: Writer hashes the bytes it streams, verify compares size+SHA-256 to the validation pass, plus an mtime/size recheck.</li>
+<li>Test-runner note: QtTest prints nothing to a piped stdout in this MinGW/Git-Bash setup, so <code>... | grep Totals</code> yields empty output and exit 1 (grep's status; the test exe itself exits 0). Use <code>-o file,txt</code> for counts or <code>ctest</code>. Cause identified from observation, not from the earlier run itself.</li>
+<li>Replacement fix verification (2026-11-08): <code>tst_bundledexport</code> 21 passed (6 new finalizer tests: new destination, replace without leftovers, locked destination keeps previous + temp, transient lock released mid-retry succeeds, read-only destination keeps previous, missing temp / folder destination); full ctest 14/14 suites passed, QtTest totals 190 passed / 0 failed / 0 skipped. No manual verification; <code>run.bat</code> not run; nothing committed.</li>
+<li>ReplaceFileW failure-handling review (2026-11-08, user-requested): Microsoft's page shows my earlier claim "every failure keeps the original name" was WRONG for 1177 (replaced file lives under the backup name, destination path can be missing) and the caller still deleted the temp file. Fixed: <code>finalizeWith</code> observes {target, backup, tmp} after a failed <code>ReplaceFileW</code>; clean state -&gt; clean failure; 1177 shape -&gt; non-overwriting restore of the backup; anything uncertain -&gt; <code>FinalizeStatus::NeedsAttention</code> + <code>keepTemp</code> (nothing deleted/moved, no retry, message lists paths); <code>exportBundled</code> skips temp cleanup when <code>keepTemp</code>. Documented-vs-assumed split: docs/RESORA_FORMAT.md ("Destination finalization"). New tests via the <code>detail::FinalizeOps</code> seam: 1175, 1176, 1177 restorable, 1177 restore failed (both preserved, one call only), unexpected states a/b/c, success removes only the backup, transient error retried. <code>tst_bundledexport</code> 27 passed; full ctest 14/14, QtTest totals 196 passed / 0 failed / 0 skipped. Real 1175-1177 cannot be provoked from user mode (simulated). No manual verification; <code>run.bat</code> not run; nothing committed.</li>
+<li>Approved by the user 2026-11-08 (COMPLETED).</li>
+</ul>
+<h3 id="phase-3-evidence-2026-11-08">Phase 3 evidence (2026-11-08)</h3>
+<ul>
+<li>Implemented: <code>gui/{include,src}/resora/linkedexport.*</code> (<code>exportLinked</code>), <code>exportcommon.*</code> (shared hashing + common JSON resources; Bundled refactored to use it, behaviour unchanged), <code>gui/tests/tst_linkedexport.cpp</code>; spec in docs/RESORA_FORMAT.md ("Linked Data Export"), <code>image-references.schema.json</code> linked record finalised.</li>
+<li>Automated: <code>tst_linkedexport</code> 10/10 passed; full ctest 15/15 suites passed (incl. <code>tst_bundledexport</code>, <code>tst_resorafile</code>). Covers multi-image export, original bytes absent, references + thumbnails, duplicate names, missing/unreadable/modified sources, absolute/relative/document-relative paths, 1500-image collection, cancel at 3 stages, existing destination preserved, common resources equal to Bundled, reader round-trip/integrity. Not run: <code>run.bat</code>. Manual: none. Not committed. Stays IN PROGRESS until the user approves.</li>
+<li>Phase 3 review fix (2026-11-08, user-requested): final source-identity verification. Before finalizing, <code>exportLinked</code> re-reads and rehashes every source and compares size + SHA-256 with the validation-time values (mismatch/unreadable -&gt; <code>Changed</code> issue, <code>SourceProblem</code>, destination preserved, temp removed); cancellable per chunk; progress by bytes in the Verifying window (monotonic, 1000 only after finalization). Bundled unchanged. New tests: same-size edit + restored mtime after the initial hash is detected with the previous destination intact; cancel during the rehash. <code>tst_linkedexport</code> 12/12, full ctest 15/15. No <code>run.bat</code>, no manual verification, nothing committed. Phase 3 stays IN PROGRESS; Phase 4 not started.</li>
+</ul>
+<h3 id="phase-4-evidence-2026-11-08">Phase 4 evidence (2026-11-08)</h3>
+<ul>
+<li>Implemented: <code>gui/{include,src}/resora/{resoraimport.h,importinternal.h,importparse.cpp,linkresolve.cpp,bundledextract.cpp,importdocument.cpp}</code> (in <code>resora_format</code>, Qt Core only), <code>gui/tests/tst_resoraimport.cpp</code>; spec in docs/RESORA_FORMAT.md ("Import and Opening (Phase 4)"). Phases 1-3 code unchanged.</li>
+<li>Automated: <code>tst_resoraimport</code> 16 passed / 0 failed (14 test functions); full <code>ctest</code> 16/16 suites passed. Built directly with ninja/ctest; <code>run.bat</code> not run. Manual/GUI: none. Nothing committed.</li>
+<li>Limits: no stale-cache sweep (Phase 7); single-image copy cancellable only between images; linked open rehashes every file each time.</li>
+</ul>
+<h3 id="phase-5-evidence-2026-11-08">Phase 5 evidence (2026-11-08)</h3>
+<ul>
+<li>Implemented: <code>gui/{include/backend/dashboardstate.h,src/backend/dashboard{serialize,restore,session}.cpp}</code> (Qt Core only, in <code>imgan_core</code>, which now links <code>resora_format</code>), read-only <code>AnalyticsPanel::result()</code>, <code>gui/tests/tst_dashboardstate.cpp</code>; mapping in docs/RESORA_FORMAT.md ("Dashboard Integration (Phase 5)"). Note: the dashboard holds no full image list; its image associations are the four extreme images. No schema/format change, no UI.</li>
+<li>Automated: <code>tst_dashboardstate</code> 12 passed; full ctest 17/17. <code>run.bat</code> not run. Manual: none. Nothing committed. Stays IN PROGRESS for review.</li>
+<li>Tracker note (superseded 2026-11-08): this line previously said Phase 3 was left IN PROGRESS; the user has since confirmed Phase 3 as approved, so the tracker now shows COMPLETED.</li>
+<li>Final-review correction A (2026-11-08): <code>AnalyticsPanel::showRestored(result, pathByRole, &amp;err)</code> + <code>dashboard::runtimePaths(Restored)</code>. Persisted analytics JSON (<code>result()</code>) is unchanged; the four extreme-image rows (largest/smallest/highest/lowest) use the Phase 4 validated paths (Bundled: extracted cache; Linked: validated/relinked originals). <code>restore()</code> now fails if an image has no readable resolved file; a missing role path makes <code>showRestored</code> fail with the panel untouched (no fallback to stale JSON paths). Tests added: bundled after source dir deleted, linked via relink, unresolved/missing. <code>tst_dashboardstate</code> 15 passed (incl. init/cleanup), full ctest 17/17 (direct cmake/ninja). Phase 5 stays IN PROGRESS; no manual/GUI verification; nothing committed.</li>
+</ul>
+<h3 id="phase-6-evidence-2026-11-09">Phase 6 evidence (2026-11-09)</h3>
+<ul>
+<li>Implemented: <code>gui/{include,src}/backend/{resoraworkflow,resorajobs}</code> (destination check, estimate, ExportJob/ImportJob on QThreadPool; destructor cancels and waits), <code>widgets/{exportdialog,openresoradialog,relinkpanel,confirmdialog}</code>, MainWindow wiring (Ctrl+Shift+E / Ctrl+Shift+O, Analytics page actions), <code>gui/tests/tst_resoraui.cpp</code>. No format/engine change.</li>
+<li>Fix found while testing: relinks that already passed are kept across retries (<code>accepted_</code>), so only still-failing images are re-asked.</li>
+<li>Automated: <code>tst_resoraui</code> 14 cases passed; full ctest 18/18 (direct cmake/ninja; <code>run.bat</code> not run). Manual/visual: none by Claude; not inspected on screen. Nothing committed. Stays IN PROGRESS pending user review.</li>
+</ul>
+<h3 id="phase-6-correction-relinking-table-and-remove-from-dashboard-2026-11-10">Phase 6 correction: relinking table and Remove from Dashboard (2026-11-10)</h3>
+<ul>
+<li>UI: <code>RelinkPanel</code> is now a table (Image, Used as, Status, Actions) listing ALL failing images at once; statuses Missing / Wrong Image / Resolved / Removed from Dashboard, plus an interim "Replacement chosen" (selected, not yet verified by the engine). Actions: Choose/Change Replacement, Clear, Remove from Dashboard (confirmation dialog). Table state is the Qt-Core <code>resoraui::RelinkModel</code> (<code>backend/relinkmodel.*</code>).</li>
+<li>API changes (additive; default behavior unchanged): <code>OpenOptions::omitImages</code> (Linked only, per call, unknown id or Bundled =&gt; InvalidInput, omitted images are not checked and are absent from <code>document.images</code>; every other image still blocks), <code>LinkState::Omitted</code>, <code>LinkStatus::roles</code>, <code>OpenedDocument::omittedImageIds</code>; <code>dashboard::State::removedRoles</code>, <code>Restored::removedRoles</code>, <code>AnalyticsPanel::showRestored(..., removedRoles)</code> / <code>removedRoles()</code>. Export writes optional <code>layout.omitted_roles</code> (no widget, no image for a removed role); restore accepts a missing widget only for roles listed there or omitted in this open. Analytics JSON is never edited. Format <code>schema_version</code> unchanged.</li>
+<li>Automated: <code>tst_dashboardstate</code> + <code>tst_resoraui</code> extended (omission scoped/never silent, one/all removed, remaining associations, no stale paths, source <code>.resora</code>/analytics/original images unchanged, re-export keeps removal for Linked and Bundled, wrong replacement rejected, accepted replacements kept across retries, Clear restores unresolved). <code>tst_resoraui</code> 18 passed; full ctest 19/19 (direct cmake/ninja; <code>run.bat</code> not run). Manual/visual: none; table not inspected on screen.</li>
+<li>Phase 6 stays IN PROGRESS. Nothing committed.</li>
+</ul>
+<h3 id="phase-6-final-review-re-export-source-and-omitted_roles-compatibility-2026-11-10">Phase 6 final review: re-export source and <code>omitted_roles</code> compatibility (2026-11-10)</h3>
+<ul>
+<li><strong>Finding (A):</strong> before this change export read image paths from the persisted analytics JSON (<code>im.path</code>), so a Bundled dashboard opened after its source directory was deleted could not be re-exported (Plan would point at stale paths). <strong>Fix (small, additive):</strong> <code>dashboard::State</code> gained <code>restored</code> + <code>runtimePaths</code> (role -&gt; validated file); <code>Restore</code> fills them, <code>AnalyticsPanel</code> exposes <code>isRestored()/runtimePaths()</code> and <code>MainWindow::exportDashboard</code> passes them. When <code>restored</code> is true <code>plan()</code> takes image files ONLY from <code>runtimePaths</code> and fails for a remaining role without one (no stale-path fallback). <code>State::operator==</code> still compares only the logical state. Persisted analytics JSON and the opened <code>.resora</code> stay unchanged. Bundled re-export reads the extracted cache copies (valid while the session is active); Linked re-export uses the validated/relinked paths; removed roles stay removed.</li>
+<li><strong>Tests added (<code>tst_dashboardstate</code>, now 23 passed):</strong> <code>bundledReExportWorksAfterSourceDirectoryDeleted</code> (export Bundled, delete source dir, open, re-export Bundled, new file opens, bytes of all images intact, original document unchanged), <code>restoredExportNeverFallsBackToStalePaths</code>, <code>linkedReExportAfterRelinkKeepsRemovals</code> (relink one, remove one, re-export Linked, reopen, removals kept, paths = relinked), <code>omittedRolesFieldIsValidated</code>. Full ctest 19/19 (direct cmake/ninja; <code>run.bat</code> not run).</li>
+<li><strong>Limit:</strong> the re-export of a Bundled dashboard works only while its session (cache folder) is active; the cache is removed when the session is replaced/closed (by design).</li>
+<li><strong><code>layout.omitted_roles</code> (B):</strong> schema entry added (<code>dashboard.schema.json</code>: array, unique items, enum of the 4 roles, optional, null invalid). Reader: must be an array when present (null/other types rejected), each item must be a string and an allowed role, duplicates rejected, a role listed both as widget and omitted rejected. <em>(Superseded 2026-11-12: the layout <code>schema_version</code> is now 2 when <code>omitted_roles</code> is present; see "Phase 7 evidence: omitted_roles compatibility and schema policy". The statements above about "stays 1" and "not verified" describe the state on 2026-11-10 only.)</em></li>
+<li>Phase 6 stays IN PROGRESS. Nothing committed. Phase 7 not started.</li>
+</ul>
+<h3 id="phase-7-evidence-compatibility-and-reliability-2026-11-10">Phase 7 evidence: compatibility and reliability (2026-11-10)</h3>
+<ul>
+<li><strong>Audit findings:</strong> (1) <code>schema_version</code> was checked with <code>toInt(-1) != 1</code> (accepted <code>1.0</code>, no newer/older/invalid distinction) and the charts schema was not checked - now one policy function with specific messages. (2) Duplicate resource-id checks were O(n^2) in reader and writer - now hashed. (3) No cleanup of crash-orphaned <code>doc-*</code> folders - conservative startup sweep added. (4) Extraction used the untrusted display-name extension (any &lt;=5 alnum chars, e.g. <code>exe</code>) - now a fixed image-extension list else <code>.img</code>; Windows device-name stems prefixed. (5) Cache marker held only the document id (no owner) - now JSON with pid; legacy markers still recognised. (6) The sweep's first file-name check accepted any <code>&lt;id&gt;.&lt;ext&gt;</code> (a failing test showed <code>notes.txt</code> qualified) - tightened to image extensions. No defect found in reader bounds checks, the finalizer, export rehash or worker lifecycle (reviewed; Phase 1-6 tests already cover them).</li>
+<li><strong>No format change, no migration, no breaking change.</strong> Container 1.0 and all schemas stay at 1. Policy: <code>docs/RESORA_FORMAT.md</code> (Phase 7 section).</li>
+<li><strong>Tests added:</strong> <code>tst_resorareliability</code> (9: sweep removes only dead-owner intact folders; keeps active/young/unmarked/foreign/garbage-marker/unexpected-content/lookalike-name folders; legacy marker age rule; missing root; junction never followed, also as cache root; open session untouched; hostile extensions; 25 open/replace/close cycles), <code>tst_resorafile</code> +4 (minor version/flags, unknown resource type, 20000-resource stress, hostile directory entries incl. overflow), <code>tst_dashboardstate</code> +1 (schema-version and unknown-field policy).</li>
+<li><strong>Automated (direct cmake/ninja, no run.bat):</strong> full ctest 20/20; tst_resorafile 27, tst_resorareliability 9, tst_dashboardstate 24, tst_resoraimport 17, tst_bundledexport 27, tst_linkedexport 12, tst_resoraui 18, tst_mainwindow 7 passed.</li>
+<li><strong>Not done / not verified:</strong> no manual or visual verification; no full-disk, network-share, removable-drive, antivirus or power-loss testing; non-Windows branch not run. Phase 7 stays IN PROGRESS pending review. Nothing committed.</li>
+</ul>
+<h3 id="phase-7-evidence-continuation-2026-11-12">Phase 7 evidence: continuation (2026-11-12)</h3>
+<ul>
+<li><strong>Added:</strong> <code>unicodeAndLongPathRoundTrip</code> in <code>tst_resorareliability</code> (non-ASCII names, &gt;200-char path, export/open/byte compare, cache removed). The first version failed because the test kept a <code>QFile</code> handle open, which blocked cache removal; the handle is now scoped in the test. Product code was not changed.</li>
+<li><strong>Automated (direct cmake/ninja, Qt DLLs on PATH; <code>run.bat</code> not run):</strong> <code>tst_resorareliability</code> 10/10; full ctest 20/20.</li>
+<li><strong>Cleanup pass (2026-11-12):</strong> fixture <code>schema_version</code> values asserted explicitly (layout 1 / 2, analytics, config, manifest 1); re-export test compares role -&gt; image filename for every remaining role; long-path comment corrected to measured lengths (folder ~266, target ~283 UTF-16 units with a typical temp base; no product code change). Validation layers documented in docs/RESORA_FORMAT.md.</li>
+<li><strong>Still open (need user decision or real fixtures):</strong> file association decision; real low-disk test. The <code>omitted_roles</code> older-reader item is resolved (see above). Details: docs/RESORA_FORMAT.md "Open Phase 7 items".</li>
+<li><strong>Status:</strong> Phase 7 stays IN PROGRESS pending review. Nothing committed.</li>
+</ul>
+<h3 id="phase-7-evidence-omitted_roles-compatibility-and-schema-policy-2026-11-12">Phase 7 evidence: omitted_roles compatibility and schema policy (2026-11-12)</h3>
+<ul>
+<li><strong>Real Phase 5/6 reader:</strong> <code>git archive a467857^</code> (the commit before <code>omitted_roles</code> existed; pre-Phase 7 <code>schema_version</code> checks) was built in the scratchpad with a small probe (<code>openResora</code> + <code>dashboard::restore</code>), not a simulated reader. Results: v1 fixture restores (0 warnings); v2 fixture (<code>omitted_roles</code>, layout schema 2) is rejected with "layout has an unsupported schema_version". The v1-shaped-but-with-removals case was not produced as a file, so its message is by code reading only.</li>
+<li><strong>Decision:</strong> layout <code>schema_version</code> 2 is written only when <code>omitted_roles</code> is non-empty; the reader accepts 1 and 2; <code>omitted_roles</code> requires 2. No migration (additive; no rewrite on read). Charts/analytics/config stay at 1.</li>
+<li><strong>Tests (direct build, Qt on PATH):</strong> <code>tst_dashboardstate</code> 27 passed, 1 skipped (fixture regeneration, env-gated); new: <code>compatibilityFixturesRestore</code>, <code>omittedRolesNeedVersionTwo</code>, <code>reexportPreservesVersionAndAssociations</code>; <code>versionAndUnknownFieldPolicy</code> now uses 3 as the newer value for layout. Full ctest 20/20.</li>
+<li><strong>Fixtures:</strong> <code>gui/tests/fixtures/dashboard/v1_no_omitted_roles.resora</code>, <code>v2_omitted_largest.resora</code> (generated by the current writer, synthetic pattern images, ~12 KB each).</li>
+<li><strong>Not done:</strong> file association (untouched, by instruction); no run.bat, no commit; Phase 7 stays IN PROGRESS. Old-reader probe is a scratchpad tool, not part of the repo.</li>
+</ul>
+<h3 id="phase-7-evidence-low-disk-reliability-bundled-and-linked-export-2026-11-12">Phase 7 evidence: low-disk reliability, Bundled and Linked export (2026-11-12)</h3>
+<ul>
+<li><strong>Audit findings (before the change):</strong> export had <strong>no up-front free-space check</strong> (only extraction did); the Writer had <strong>no failure seam</strong>, so storage exhaustion could not be tested deterministically; no test covered exhaustion, silent truncation or an uncertain replacement during export. Preservation of an existing destination, temp cleanup and progress ordering were already implemented.</li>
+<li><strong>Changes:</strong> Writer: <code>containerBytes()</code>, <code>setByteLimit()</code> (simulated capacity; over-limit writes fail as <code>Error::OutOfSpace</code>, appended to the enum), <code>budgetOk</code> on every write. Export: pre-check <code>containerBytes + 16 MiB</code> against the destination volume before writing (<code>ExportError::InsufficientStorage</code>, appended), <code>OutOfSpace</code> mapped to it. Seams in <code>gui/include/resora/exportseams.h</code>; <code>exportBundledWith</code>/<code>exportLinkedWith</code> take them, public functions use defaults. Behaviour for normal use is unchanged.</li>
+<li><strong>Tests:</strong> new <code>tst_exportlowdisk</code> (16 cases, registered in <code>gui/tests/CMakeLists.txt</code>), deterministic injection only. Bundled: insufficient space before writing; exhaustion mid-payload; exhaustion in the trailer; silent truncation caught by verification; clean replacement refusal; uncertain replacement (1177 + failed restore) keeps every surviving file; a later success leaves only the destination. Linked: needs only container space (same tight volume that refuses Bundled succeeds); insufficient space; exhaustion during write; verification; replacement refusal; uncertain replacement; distinct codes for cancel/space/verify.</li>
+<li><strong>Not done / not verified:</strong> no real full disk, no removable drive or network share, no antivirus lock during replacement, no power-loss test, and no classification of a real ENOSPC (it surfaces as <code>WriteFailed</code>). Phase 7 stays IN PROGRESS pending review. Nothing committed.</li>
+<li><strong>Full CTest (direct cmake/ninja, Qt on PATH):</strong> 21/21 suites passed, including <code>tst_exportlowdisk</code> (16 cases), <code>tst_bundledexport</code>, <code>tst_linkedexport</code>, <code>tst_resorareliability</code>, <code>tst_dashboardstate</code>. <code>run.bat</code> not run.</li>
+</ul>
+<h3 id="phase-7-evidence-low-disk-audit-corrections-2026-11-12">Phase 7 evidence: low-disk audit corrections (2026-11-12)</h3>
+<ul>
+<li><strong>Finalizer flush (Windows):</strong> <code>FlushFileBuffers</code> and its open are now checked before any move; failure returns <code>FinalizeStatus::Failed</code> ("previous file was kept"), nothing moved, backup logic untouched. Not unit-tested (no seam for the OS flush); power-loss safety is not claimed.</li>
+<li><strong>Seams internal:</strong> <code>Writer::setByteLimit</code> removed from the public API (private, set via <code>detail::WriterLimit</code> in <code>exportseams.h</code>); <code>exportBundledWith</code>/<code>exportLinkedWith</code> moved to the internal <code>exportinternal.h</code>. Public headers no longer expose them.</li>
+<li><strong>Automated:</strong> build OK; focused ctest 7/7 (<code>tst_resorafile</code>, <code>tst_bundledexport</code>, <code>tst_linkedexport</code>, <code>tst_resoraimport</code>, <code>tst_resorareliability</code>, <code>tst_dashboardstate</code>, <code>tst_exportlowdisk</code>). Full suite not re-run; <code>run.bat</code> not run.</li>
+<li><strong>Still open (not changed):</strong> source growth after the free-space check can exceed the estimate (bounded by the 16 MiB reserve); real ENOSPC reports <code>WriteFailed</code>; test-isolation/missing-case gaps listed in the audit. Phase 7 IN PROGRESS; nothing committed.</li>
+<li><strong>Update 2026-11-12 (supersedes the three "not unit-tested / still open" statements above):</strong></li>
+<li><strong>Source growth:</strong> the free-space check is a snapshot, not a guarantee; the 16 MiB reserve is only a margin (it also covers old+new destination coexisting during replacement). Before this change the Writer streamed each source to EOF, so a source that grew after the estimate was caught only by post-write verification. Now Bundled caps the Writer byte budget at the preflight estimate (a test capacity can only lower it): an unchanged container is exactly that many bytes, so growth aborts the write early and, because a changed source is detected via size/mtime, is reported as <code>SourceProblem</code>/<code>Changed</code> (not as a space error); temp removed, destination untouched. Linked never streams source bytes, and its final rehash already rejects growth. Concurrent growth is still not prevented (only detected); real exhaustion remains a clean failure (<code>WriteFailed</code>).</li>
+<li><strong>Flush seam:</strong> <code>detail::FinalizeOps::flush</code> (internal, no public API, no global state) wraps open + <code>FlushFileBuffers</code>; <code>finalizeWith</code> runs it before any move. New tests prove open failure and flush failure move nothing (old destination byte-identical, temp preserved, no backup) and a successful flush continues into the replacement.</li>
+<li><strong>Tests:</strong> <code>tst_exportlowdisk</code> now one fresh <code>QTemporaryDir</code> per test (<code>init</code>/<code>cleanup</code>); added growth-after-preflight (Bundled, Linked), growth-during-write (Bundled), uncertain replacement keeping both backup and temp (Bundled, Linked), 3 flush-seam tests: 22 cases, 24 passed incl. <code>initTestCase</code>/<code>cleanupTestCase</code>. Focused ctest 6/6 then full ctest 21/21 (direct cmake/ninja, Qt on PATH); <code>run.bat</code> not run; nothing committed; no manual verification.</li>
+<li><strong>Still open:</strong> real ENOSPC reports <code>WriteFailed</code>; power-loss atomicity, real full disk, network/removable drives not tested. Phase 7 IN PROGRESS.</li>
+</ul>
+<h3 id="phase-7-evidence-final-low-disk-audit-corrections-2026-11-12">Phase 7 evidence: final low-disk audit corrections (2026-11-12)</h3>
+<ul>
+<li><strong>Git state (supersedes every "nothing committed" line in the Phase 7 evidence sections above; those stay as history):</strong> Phase 7 implementation = commit <code>954c4fb</code>; low-disk audit follow-up = commit <code>de8bedb</code>. This round's changes (tests only, <code>gui/tests/tst_exportlowdisk.cpp</code>) are uncommitted.</li>
+<li><strong>Budget cap proven:</strong> <code>bundledSourceGrowingAfterPreflightIsRejectedBeforeOverrun</code> and <code>bundledSourceGrowingDuringWritingIsRejected</code> set an <code>afterWrite</code> hook flag and assert it is never reached, no <code>Verifying</code>/<code>Finalizing</code>/<code>Done</code> progress, permille &lt; 1000, <code>SourceProblem</code> with one <code>Changed</code> issue, old destination byte-identical. Mutation check: with the budget cap temporarily removed both tests fail on the hook assertion (source restored afterwards). Post-write verification is untouched.</li>
+<li><strong>Progress:</strong> recorders (no <code>Done</code>, permille &lt; 1000) added to Bundled trailer exhaustion, both uncertain-replacement-keeps-temp cases, Linked growth, and the new flush test. Finalizer-level tests were left alone.</li>
+<li><strong>Export-level flush test:</strong> <code>bundledExportFlushFailureKeepsDestinationAndRemovesTemp</code> injects a failing <code>FinalizeOps::flush</code> through the existing <code>seams.finalize</code> seam (no new API/global state): <code>FinalizeFailed</code>, nothing moved, old destination byte-identical, temp removed by export cleanup (finalizer returns <code>keepTemp=false</code>), no <code>Done</code>. Finalizer-level flush tests are retained (they show the temp is kept by the finalizer itself).</li>
+<li><strong>Automated:</strong> <code>tst_exportlowdisk</code> 25 passed (23 cases + <code>initTestCase</code>/<code>cleanupTestCase</code>); full ctest 21/21 (direct cmake/ninja, Qt on PATH). <code>run.bat</code> not run; no manual verification. Phase 7 IN PROGRESS.</li>
+</ul>
+<h2 id="phase-7-linked-path-security-and-cache-safety-2026-11-12-in-progress">Phase 7 - Linked path security and cache safety (2026-11-12) [IN PROGRESS]</h2>
+<ul>
+<li><strong>Findings:</strong> (1) <code>QDir::isAbsolutePath</code> accepted UNC/<code>\?\</code> paths, so recorded paths, relinks, <code>hint_path</code>/<code>imageRoot</code> bases reached <code>QFileInfo::exists</code>/hash -&gt; automatic SMB access. Also <code>C:x</code> counted as absolute. (2) <code>closeDocument</code> used <code>removeRecursively</code> with only a name prefix + marker-exists check (no junction check, no marker validation, deleted foreign files); <code>abortWith</code> same; <code>Session::close()</code> ignored the result.</li>
+<li><strong>Changes:</strong> <code>isLocalAbsolutePath</code> applied in <code>linkresolve.cpp</code> (recorded, relink, hint/imageRoot; docDir exempt); <code>removeOwnedCacheDir</code> (<code>cachesweep.cpp</code>) used by sweep, closeDocument, failed-open cleanup; marker deleted last; <code>Session::close()</code> -&gt; bool, <code>pendingCleanup()</code>, <code>retryCleanup()</code>. No format change. Policy: docs/RESORA_FORMAT.md "Linked-path security policy and cache ownership".</li>
+<li><strong>Behaviour change:</strong> Linked documents whose recorded path / hint_path is a UNC or device path now open as <code>UnsafePath</code> (user can relink to a local file). Bundled close now keeps a folder containing foreign entries instead of deleting it.</li>
+<li><strong>Tests:</strong> <code>tst_resoraimport</code> 21/21 (+4: local-path predicate, UNC recorded path, UNC/relative relink without fallback, UNC hint/imageRoot), <code>tst_resorareliability</code> 16/16 (+6 closeDocument cases incl. real junctions, foreign file/dir, marker states, failed cleanup + retry via read-only file), <code>tst_dashboardstate</code> 28 passed/1 pre-existing skip (+ Session pending/retry). Full ctest 21/21 (direct cmake/ninja, Qt on PATH). Junction tests ran (mklink /J needs no privilege). Not tested: real SMB share, symlinks needing privilege, race conditions. run.bat not run; no manual verification.</li>
+</ul>
+<h2 id="phase-7-audit-follow-up-mapped-drives-cache-race-pending-cleanup-2026-11-12-in-progress">Phase 7 audit follow-up - mapped drives, cache race, pending cleanup (2026-11-12) [IN PROGRESS]</h2>
+<ul>
+<li><code>isRemoteDriveLetter</code> (linkresolve.cpp) feeds <code>isLocalAbsolutePath</code>; <code>DirLock</code> (cachesweep.cpp) held in <code>removeOwnedCacheDir</code>. Pending-list loss on Session destruction is an accepted, documented gap (startup sweep fallback). Details: docs/RESORA_FORMAT.md "Linked-path security policy".</li>
+</ul>
+<h2 id="phase-7-application-level-cache-cleanup-ownership-2026-11-12-in-progress">Phase 7 - Application-level cache cleanup ownership (2026-11-12) [IN PROGRESS]</h2>
+<ul>
+<li><strong>Lifecycle finding (where ownership was lost):</strong> <code>Session</code> kept failed folders in its own <code>pending_</code> list. Every path that drops a Session (MainWindow <code>session_</code> replacement in <code>openDashboardFile</code>, <code>session_.reset()</code> in <code>openInAnalytics</code> and the analytics refresh, and the Open dialog's worker session when the open or restore fails) destroyed that list with the object. The startup sweep was the only remaining path.</li>
+<li><strong>Change:</strong> <code>dashboard::CacheCleanupManager</code> (<code>backend/cachecleanupmanager.{h,cpp}</code>, Qt Core, mutex-protected, path strings only) owns pending folders. <code>Session(std::shared_ptr&lt;CacheCleanupManager&gt;)</code> registers failures there; <code>ImportJob::start</code> and <code>OpenResoraDialog</code> pass the same pointer, so worker-thread sessions register too. MainWindow owns the manager (member, not global) and retries at: replacement, reset points, Open dialog close, and <code>~MainWindow</code>. <code>Session::pendingCleanup()</code>/<code>retryCleanup()</code> now read/retry the shared manager; a session without an argument gets a private one.</li>
+<li><strong>Ownership rules:</strong> every retry goes through <code>resora::closeDocument</code> (the same <code>removeOwnedCacheDir</code> close check: <code>doc-&lt;32 hex&gt;</code> name, non-link, valid marker, pid must be this process or legacy, every entry a RESORA-named regular file, marker removed last, DirLock). Refused or still-failing folders stay pending and are untouched. <code>add()</code> de-duplicates by cleaned path.</li>
+<li><strong>Tests (<code>tst_dashboardstate</code>, +4 cases, 28 passed + 1 skipped):</strong> <code>sharedManagerKeepsPendingAcrossSessionDestruction</code> (failed close, session destroyed, pending survives, duplicate add ignored, blocked retry keeps entry, successful retry removes entry and folder, further retry is a no-op); <code>successfulCloseLeavesNoPendingEntry</code>; <code>otherProcessCacheIsNeverRemoved</code> (marker re-stamped with another pid: refused on every retry, folder and files kept); <code>invalidMarkerAndUnsafeFoldersStayUntouched</code> (garbage marker and non-cache folder registered directly: kept, files kept).</li>
+<li><strong>Automated:</strong> <code>tst_dashboardstate</code> / <code>tst_mainwindow</code> / <code>tst_resoraui</code> passed; full build clean; full ctest 21/21 (direct cmake/ninja, Qt on PATH). <code>run.bat</code> not run. No manual GUI verification.</li>
+<li><strong>Limits (not fixed):</strong> the manager lives only for one application run (no persistence; the startup sweep covers crash/exit leftovers). A folder refused for another process's pid stays in the in-memory list until exit. Retries are synchronous single passes on the GUI thread (a few small folders; DirLock and file removal are the only waits). No timer retry. Race: between a successful retry and a concurrent external writer there is still the pre-existing Windows DirLock/rmdir window. Phase 7 stays IN PROGRESS; file association not started; nothing committed.</li>
+<li><strong>Superseded:</strong> the "Pending cleanup lifecycle" gap in docs/RESORA_FORMAT.md and the "pending list dies with the Session" limitation in KNOWN_ISSUES.md are resolved by this change.</li>
+</ul>
+<h2 id="phase-7-open-item-decisions-file-association-cache-cleanup-surface-2026-12-23-in-progress">Phase 7 - Open-item decisions (file association, cache cleanup surface) (2026-12-23) [IN PROGRESS]</h2>
+<ul>
+<li><strong>Scope of this round:</strong> decisions for the two open Phase 7 items only. No product code changed, no registry change, no commit. <code>docs/RESORA_FORMAT.md</code> no longer exists in this tree (the <code>docs/</code> folder was removed in commit <code>476ba09</code>), so the decisions are recorded here and in <code>.claude/memory/DECISIONS.md</code>.</li>
+<li><strong>File association: decided, not implemented.</strong> The app does not register itself, and no <code>.resora</code> ProgID or icon is written by any code path. Reason: writing <code>HKCU</code> file-type keys is a system-visible change that needs explicit user approval, and it is independent of the container format. Recommended approach if the user approves later: a per-user (<code>HKCU\Software\Classes</code>) opt-in registration, never <code>HKLM</code>, reversible by an unregister step. <code>scripts/Assets/app/register_file_types.ps1</code> is not present in this worktree, so nothing exists to run. Remains the user's decision.</li>
+<li><strong>Pending cache folders: no visible surface.</strong> Pending folders (failed or locked cache removals) are retried silently by <code>CacheCleanupManager</code> at lifecycle points and swept at startup (see "Application-level cache cleanup ownership" above). A user-facing list would show internal cache folders the user never created or chose, so none is added. Existing tests cover the behaviour; no new product code, so no new test.</li>
+<li><strong>Automated verification:</strong> see the result recorded below this line.</li>
+<li><strong>Still needs the user:</strong> approval of the file-association approach (and any registry write); manual check that a failed cache cleanup does not leave visible clutter on a real machine; real full-disk and network-drive tests remain not done.</li>
+<li><strong>Result (2026-12-23, automated):</strong> direct <code>cmake -S scripts/gui -B out/build -G Ninja</code> configure exit 0; <code>cmake --build</code> exit 0 (MinGW 15.1, Qt 6.12.1 at <code>D:\Library\Qt6\6.12.1\mingw_64</code>); <code>ctest</code> 21/21 passed (Qt/MinGW bin on PATH). <code>run.bat</code> and <code>register_file_types.ps1</code> not run. No manual or visual verification. Phase 7 stays IN PROGRESS pending user review.</li>
+<li><strong>User decision (2026-12-23):</strong> the per-user (<code>HKCU\Software\Classes</code>) file association approach is approved as the design. Approval covers the approach only. No registry write has been made, and no registration code exists yet; implementation and any registry change need a separate instruction.</li>
+</ul>
+<h2 id="phase-7-file-association-implementation-2026-12-23-in-progress">Phase 7 - File association implementation (2026-12-23) [IN PROGRESS]</h2>
+<ul>
+<li><strong>Scope:</strong> approved per-user HKCU design only. Code: <code>scripts/gui/{include,src}/fileassoc/</code> (<code>AssocRegistry</code> seam, real HKCU implementation, <code>fileassoc::register/unregister</code>), <code>widgets/panels/fileassociationpanel.*</code> (Settings section, confirm before writing), <code>resora.rc</code> RC id 2 = <code>resora-file.ico</code>, <code>tests/ui/tst_fileassociation.cpp</code> (14 cases with an in-memory registry).</li>
+<li><strong>Automated:</strong> <code>tst_fileassociation</code> 14/14; <code>tst_dialogs</code> 19/19 after fixing an auto-default regression; full ctest 23/23 (direct cmake/ninja, Qt on PATH); <code>python -m unittest discover -s scripts/tests</code> 128 OK.</li>
+<li><strong>Not done / not verified:</strong> real registry write (not executed, by instruction); real <code>.resora</code> double-click and Explorer icon; <code>run.bat</code>; no manual GUI check. <code>scripts/Assets/app/register_file_types.ps1</code> remains as an unexecuted second HKCU writer: user decides whether to remove it.</li>
+<li><strong>Phase 7 disk-full and pending-cache tests (existing, re-run in ctest):</strong> <code>tst_exportlowdisk</code> covers <code>isDiskFullError</code> 112/39 and mapping to <code>InsufficientStorage</code>; <code>tst_dashboardstate</code> covers CacheCleanupManager retention, retry and ownership cases. No new tests needed for those. Real full-disk, SMB/USB, power-loss and antivirus-lock tests: NOT performed.</li>
+<li><strong>Open for the user (not decided here):</strong> (1) pending cache lost when a Session is destroyed (listed as accepted gap; now largely covered by the shared CacheCleanupManager, decision pending); (2) source-growth limit after the free-space check.</li>
+<li><strong>2026-12-23 update:</strong> the user chose to remove <code>scripts/Assets/app/register_file_types.ps1</code> (the duplicate HKCU writer); the in-app opt-in is now the only registration path. Earlier mentions of the script in this section are historical.</li>
+</ul>
+</body></html>

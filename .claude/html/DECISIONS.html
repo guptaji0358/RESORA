@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>RESORA - DECISIONS</title>
+<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1d1d1f}
+nav{border-bottom:1px solid #ddd;margin-bottom:1rem;padding-bottom:.5rem;font-size:.9rem}
+pre{background:#f4f4f6;padding:.8rem;overflow-x:auto;border-radius:6px}
+code{background:#f4f4f6;padding:0 .2rem;border-radius:3px}
+table{border-collapse:collapse;margin:1rem 0}td,th{border:1px solid #ccc;padding:.3rem .6rem;vertical-align:top}
+th{background:#eef}a{color:#0b5cad}</style></head><body>
+<nav><a href="contents.html">Index</a></nav>
+<h1 id="decisions-accepted-rejected-deferred">Decisions (accepted / rejected / deferred)</h1>
+<p>Format: decision — reason — source. Dates are those of the evidence; original discussion dates are mostly [?].</p>
+<h2 id="accepted">Accepted</h2>
+<ul>
+<li>GUI (C++/Qt) + separate Python engine over QProcess/NDJSON — keeps image logic out of C++, enables later packaging swap. [V CLAUDE.md, ARCHITECTURE.md]</li>
+<li>Header-only metadata reads (no pixel decode) for analysis. [V]</li>
+<li>Per-image problems are data (<code>status != "ok"</code>), not job failures; absent metadata = null, never 0. [V ROADMAP]</li>
+<li>Protocol stays v1; new commands additive. [V]</li>
+<li>Roadmap order: Properties → Analytics → Comparison → Duplicates, one milestone per change, each waits for review. [V][U]</li>
+<li>Comparison has <strong>no <code>compare</code> backend command</strong> (deviation from roadmap sketch): reuse <code>properties</code>, compute deltas in Qt-Core. Previews decoded by Qt only, capped 4096 px, read-only. [V MILESTONE]</li>
+<li>Dashboard charts as custom QPainter widgets. [V MILESTONE]</li>
+<li>Duplicates: detect and compare only; SQLite fingerprint cache keyed by path/size/mtime. [V]</li>
+<li>Brand name RESORA; repo, packages and exe file name keep the old name (<code>ImageResolutionAnalyzer.exe</code>) on purpose. [V CLAUDE.md]</li>
+<li><code>main.py</code> is a legacy prototype: do not extend/modify; <code>image_analyzer.py</code> must not return. [U][V]</li>
+<li>Milestone records only after real evidence; unverified work stays NOT FINISHED. [V] (Originally in <code>docs/MILESTONE.md</code>, which was removed in <code>476ba09</code>; the record now lives in <code>MILESTONES.md</code> and <code>implement.md</code>.)</li>
+</ul>
+<h2 id="rejected">Rejected</h2>
+<ul>
+<li>Splash screen; Qt Charts; Matplotlib; Windows/Fluent stock look; light theme. (reasons in DESIGN_MEMORY.md)</li>
+<li>MSYS2 <code>g++</code> for the GUI build (ABI mismatch with Qt MinGW). [V]</li>
+</ul>
+<h2 id="deferred">Deferred</h2>
+<ul>
+<li>Nuitka/compiled engine packaging — "separate task later". [V]</li>
+<li>Delete/move in Duplicate Finder — would require explicit confirmation design; not approved. [V]</li>
+<li>Trademark/domain clearance for RESORA — not claimed. [V GUI.md]</li>
+</ul>
+<h2 id="unknown">Unknown [?]</h2>
+<p>Reasons behind some earlier choices (e.g. why phase rail structure) were presumably discussed in conversations not available here.</p>
+<h2 id="2026-11-07-independent-feature-organization-u-approved">2026-11-07 Independent feature organization [U approved]</h2>
+<ul>
+<li>[U] Option 2 chosen: Analyzer/Properties, Analytics, Compare, Duplicates are independent first-class tools, equal in navigation (ToolRail, Ctrl+1..4), each with its own workspace and source; no feature is a tab/step/promo of another. Cross-feature hand-offs allowed via <code>ToolRequest</code>/<code>MainWindow::route</code>.</li>
+<li>[U] "Approve" answered my open questions; I applied my recommendations: independent sources with a "Use Analyzer import" convenience; Properties inline as an Analyzer step. Supersedes the old 4-phase rail (Source/Scan/Readout/Analytics) and the Compare Back button.</li>
+</ul>
+<h2 id="2026-11-07-c-directory-reorganization-u-approved">2026-11-07 C++ directory reorganization [U approved]</h2>
+<ul>
+<li>[U] <code>scripts/gui/</code> split into <code>include/</code> (headers), <code>src/</code> (matching .cpp), <code>main/</code> (entry point). Subfolders kept. User answered "approve" without choosing the open questions; I applied my recommendations: qualified includes (<code>"widgets/x.h"</code>), headers-less split parts (<code>duplicatefinder_results.cpp</code>, <code>comparisonworkspace_ui.cpp</code>) stay in <code>src/widgets/</code>, <code>grab_screens.cpp</code> stays in <code>scripts/tests/</code>.</li>
+<li>[V] AUTOMOC needs headers listed as target sources (<code>RESORA_HEADERS</code> glob in <code>scripts/gui/CMakeLists.txt</code>); without it Q_OBJECT classes fail to link.</li>
+</ul>
+<h2 id="2026-11-08-resora-container-in-cqt-core-u">2026-11-08 <code>.resora</code> container in C++/Qt Core [U]</h2>
+<ul>
+<li>[U] Phase 1 of the <code>.resora</code> dashboard export (see root <code>implement.md</code>): the open C++ vs Python question is resolved in favour of C++ with Qt Core. Reasons: dashboard state, thumbnails and QSaveFile atomicity are GUI-side (no IPC); Qt Core covers streaming, atomic replace and SHA-256; byte hashing is not image analysis; separate Qt-Core-only library <code>resora_format</code> keeps it independent of dashboard UI.</li>
+<li>[V] Format choices (mine, within the brief): little-endian, SHA-256 everywhere, 64-byte header, 128-byte fixed directory entries, 96-byte trailer, flat ids <code>[a-z0-9][a-z0-9_-]{0,62}</code>, uncompressed in v1 (zlib code reserved). Spec was <code>docs/RESORA_FORMAT.md</code>, removed in <code>476ba09</code> (recover via git history).</li>
+<li>[V] Whole-file hash = SHA-256 over <code>[0, N-40)</code> (excludes its own field and end magic; non-circular, no zero-fill). The JSON schemas in <code>docs/schemas/resora/</code> were removed in <code>476ba09</code> too; recover via git history if needed.</li>
+</ul>
+<h2 id="2026-11-08-bundled-export-design-v">2026-11-08 Bundled export design [V]</h2>
+<ul>
+<li>Exporter lives in <code>resora_format</code>, UI-independent. Source identity (SHA-256+size+mtime) taken in a validation pass; write goes to a temp sibling, is re-verified with the Reader, then swapped in. Compression stays unimplemented (code 0). Writer got an additive progress/cancel callback (justified by the cancel requirement; no format change). Destination equal to a source image is rejected. 2026-11-08 [U review]: the two-rename swap was rejected as not crash-safe; finalization is now <code>destinationfinalizer.*</code> (<code>MoveFileExW</code> for new, <code>ReplaceFileW</code> with backup for existing, retry on sharing violations, <code>rename(2)</code> elsewhere); the previous destination is never deleted before success. Same day, after a second review: failure handling must not assume ReplaceFileW keeps original names (1177 moves the replaced file to the backup name); the finalizer observes file state, restores only via non-overwriting move, and on any uncertainty preserves every file (<code>NeedsAttention</code>, <code>keepTemp</code>) instead of deleting.</li>
+</ul>
+<h2 id="2026-11-08-linked-export-final-source-rehash-uv">2026-11-08 Linked export final source rehash [U][V]</h2>
+<ul>
+<li>User review: hashing sources once misses a same-size edit with restored mtime. Decision: <code>exportLinked</code> rehashes every source right before finalizing and compares size + SHA-256 with validation values; mismatch -&gt; <code>Changed</code>, destination preserved; cancellable; progress stays monotonic, 1000 only after finalize. Bundled unchanged.</li>
+</ul>
+<h2 id="2026-11-08-linked-export-path-policy-v">2026-11-08 Linked export path policy [V]</h2>
+<ul>
+<li>Linked references: absolute path first, then <code>relative_path</code> against an explicit base (<code>folder</code> image root or <code>document</code> folder, only when chosen); never assume the .resora folder is the image folder; relative path only when inside the base (no <code>..</code>); identity (size + SHA-256) always decides; duplicate file names flagged, never used as ids. Header flags stay 0 (mode lives in the manifest). Details: git history of <code>docs/RESORA_FORMAT.md</code> (removed in <code>476ba09</code>).</li>
+</ul>
+<h2 id="2026-11-08-resora-phase-4-decisions-v">2026-11-08 <code>.resora</code> Phase 4 decisions [V]</h2>
+<ul>
+<li>Relink is the sole candidate for that image (no fallback), identity always required; every open revalidates all links. Bundled cache = <code>&lt;cacheRoot&gt;/doc-&lt;uuid&gt;</code> with <code>.resora-cache</code> marker; <code>closeDocument</code> deletes only marked folders. Opening blocked (no document returned) if any link fails. Stale-cache sweep deferred to Phase 7.</li>
+</ul>
+<h2 id="2026-11-08-resora-phase-5-decisions-v">2026-11-08 <code>.resora</code> Phase 5 decisions [V]</h2>
+<ul>
+<li>Adapter lives in <code>imgan_core</code> (Qt Core only); <code>resora_format</code> stays dashboard-free. Dashboard image associations = the 4 extreme images (the dashboard keeps no other image list). Charts derived from <code>DashboardModel</code>, stored, and must equal the rebuilt ones on open. Non-analytics result keys preserved verbatim in <code>config.result_context</code>. Unknown fields -&gt; warnings, unsupported values -&gt; failure. State replaced transactionally via <code>dashboard::Session</code>.</li>
+<li>[V] 2026-11-08 Phase 5 review: runtime image paths are a separate representation (<code>runtimePaths</code>, <code>AnalyticsPanel::showRestored</code>) from the persisted analytics JSON; unresolved images fail restore, no silent fallback to stale paths.</li>
+</ul>
+<h2 id="2026-11-09-phase-6-decisions-v">2026-11-09 Phase 6 decisions [V]</h2>
+<ul>
+<li>Dialogs use test seams (overwrite confirmer); closing while a job runs cancels and closes only after the worker finishes; passed relinks are retained across retries; old session is released only after the new one is shown.</li>
+</ul>
+<h2 id="2026-11-10-remove-from-dashboard-u-request-v-implemented">2026-11-10 Remove from Dashboard [U request, V implemented]</h2>
+<ul>
+<li>Accepted: explicit per-open omission of linked images (not a global bypass); removal = dashboard association only, never deletes the image; removal persisted on re-export via optional <code>layout.omitted_roles</code>. Interim status "Replacement chosen" added beside the four requested statuses. No undo-removal action (not requested).</li>
+</ul>
+<h2 id="2026-11-10-re-export-uses-runtime-paths-v">2026-11-10 Re-export uses runtime paths [V]</h2>
+<ul>
+<li>Restored dashboards export from validated runtime paths (<code>State::runtimePaths</code>), never persisted analytics paths; missing runtime path = error. Equality of <code>State</code> stays logical. <code>layout.omitted_roles</code> stays optional, <code>schema_version</code> 1; older-reader compatibility unverified -&gt; Phase 7.</li>
+</ul>
+<h2 id="2026-11-10-phase-7-decisions-v-implemented-awaiting-user-approval">2026-11-10 Phase 7 decisions [V, implemented; awaiting user approval]</h2>
+<ul>
+<li>Compatibility: container major must be 1, any minor of 1 reads, header flags carried not interpreted (a "required" feature needs a major bump), <code>schema_version</code> must equal 1 exactly with specific newer/older/invalid errors, unknown layout/config keys warn. No migrations (no older format exists) - inventing one rejected. Supersedes "older-reader compatibility unverified" for omitted_roles: documented as intended rejection.</li>
+<li>Stale-cache sweep implemented (supersedes "deferred to Phase 7"): only <code>doc-&lt;32 hex&gt;</code> real dirs with a valid JSON marker, only generated-shape image files, dead owner pid and &gt;=1 h old (7 days for legacy markers); never recursive, never follows links. Extraction extensions limited to a fixed image list, else <code>.img</code>.</li>
+</ul>
+<h2 id="2026-11-12-layout-schema-version-2-for-omitted_roles-v">2026-11-12 Layout schema version 2 for omitted_roles [V]</h2>
+<ul>
+<li>Decision: layout <code>schema_version</code> is 2 only when <code>layout.omitted_roles</code> is present; version 1 files are unchanged. Reader accepts 1 and 2; <code>omitted_roles</code> in version 1 is refused. No migration (additive, no rewrite). Evidence: pre-change Phase 5/6 reader (a467857^) restores v1 and rejects v2 with "unsupported schema_version" (real probe). Charts/analytics/config stay at 1.</li>
+</ul>
+<h2 id="2026-11-12-linked-path-security-cache-deletion-policy-vu-requested-policy">2026-11-12 Linked-path security + cache deletion policy [V][U-requested policy]</h2>
+<ul>
+<li>Decision: Linked paths must be local absolute; UNC/device/drive-relative rejected from the string before any filesystem access (recorded path, relink, hint_path, imageRoot). Document's own folder is the only permitted non-local base. Relink = same rules, no fallback to old path. SHA-256 identity unchanged. No format change. Network support, if wanted, must be a separate explicit user option.</li>
+<li>Decision: cache folders removed only via <code>removeOwnedCacheDir</code> (name + non-link + valid marker + only RESORA-named regular files, non-recursive, marker deleted last); otherwise preserved. Failed cleanup is reported (<code>Session::pendingCleanup</code>) and retryable.</li>
+<li>Why: audit found automatic SMB access and a weakly-checked recursive delete. How to apply: new path-taking code must call <code>isLocalAbsolutePath</code>; never <code>removeRecursively</code> on cache folders.</li>
+</ul>
+<h2 id="2026-11-12-mapped-drives-and-cache-race-audit-vu-requested-policy">2026-11-12 Mapped drives and cache race (audit) [V][U-requested policy]</h2>
+<ul>
+<li>Decision: reject remote drive letters via local DOS-device table (no remote I/O); document that local symlinks/junctions to network locations are not detected (OneDrive reparse points rule out blanket rejection). Cache deletion holds a no-share-delete, reparse-aware handle (<code>DirLock</code>) from validation to rmdir; guarantee and residual local-attacker window were documented in <code>docs/RESORA_FORMAT.md</code> (removed in <code>476ba09</code>). Rejected: ACL/ownership hardening and handle-based NtDeleteFile (fragile, no benefit vs same-user attacker). Pending cleanup UI deferred; startup sweep accepted as fallback.</li>
+</ul>
+<h2 id="lias-local-automationknowledge-system-2026-11-12">LIAS local automation/knowledge system (2026-11-12)</h2>
+<ul>
+<li>[U] User approved building LIAS in <code>.claude/lias/</code> (+ <code>.claude/settings.json</code> hook, <code>.claude/skills/lias</code>). Stage 3 core implemented and unit-tested (29 tests); separate from <code>.claude/memory/</code>. Not yet verified in a live Claude session; no credit-savings claims. See <code>.claude/lias/docs/README.md</code>.</li>
+<li>[V] LIAS Stage 4 headless live tests (2026-11-12): skill auto-discovery, hook retrieval, store, unknown-fact all worked; cost benefit unproven (n=1). Desktop-app behaviour not tested.</li>
+</ul>
+<h2 id="2026-11-12-application-level-cache-cleanup-ownership-vu-requested">2026-11-12 Application-level cache cleanup ownership [V][U-requested]</h2>
+<ul>
+<li>Decision: failed cache-folder removals are owned by one shared <code>dashboard::CacheCleanupManager</code> (now at <code>scripts/gui/{include,src}/backend/workflow/cachecleanupmanager.*</code>; MainWindow member, shared with every Session and the Open dialog's worker session), not by each <code>Session</code>. Retry is a single synchronous pass at dashboard replacement, reset points, Open dialog close and shutdown; there is no timer and no UI.</li>
+<li>Rules: every retry goes through <code>resora::closeDocument</code> (full ownership check, pid rule); refused or locked folders stay pending untouched; duplicates ignored by cleaned path. The list is in-memory; the startup sweep remains the cross-run fallback.</li>
+<li>
+<p>Why: the per-Session list was destroyed with the Session on replacement and on worker-thread failure, so the sweep was the only recovery. How to apply: new code that drops a Session must do so through MainWindow's owner (or pass the shared pointer); never add a global cleanup list.</p>
+</li>
+<li>
+<p>[U] 2026-11-22: <code>include/widgets|backend</code> and <code>src/widgets|backend</code> split into category subfolders (widgets: charts, controls, dialogs, panels, chrome, analytics, comparison, insights, duplicates; backend: process, dashboard, features, workflow). Includes are now <code>"widgets/&lt;cat&gt;/x.h"</code>, <code>"backend/&lt;cat&gt;/x.h"</code>. Supersedes the flat layout above. Build + 21 ctest pass (automated); no manual GUI check.</p>
+</li>
+<li>[V] 2026-12-23 memory audit: the <code>docs/</code> folder no longer exists (removed in <code>476ba09</code>); cited <code>docs/</code> paths above are historical. Source-path mentions in older entries (e.g. the flat <code>scripts/gui/include/...</code> layout) are superseded by the 2026-11-22 subfolder split.</li>
+</ul>
+<h2 id="2026-12-23-phase-7-open-items-file-association-and-pending-cache-surface-v">2026-12-23 Phase 7 open items: file association and pending cache surface [V]</h2>
+<ul>
+<li>Decision: the app writes no file-type registration (no ProgID, no icon association) in code. A future association must be a per-user HKCU opt-in with an unregister step, and needs explicit user approval; not implemented. Why: registry changes are system-visible and not part of the container format. How to apply: do not add registration to the app or to run.bat without approval.</li>
+<li>Decision: pending cache folders get no UI surface; retry stays silent (lifecycle retry + startup sweep). Why: the folders are internal cache the user did not choose. Reaffirms the 2026-11-12 "UI deferred" decision.</li>
+<li>Source note: <code>docs/RESORA_FORMAT.md</code> was removed in <code>476ba09</code>; decisions live in <code>implement.md</code>. Pointers to that file in older memory entries are historical.</li>
+<li>[U 2026-12-23] User approved the per-user HKCU file association approach as the design. Not implemented; no registry write made. Each implementation or registry change still needs explicit instruction.</li>
+</ul>
+<h2 id="2026-12-24-phase-7-open-decisions-u">2026-12-24 Phase 7 open decisions [U]</h2>
+<ul>
+<li>Accepted (user decision 2026-12-24): the in-memory pending cache list is lost at process exit; the startup sweep (owner pid dead and folder older than 1 h) is the accepted fallback. Not a blocker for Phase 7.</li>
+<li>Approved (user decision 2026-12-24): the per-user HKCU <code>.resora</code> file association design on branch <code>Claude/nice-robinson-dcb759</code> (commits 6686921, a60d631, 0bdf8bc). Approval covers the design only. Not pushed, not merged, no real registry write made. Each push, merge or registry write still needs its own explicit instruction.</li>
+</ul>
+<h2 id="2026-12-23-file-association-implementation-per-approved-design-vu">2026-12-23 File association implementation (per approved design) [V][U]</h2>
+<ul>
+<li>Decision: implemented as <code>fileassoc</code> (seam <code>AssocRegistry</code>, HKCU\Software\Classes only, owned keys only, foreign <code>.resora</code> owner refused, unregister reversible) with an explicit Settings opt-in plus confirm. Why: approved design; the seam makes it testable without the real registry. How to apply: any new registry write goes through the seam; do not add HKLM or automatic registration.</li>
+<li>Note: the older 2026-12-23 entry "not implemented" is superseded by this entry.</li>
+</ul>
+</body></html>

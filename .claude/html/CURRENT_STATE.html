@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>RESORA - CURRENT_STATE</title>
+<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1d1d1f}
+nav{border-bottom:1px solid #ddd;margin-bottom:1rem;padding-bottom:.5rem;font-size:.9rem}
+pre{background:#f4f4f6;padding:.8rem;overflow-x:auto;border-radius:6px}
+code{background:#f4f4f6;padding:0 .2rem;border-radius:3px}
+table{border-collapse:collapse;margin:1rem 0}td,th{border:1px solid #ccc;padding:.3rem .6rem;vertical-align:top}
+th{background:#eef}a{color:#0b5cad}</style></head><body>
+<nav><a href="contents.html">Index</a></nav>
+<h1 id="current-state-update-after-each-meaningful-change">Current state (update after each meaningful change)</h1>
+<p><strong>Read first:</strong> the newest entry is the 2026-12-23 section near the bottom. Entries dated 2026-11-06 through 2026-11-22 are history; their "uncommitted" and "docs/..." mentions are superseded by the 2026-12-23 audit (<code>docs/</code> removed in <code>476ba09</code>).</p>
+<p>Last updated: 2026-11-06 (memory system creation). Evidence: <code>git status</code>/<code>git log</code> snapshot at session start + docs read.</p>
+<h2 id="git-v">Git [V]</h2>
+<ul>
+<li>Branch <code>main</code>, last commit <code>04c9e02 refactor(gui): UI refinement of layouts, spacing and buttons</code>.</li>
+<li>Nothing from later work is committed. Nothing was committed or pushed by the memory task.</li>
+</ul>
+<h2 id="uncommitted-work-present-in-the-working-tree-v">Uncommitted work present in the working tree [V]</h2>
+<ol>
+<li><strong>Analytics Dashboard</strong> (Dashboard + Detailed View, QPainter charts) — documented in <code>docs/MILESTONE.md</code> (NOT FINISHED, awaiting user review) and in <code>commit.txt</code> last block.</li>
+<li><strong>Image Comparison "Insights" redesign (appears in progress)</strong> [V files, ?scope]: new <code>insightmetrics</code>, <code>insightsview</code>, <code>insightcanvas</code>, <code>metadatacompare</code>, <code>dimensiondiagram</code>, <code>aspectindicator</code>, <code>filesizebars</code>, <code>resolutionchart</code>, <code>collapsiblesection</code>, <code>tst_insights.cpp</code>; modified <code>comparison.*</code>, <code>comparisontable.*</code>. Header comment says: Quick Verdict + visual comparisons (resolution, file size, dimensions, aspect, metadata) + collapsible written explanations, presentation only, numbers from <code>Comparison::metrics</code>.</li>
+<li><strong>Not recorded</strong> in <code>docs/MILESTONE.md</code> or <code>commit.txt</code>; its verification status, tests run and approval are <strong>[?] unknown</strong>. Do not treat as finished.</li>
+<li><code>AgentsMemory/</code> and CLAUDE.md memory section (this task).</li>
+<li>Modified <code>docs/MILESTONE.md</code>, <code>commit.txt</code> (milestone paperwork).</li>
+</ol>
+<h2 id="milestone-status-snapshot-details-milestonesmd">Milestone status snapshot (details: MILESTONES.md)</h2>
+<p>Roadmap 1–4 implemented; Milestones 2, 3, 4, UI Refinement, Analytics Dashboard all "NOT FINISHED — awaiting manual verification" per <code>docs/MILESTONE.md</code>. Only the "GUI polish / Saved Locations" milestone is FINISHED.</p>
+<h2 id="latest-recorded-automated-evidence-r-from-docsmilestonemd">Latest recorded automated evidence [R from docs/MILESTONE.md]</h2>
+<p>Dashboard milestone (2026-11-06): <code>run.bat /nolaunch</code> — engine selfcheck, Python tests (128 at Milestone 4), ctest 11/11 passed. Not re-run for the Insights work as far as docs show [?].</p>
+<h2 id="session-log">Session log</h2>
+<ul>
+<li>2026-11-06: user requested AgentsMemory; created. User confirmed the Comparison Insights status is correctly recorded as unknown/unfinished (their reply "yes correct"). User then made automatic memory updates mandatory; WORKFLOW.md and CLAUDE.md updated. No app code changed; no manual or automated app testing involved.</li>
+</ul>
+<h2 id="next-actions-suggested-awaiting-user-direction-i">Next actions (suggested, awaiting user direction) [I]</h2>
+<ul>
+<li>User reviews/approves the Dashboard milestone; user manually verifies unverified milestones.</li>
+<li>Clarify with the user the status of the Insights work (finish, document in MILESTONE.md/commit.txt).</li>
+<li>Do not start another milestone before approval [U].</li>
+</ul>
+<h2 id="2026-11-07-update">2026-11-07 update</h2>
+<p>Independent-feature organization implemented (ToolRail, hosted Duplicates/Properties pages, Analytics own source, hand-offs). <code>run.bat /nolaunch</code>: ctest 12/12. NOT manually/visually verified; nothing committed. Details: docs/MILESTONE.md, docs/GUI.md. Note: git was clean at session start, so earlier "uncommitted work" notes above are stale (those commits exist).</p>
+<h2 id="2026-11-07-c-layout-v">2026-11-07 C++ layout [V]</h2>
+<ul>
+<li>
+<p>GUI now <code>scripts/gui/include</code> + <code>scripts/gui/src</code> + <code>scripts/gui/main</code> (see docs/GUI.md, DECISIONS.md). <code>run.bat /nolaunch</code> exit 0, ctest 12/12 passed (automated). Not visually/manually verified; not committed. <code>commit.txt</code> not updated for this.</p>
+</li>
+<li>
+<p>[V] 2026-11-07 [U] Left ToolRail removed; tool navigation moved into the title bar (ToolNav inside AppHeader). Built + ctest OK; NOT visually inspected.</p>
+</li>
+<li>
+<p>[V] 2026-11-07 Duplicates page layout fix (user-reported mixed-up layout): QGridLayout for the 8 metric cards, flexible setup column (min 320/max 360, stretch 1:2), member pane min width 340, group list elided. <code>run.bat /nolaunch</code> ctest 12/12; Claude inspected hosted-page renders (grab_screens, sample data) at 1180x800 and 960x640. User has not verified; nothing committed. See docs/MILESTONE.md.</p>
+</li>
+<li>
+<p>[V] 2026-11-07 Stage 1 committed as c1ef529 (previous Duplicates grid fix; not pushed; AnimeWatchURL.json left untracked, unrelated). Stage 2 [U]: Duplicates page redesigned (header; scrolling Sources/Options sections with the Find action pinned below; results grouped as Exact / Visually similar / Scan; member buttons under text). UNCOMMITTED per user. <code>run.bat /nolaunch</code> OK, ctest 12/12; Claude inspected grab_screens renders at 1180x800 and 960x640; user has not verified. At 960x640 the page still scrolls vertically (safety net).</p>
+</li>
+<li>
+<p>[V] 2026-11-08 Duplicates results refactored to group hierarchy [U request] (<code>duplicatefinder_results.cpp</code>: <code>fillGroups</code>, <code>groupHeader</code>, <code>memberRow</code>; QListWidget/splitter removed; <code>selectGroup</code> removed). <code>run.bat /nolaunch</code> OK, ctest 12/12; Claude inspected <code>grab_screens &lt;dir&gt; dup</code> renders (1 group, many, similar, empty). User has not verified; NOT committed/pushed; <code>commit.txt</code> not updated. Previous Stage 2 redesign still uncommitted too.</p>
+</li>
+</ul>
+<h2 id="2026-11-08-resora-phase-1-v">2026-11-08 <code>.resora</code> Phase 1 [V]</h2>
+<ul>
+<li>Phase 1 (File Format Foundation) implemented, uncommitted: <code>resora_format</code> library (<code>scripts/gui/include|src/resora/</code>), <code>tst_resorafile</code>, docs/RESORA_FORMAT.md; tracker in implement.md = 0/7 completed, Phase 1 IN PROGRESS (awaiting user review), 2-7 NOT STARTED. Review round 1 done: whole-file hash documented+tested, writer pre-commit size/layout checks, JSON Schemas in docs/schemas/resora/; run.bat /nolaunch OK, ctest 13/13. Awaiting user approval. NOTE: <code>run.bat</code> reads only ONE switch, so <code>/nolaunch /nocommit</code> still auto-commits (happened once; undone with reset --mixed). Use <code>/nocommit</code> alone when commits are forbidden (it launches the app). Not integrated into the app/dashboard (by design). Phases 2-7 not started; each needs its own prompt.</li>
+</ul>
+<h2 id="2026-11-08-resora-phase-2-v">2026-11-08 <code>.resora</code> Phase 2 [V]</h2>
+<ul>
+<li>Phase 1 formally approved by the user [U] (COMPLETED). Phase 2 Bundled Export implemented, uncommitted: <code>resora::exportBundled</code> (<code>scripts/gui/include|src/resora/bundledexport.*</code>), additive Writer progress/cancel callback, <code>tst_bundledexport</code> 15/15; full ctest 14/14 suites (184 tests) passed after review fixes (progress <code>permille</code>/<code>Stage::Done</code>, source-change/locked-destination/cancel tests). Not <code>run.bat</code>; no manual verification. Tracker 1 completed / 1 in progress / 5 not started (14.29%). Do not use <code>run.bat</code> without <code>/nocommit</code> working (auto-commit incident). API and mapping: docs/RESORA_FORMAT.md.</li>
+<li>Later 2026-11-08: user review required crash-safe destination replacement; done via <code>destinationfinalizer.*</code> (ReplaceFileW + backup, MoveFileExW for new, retry on locks). <code>tst_bundledexport</code> now 21/21, full ctest 14/14 (190 tests). Phase 2 stays IN PROGRESS awaiting user review; Phase 3 not started; nothing committed/pushed.</li>
+<li>Second review pass 2026-11-08: ReplaceFileW 1175/1176/1177 handled explicitly (state-observing finalizer, <code>NeedsAttention</code> + <code>keepTemp</code>, never deletes uncertain files); <code>tst_bundledexport</code> 27/27, full ctest 14/14 (196 tests). Documented vs assumed behaviour in docs/RESORA_FORMAT.md. Phase 2 still IN PROGRESS; no Phase 3; nothing committed.</li>
+</ul>
+<h2 id="2026-11-08-resora-phase-3-v">2026-11-08 <code>.resora</code> Phase 3 [V]</h2>
+<ul>
+<li>Phase 2 approved [U] (COMPLETED). Phase 3 Linked Data Export implemented, uncommitted: <code>resora::exportLinked</code> (<code>linkedexport.*</code>), shared <code>exportcommon.*</code> (Bundled refactored onto it, behaviour unchanged). <code>tst_linkedexport</code> 12/12, full ctest 15/15; review fix [V]: final rehash of every source (size + SHA-256 vs validation) before finalizing, cancellable, tested with same-size edit + restored mtime. No <code>run.bat</code>, no manual verification. Tracker 2 completed / 1 in progress / 4 not started (28.57%). Path policy and schema: docs/RESORA_FORMAT.md. Awaiting user approval; Phase 4 not started.</li>
+</ul>
+<h2 id="2026-11-08-resora-phase-4-v">2026-11-08 <code>.resora</code> Phase 4 [V]</h2>
+<ul>
+<li>Phase 4 Import/Opening engine implemented, uncommitted: <code>resora::openResora/relinkAndOpen/closeDocument/readThumbnail</code> (<code>resoraimport.h</code>, 4 .cpp files in <code>resora_format</code>), Final correction: extraction cancel is per 1 MiB chunk (<code>Reader::copyResource</code> optional chunk callback, default no-op); new test <code>cancelDuringSingleLargeImageStopsBetweenChunks</code>; <code>tst_resoraimport</code> passed (new case added; CTest hides per-case totals), full ctest 16/16 [V, ctest direct]. Phase 4 stays IN PROGRESS pending review. Linked: abs path then relative (folder vs document base, <code>imageRoot</code> override), size+SHA-256 mandatory, all failures collected, <code>LinksBlocked</code> returns no document, relink revalidates all. Bundled: extract to marked <code>doc-&lt;uuid&gt;</code> cache folder, verified, cleaned on fail/cancel. Awaiting user review; Phase 5 not started. No <code>run.bat</code>, no manual verification.</li>
+</ul>
+<h2 id="2026-11-08-resora-phase-5-v">2026-11-08 <code>.resora</code> Phase 5 [V]</h2>
+<ul>
+<li>Phase 4 approved [U]. Phase 5 dashboard integration implemented, uncommitted: <code>dashboard::{plan,exportBundled,exportLinked,restore,Session}</code> (<code>backend/dashboard/dashboardstate.h</code>), <code>AnalyticsPanel::result()</code>; <code>tst_dashboardstate</code> 12/12, full ctest 17/17 (direct cmake/ninja, no run.bat). No UI wiring (Phase 6). Awaiting review; Phase 6 not started. implement.md still lists Phase 3 IN PROGRESS (user did not say it was approved).</li>
+</ul>
+<h2 id="2026-11-08-phase-5-final-review-corrections-v">2026-11-08 Phase 5 final-review corrections [V]</h2>
+<ul>
+<li>A: restored dashboard now uses runtime paths: <code>AnalyticsPanel::showRestored</code> + <code>dashboard::runtimePaths</code>; persisted analytics JSON unchanged; <code>restore()</code> rejects unresolved files; no fallback to stale paths. <code>tst_dashboardstate</code> 15 passed, full ctest 17/17 (direct cmake/ninja). B: commit f8d169b is unreachable (reflog: made, then <code>reset --mixed HEAD~1</code>); HEAD is 85c2626; Phase 5 files are uncommitted/untracked; nothing changed in history. C: tracker now Phase 1-4 COMPLETED (Phase 3 user-approved), Phase 5 IN PROGRESS, 6-7 NOT STARTED (4/7). No run.bat, no manual/GUI verification, nothing committed. Phase 6 not started.</li>
+</ul>
+<h2 id="2026-11-09-resora-phase-6-v">2026-11-09 <code>.resora</code> Phase 6 [V]</h2>
+<ul>
+<li>Phase 5 approved [U]. Phase 6 UI implemented, uncommitted: export/open dialogs, relink panel, jobs (worker waits on destroy), MainWindow shortcuts; <code>tst_resoraui</code> 14 passed, ctest 18/18. Relinks that passed persist across retries. Not visually verified; Phase 7 not started.</li>
+</ul>
+<h2 id="2026-11-09-phase-6-final-integration-verification-v">2026-11-09 Phase 6 final-integration verification [V]</h2>
+<ul>
+<li>Added <code>tst_mainwindow</code> (7 tests: Ctrl+Shift+E/O wiring via QShortcut::activated, repeat/nested activation guarded, success swap A-&gt;B with old cache released only after B active, failed/cancelled/relink-failure keep A). MainWindow got a <code>dashboardDialogOpen_</code> re-entrancy guard and <code>dashboardSession()</code> accessor; open dialog is destroyed before the session is adopted. Lifecycle reviewed: no rewrite needed. Phase 6 stays IN PROGRESS; not visually verified; nothing committed; Phase 7 not started.</li>
+</ul>
+<h2 id="2026-11-10-phase-6-correction-relink-table-remove-from-dashboard-v">2026-11-10 Phase 6 correction: relink table + Remove from Dashboard [V]</h2>
+<ul>
+<li>Implemented, uncommitted: table-based <code>RelinkPanel</code> + <code>RelinkModel</code>, <code>OpenOptions::omitImages</code> (per-call, Linked only), <code>State/Restored::removedRoles</code>, optional <code>layout.omitted_roles</code>. Default Phase 4 blocking unchanged. Details in implement.md. Automated: ctest 19/19; manual/visual none. Phase 6 still IN PROGRESS. Risk: restored dashboards export from the persisted (original) analytics paths (pre-existing Phase 5 design), so re-exporting a relinked/Bundled-opened dashboard needs those paths to exist.</li>
+</ul>
+<h2 id="2026-11-10-phase-6-final-review-re-export-omitted_roles-v">2026-11-10 Phase 6 final review: re-export + omitted_roles [V]</h2>
+<ul>
+<li>Found export used persisted analytics paths; fixed: <code>State::restored/runtimePaths</code> (filled by <code>restore</code>, exposed by <code>AnalyticsPanel</code>, passed in <code>MainWindow::exportDashboard</code>); <code>plan()</code> uses only runtime paths for restored dashboards, no stale fallback. Bundled re-export after deleting the source dir now works while the session is active. <code>omitted_roles</code> reader tightened (null/duplicates rejected), schema entry added. New tests in <code>tst_dashboardstate</code> (23 passed); full ctest 19/19 (direct cmake/ninja, no run.bat). No manual/visual verification. Backward compatibility of <code>omitted_roles</code> NOT verified (Phase 7 item). Phase 6 IN PROGRESS; nothing committed; Phase 7 not started. Supersedes the "Risk" note in the 2026-11-10 relink entry.</li>
+</ul>
+<h2 id="2026-11-10-phase-7-compatibilityreliability-implemented-uncommitted-v">2026-11-10 Phase 7 (compatibility/reliability) implemented, uncommitted [V]</h2>
+<ul>
+<li>Phase 6 approved [U]; Phase 7 IN PROGRESS. Added: <code>schemaVersionProblem</code> policy (reader + restore), hashed duplicate-id checks, JSON cache marker with pid + <code>sweepStaleCache</code> run from <code>main()</code>, safe extraction extensions/stems, docs in <code>docs/RESORA_FORMAT.md</code> (Phase 7 section), evidence in <code>implement.md</code>. New <code>tst_resorareliability</code> (9), <code>tst_resorafile</code> 27, <code>tst_dashboardstate</code> 24; full ctest 20/20 (direct cmake/ninja). No format change, no migrations. No manual/visual verification; Windows/local NTFS only; no disk-full/network/power-loss tests. Nothing committed.</li>
+</ul>
+<h2 id="2026-11-12-phase-7-continuation-v">2026-11-12 Phase 7 continuation [V]</h2>
+<ul>
+<li>Added <code>unicodeAndLongPathRoundTrip</code> (tst_resorareliability now 10). Full ctest 20/20 (direct cmake/ninja, Qt DLLs on PATH; without PATH ctest reports 0xc0000135 for Qt test binaries). No product code change, run.bat not run, nothing committed, no manual verification.</li>
+<li>Phase 7 IN PROGRESS pending review. Open decisions: file association; real low-disk test. (omitted_roles schema policy resolved 2026-11-12: layout version 2 when omitted_roles present; reader accepts 1 and 2; older Phase 5 readers reject 2.) Details: docs/RESORA_FORMAT.md "Open Phase 7 items".</li>
+</ul>
+<h2 id="2026-11-12-omitted_roles-compatibility-v">2026-11-12 omitted_roles compatibility [V]</h2>
+<ul>
+<li>Layout schema 2 introduced for files with omitted_roles; fixtures <code>scripts/gui/tests/dashboard/fixtures/</code>; real pre-change reader probe checked. tst_dashboardstate 27 passed/1 skipped; full ctest 20/20 (direct cmake/ninja, Qt on PATH). No file association change, no run.bat, no commit. Phase 7 IN PROGRESS. Details: implement.md "omitted_roles compatibility".</li>
+</ul>
+<h2 id="2026-11-12-phase-7-low-disk-reliability-v">2026-11-12 Phase 7 low-disk reliability [V]</h2>
+<ul>
+<li>Export had no up-front free-space check; added (<code>InsufficientStorage</code>, container + 16 MiB reserve) for Bundled and Linked, plus Writer byte-limit seam (<code>OutOfSpace</code>). Deterministic tests: <code>tst_exportlowdisk</code> 16/16; full ctest 21/21 (direct build). Details: implement.md "low-disk reliability". Real full disk not tested; ENOSPC on real disk surfaces as WriteFailed. Phase 7 IN PROGRESS, nothing committed.</li>
+</ul>
+<h2 id="2026-11-12-phase-7-low-disk-audit-corrections-v">2026-11-12 Phase 7 low-disk audit corrections [V]</h2>
+<ul>
+<li>Finalizer now checks FlushFileBuffers (clean <code>Failed</code>, nothing moved); <code>setByteLimit</code> and the <code>*With</code> export functions moved out of public headers (<code>exportinternal.h</code>, <code>detail::WriterLimit</code>). Focused ctest 7/7; full suite and run.bat not run. Open: source-growth vs estimate, real ENOSPC classification, test gaps. Phase 7 IN PROGRESS, nothing committed.</li>
+<li>2026-11-12 audit follow-up: Bundled caps Writer budget at the preflight estimate (grown source -&gt; <code>SourceProblem</code>, not a space error; reserve is a margin, not a guarantee); <code>FinalizeOps::flush</code> internal seam with 3 tests; <code>tst_exportlowdisk</code> per-test temp dirs, 22 cases (growth, uncertain keeps temp+backup). Focused 6/6, full ctest 21/21 (direct build, Qt on PATH). run.bat not run, nothing committed, no manual verification. Phase 7 IN PROGRESS.</li>
+</ul>
+<h2 id="2026-11-12-phase-7-final-low-disk-audit-corrections-v">2026-11-12 Phase 7 final low-disk audit corrections [V]</h2>
+<ul>
+<li><strong>Git correction (supersedes every "nothing committed" / "uncommitted" statement in the 2026-11-10..12 Phase 7 entries above, which are history):</strong> Phase 7 implementation is commit <code>954c4fb</code>; the low-disk audit follow-up (source-growth budget cap, <code>FinalizeOps::flush</code> seam, 22-case <code>tst_exportlowdisk</code>, docs/memory) is commit <code>de8bedb</code> (11 files; the audit snapshot saw it as ten modified unstaged files, it was committed afterwards). Neither was made by this task; nothing pushed [V: git log].</li>
+<li>This task (uncommitted, only <code>scripts/gui/tests/tst_exportlowdisk.cpp</code> changed in code): the two Bundled growth tests now prove the byte budget stops the write before the post-write hook/verification (mutation-checked: with the cap disabled both fail); progress recorders (no <code>Done</code>, permille &lt; 1000) added to every full-export failure test that lacked one; new export-level test <code>bundledExportFlushFailureKeepsDestinationAndRemovesTemp</code> via the existing <code>seams.finalize</code> seam (no production change). <code>tst_exportlowdisk</code> 25 passed (23 cases + init/cleanup), full ctest 21/21 (direct cmake/ninja, Qt on PATH). run.bat not run; no manual/visual verification. Phase 7 IN PROGRESS; file association not started.</li>
+</ul>
+<h2 id="2026-11-12-phase-7-linked-path-security-cache-safety-v">2026-11-12 Phase 7 linked-path security + cache safety [V]</h2>
+<ul>
+<li>Implemented, uncommitted (git: HEAD 6c032d2 already contains the earlier low-disk test work; this task touched only 9 source/test files + docs/memory). See DECISIONS.md and implement.md. tst_resoraimport 21, tst_resorareliability 16, tst_dashboardstate 28(+1 skip); full ctest 21/21 (direct build). run.bat not run; no manual verification. Phase 7 IN PROGRESS; file association not started.</li>
+</ul>
+<h2 id="2026-11-12-phase-7-security-audit-follow-up-v-uncommitted-phase-7-still-in-progress">2026-11-12 Phase 7 security audit follow-up [V] (uncommitted; Phase 7 still IN PROGRESS)</h2>
+<ul>
+<li>Added mapped-drive rejection (<code>isRemoteDriveLetter</code>, QueryDosDeviceW first, GetDriveTypeW fallback) and <code>DirLock</code> (Windows) inside <code>removeOwnedCacheDir</code>. Tests added: <code>tst_resoraimport::driveLettersLocalRemoteAndSubst</code> (SUBST via DefineDosDevice, no network), <code>tst_resorareliability::dirLockBlocksRenameAndSwapButNotChildDeletion</code>, <code>dirLockRefusesJunction</code>. Claude automated: full ctest 21/21 passed. Manual/real-SMB: not done.</li>
+<li>Gap recorded, not fixed (accepted): <code>Session</code> pending list is lost when the object is destroyed (MainWindow replace/reset); startup sweep is the fallback.</li>
+</ul>
+<h2 id="2026-11-12-phase-7-application-level-cache-cleanup-ownership-v">2026-11-12 Phase 7 application-level cache cleanup ownership [V]</h2>
+<ul>
+<li>Implemented, uncommitted: <code>dashboard::CacheCleanupManager</code> (<code>scripts/gui/include|src/backend/cachecleanupmanager.*</code>) shared by MainWindow, every <code>Session</code> and the Open dialog's import job; retries at dashboard replacement, reset points, Open dialog close and <code>~MainWindow</code>. Pending folders survive session destruction; every retry re-applies the close ownership check.</li>
+<li>Automated: full ctest 21/21 (direct cmake/ninja, Qt on PATH); <code>tst_dashboardstate</code> 28 + 1 skipped (4 new cleanup cases). <code>run.bat</code> not run; no manual/GUI verification. Phase 7 IN PROGRESS; file association not started. Details: implement.md "Phase 7 - Application-level cache cleanup ownership".</li>
+</ul>
+<h2 id="2026-12-23-memory-refresh-project-memory-skill-v-git">2026-12-23 memory refresh (project-memory skill) [V git]</h2>
+<ul>
+<li>HEAD is <code>0ef01ce</code> (test(resora): tighten low-disk export tests). Recent commits after the 2026-11-22 entry: <code>bb5c35d</code> GUI widgets/backend regrouped into category folders (157 files), <code>ef8d84f</code> assets grouped into actions/files/status, <code>476ba09</code> <strong>docs/ folder removed</strong>, <code>0ef01ce</code> low-disk test tightening. Commit hashes in the 2026-11-12 entries are still valid history.</li>
+<li>Untracked: <code>.claude/skills/*</code> (12 skill folders). Not committed by this refresh.</li>
+<li>Source paths changed by <code>bb5c35d</code>: <code>scripts/gui/include|src/resora/</code>, <code>.../backend/</code> and similar now sit in category subfolders; older path mentions in this file and DECISIONS.md may be stale. Verify with source before relying on them.</li>
+<li>
+<p>No product code changed by this refresh; no tests run; no manual verification.</p>
+</li>
+<li>
+<p>2026-11-22: <code>scripts/gui/tests/</code> regrouped into subfolders (backend/, ui/, features/, dashboard/ incl. fixtures, resora/, tools/); <code>tests/CMakeLists.txt</code> uses <code>imgan_add_test(&lt;dir&gt; &lt;name&gt;)</code> / <code>resora_add_test</code>; target and ctest names unchanged. Automated: run.bat build + ctest 21/21 passed. Not committed. Note: run.bat reads only the first switch, so <code>/nolaunch /nocommit</code> still auto-commits.</p>
+</li>
+</ul>
+<h2 id="2026-12-23-file-type-icon-and-registry-icon-design-and-registry-skill-vu">2026-12-23 file-type icon and registry (icon-design-and-registry skill) [V/U]</h2>
+<ul>
+<li>App icon already present and applied: <code>setWindowIcon</code> in main.cpp, mainwindow.cpp, aboutdialog.cpp; <code>resora.rc</code> wired in scripts/gui/CMakeLists.txt (Windows). Not changed.</li>
+<li>Added document icon <code>scripts/Assets/app/resora-file.ico</code> (7 sizes, 16-256; badge text at &gt;=48 px), generated by <code>generate_file_icon.py</code> (reuses mark cells from <code>generate_icon.py</code>). Preview checked by viewing the PNG render.</li>
+<li>Added <code>scripts/Assets/app/register_file_types.ps1</code> (HKCU, ProgID <code>RESORA.resoraFile.1</code>, DefaultIcon, <code>"exe" "%1"</code>, SHChangeNotify; <code>-Unregister</code> switch). Parse-checked only; NOT executed (changes registry).</li>
+<li><code>.resora</code> opens from the command line: main.cpp passes a <code>.resora</code> argument to <code>MainWindow::openDashboardPath</code>, which pre-fills the Open dialog (user still confirms). Single-instance forwarding does not exist and was not added.</li>
+<li>Not done: <code>.reg</code> files (paths machine-specific; the .ps1 replaces them); installer (.iss/.wxs/.nsi: none in repo).</li>
+<li>Verification: <code>run.bat /nolaunch /nocommit</code> reached stage 5/9 (engine selfcheck + 128 Python tests OK), then exit 50: Qt 6.12 not installed at C:\Qt\6.12.0\mingw_64. C++ changes NOT compiled; not launched; no manual GUI check.</li>
+</ul>
+<h2 id="2026-12-23-runbat-switch-parsing-fixed-v-code-u-task">2026-12-23 run.bat switch parsing fixed [V code / U task]</h2>
+<ul>
+<li><code>run.bat</code> read only <code>%~1</code>, so <code>/nolaunch /nocommit</code> still auto-committed. Now a <code>for %%A in (%*)</code> loop sets NOLAUNCH, DOCOMMIT and DOPUSH from every argument; <code>/push</code> still goes straight to <code>:gitpush</code>. Unknown switches are ignored, as before.</li>
+<li>Verified only by a dry copy of the parsing block (temp folder, echo of decided flags): <code>/nolaunch /nocommit</code> gives LAUNCH=skipped, COMMIT=no. The real <code>run.bat</code> was NOT run (it builds, auto-commits and can launch). Not committed.</li>
+<li>Old 2026-11 notes saying <code>/nolaunch /nocommit</code> still commits are superseded by this entry.</li>
+</ul>
+<h2 id="2026-12-23-qt-path-moved-c-verified-supersedes-the-exit-50-entry-above-v">2026-12-23 Qt path moved; C++ verified (supersedes the exit-50 entry above) [V]</h2>
+<ul>
+<li>Qt moved to <code>D:\Library\Qt6</code>: kit <code>6.12.1\mingw_64</code>, tools <code>Tools</code> (compiler <code>mingw1510_64</code>, GCC 15.1). <code>run.bat</code> defaults, CLAUDE.md and WORKFLOW/KNOWN_ISSUES ctest PATH notes updated. The old <code>out/build</code> CMake cache (old compiler and Qt path) was deleted and reconfigured.</li>
+<li>Automated: CMake configure OK; <code>cmake --build out/build</code> exit 0 (includes the .resora open-from-argv change); <code>ctest</code> 21/21 passed (58 s).</li>
+<li>Not run: <code>run.bat</code> itself (it would auto-commit and launch; <code>/nolaunch</code> cannot be combined with <code>/nocommit</code>). Not manually/visually verified: app launch, the new icon in Explorer, the <code>.resora</code> double-click path.</li>
+<li>Not done: registry script not executed (needs user approval; changes HKCU).</li>
+</ul>
+<h2 id="2026-12-23-phase-7-disk-full-classification-v">2026-12-23 Phase 7 disk-full classification [V]</h2>
+<ul>
+<li>Windows disk-full OS errors (112 ERROR_DISK_FULL, 39 ERROR_HANDLE_DISK_FULL) on Writer write/flush now map to <code>Error::OutOfSpace</code>, so Bundled/Linked return <code>InsufficientStorage</code> instead of <code>WriteFailed</code>. Other OS codes stay <code>WriteFailed</code>. New <code>resora/storageerror.{h,cpp}</code> (<code>isDiskFullError</code>, <code>failureCodeFromLastError</code>); test seam <code>ExportSeams::writeFaultCode</code> / <code>detail::WriterLimit::setFault</code>. Format unchanged.</li>
+<li>Automated: <code>tst_exportlowdisk</code> 30/30 (5 new cases); full ctest 21/21 (direct cmake/ninja, Qt on PATH). No real full disk was created; no run.bat; no manual verification. Caveat: native code read via GetLastError after Qt's failed call is best effort, unverified on a real disk.</li>
+<li>Phase 7 still IN PROGRESS; not marked complete. Nothing committed or pushed by this session.</li>
+</ul>
+<h2 id="2026-12-23-phase-7-open-item-decisions-v">2026-12-23 Phase 7 open-item decisions [V]</h2>
+<ul>
+<li>File association: decided "not in code"; any future association is a per-user HKCU opt-in needing user approval (not done). Pending cache folders: no UI (decision reaffirmed). No product code changed. Build: direct cmake/ninja configure+build exit 0; ctest 21/21 passed. <code>run.bat</code> and <code>register_file_types.ps1</code> not run (script not present in this worktree). <code>docs/RESORA_FORMAT.md</code> no longer exists (folder removed in <code>476ba09</code>), so the decisions went to <code>implement.md</code> and DECISIONS.md. Phase 7 IN PROGRESS, awaiting user review; nothing committed.</li>
+</ul>
+<h2 id="2026-12-23-single-instance-forwarding-v">2026-12-23 Single-instance forwarding [V]</h2>
+<ul>
+<li>Implemented, uncommitted: a second launch with a <code>.resora</code> argument forwards the path to the running instance (<code>scripts/gui/{include,src}/singleinstance/</code>: <code>openrequest</code> codec, <code>instanceserver</code> QLocalServer + Windows named mutex for ownership, <code>instanceclient</code> bounded forward). <code>main.cpp</code> forwards first; if no instance answers, startup is unchanged. Qt Network module added to CMake.</li>
+<li>Automated: <code>tst_singleinstance</code> (6 cases: codec round-trip/rejects, mutex ownership, real pipe forward, missing file ignored); direct cmake/ninja build OK; ctest 22/22 passed. No run.bat.</li>
+<li>NOT verified: real double-click / file association, a full <code>main()</code> second-launch end to end, foreground activation behaviour of the raised window on Windows, visual check. Item not marked complete (user decides).</li>
+</ul>
+<h2 id="2026-12-23-docs-refresh-v">2026-12-23 docs refresh [V]</h2>
+<ul>
+<li><code>.claude/CLAUDE.md</code> Docs section and the other <code>docs/...</code> links now point to existing files (<code>.claude/memory/*</code>, <code>scripts/engine/protocol.py</code>, <code>scripts/engine/cli.py</code>); the removed <code>docs/</code> folder is referenced only as history (<code>git show 476ba09^:docs/&lt;file&gt;</code>).</li>
+<li><code>README.md</code> run command corrected to <code>python main.py</code> (the file is <code>main.py</code>, not <code>image_analyzer.py</code>). README still describes the legacy Tkinter prototype.</li>
+<li>Documentation only: no code, no tests run, no commit made.</li>
+</ul>
+<h2 id="2026-12-23-independent-launch-and-visual-check-verification-only-no-code-changed-v-automated-partial-manual">2026-12-23 independent launch and visual check (verification only, no code changed) [V automated / partial manual]</h2>
+<ul>
+<li>Automated [V]: <code>run.bat /nocommit</code> ran all 9 stages: engine selfcheck + 128 Python tests OK, CMake OK, Qt build OK, ctest 21/21 passed (40 s), app launched (run.log ends "Launched"; no FAILED/ERROR lines). Nothing committed.</li>
+<li>Manual [V, seen on screen]: Analyzer Source step; Analytics empty state ("Collection analytics", Import, "No analytics yet"); Compare empty state ("Image comparison", A/B "No image selected", Replace/Collection buttons); Duplicates header and Sources/Options panels; Settings dialog opened (Saved Locations heading). Dark theme and wordmark render consistently across tabs.</li>
+<li>Limitation [V]: a grey, empty rectangle (roughly 1035x513 px, centred) appeared over the window after the second launch and covered the middle of every page, so results panes and dialog contents were not readable. Its owner was not identified. Maximizing the window did not remove it.</li>
+<li>Icon [V static]: exe description "RESORA - Image Resolution Analyzer", version 0.1.0; shell icon extraction returns a 40x40 icon. Not visually checked in Explorer or taskbar (the taskbar was visible but the RESORA icon was not zoomed).</li>
+<li>Single-instance [V, on pre-rebase commit 8349ac1 only]: no single-instance code there. A second launch started a second process which exited within about 4 s; no activation of the first window was observed.</li>
+<li>Not seen: .resora Phase 6 dialogs, Comparison Insights panels, Analytics dashboard charts, Duplicates results, Compare with images loaded. Layout rating per capability: not rated (not reached).</li>
+<li>Milestones awaiting review: Not Tested in this pass.</li>
+</ul>
+<h2 id="2026-12-24-phase-7-decisions-u">2026-12-24 Phase 7 decisions [U]</h2>
+<ul>
+<li>User decided all three open items: (1) Linked rename-window gap recorded in KNOWN_ISSUES.md; (2) in-memory pending cache list loss accepted (startup sweep is the fallback), see DECISIONS.md; (3) per-user HKCU file association approved as design, branch <code>Claude/nice-robinson-dcb759</code> still unpushed and unmerged, no registry write.</li>
+<li>Still open, needs real hardware or a manual run: full disk on a real user volume, SMB/removable drive tests, power cut, antivirus locks. Nothing run in this task; no code changed; nothing committed.</li>
+</ul>
+<h2 id="2026-12-23-phase-7-file-association-implemented-uncommitted-v">2026-12-23 Phase 7 file association implemented (uncommitted) [V]</h2>
+<ul>
+<li>Per-user <code>.resora</code> association (approved design, HKCU only): <code>fileassoc/{assocregistry,fileassociation}</code> + <code>widgets/panels/fileassociationpanel</code>, opt-in buttons in Settings with a confirm dialog; <code>resora.rc</code> embeds <code>resora-file.ico</code> as RC id 2 (DefaultIcon ",-2"). Nothing registers automatically; no HKLM path exists in the seam.</li>
+<li>Automated: <code>tst_fileassociation</code> 14/14 (fake registry, never the real registry); full ctest 23/23 (direct cmake/ninja, Qt on PATH); engine <code>unittest</code> 128 OK. A Settings regression found by ctest (auto-default button) was fixed.</li>
+<li>NOT done: the real registry was not written; no real double-click / Explorer icon check; no run.bat; no manual verification. <code>scripts/Assets/app/register_file_types.ps1</code> still exists (duplicate HKCU writer, unexecuted) and should be retired or kept as a documented alternative: awaiting user decision.</li>
+<li>Phase 7 still IN PROGRESS. Open for the user: pending-cache lost on Session destruction (accepted gap, now superseded by CacheCleanupManager per implement.md) and source-growth limit. Hardware tests (real full disk, SMB/USB, power loss, antivirus lock) NOT performed.</li>
+<li>2026-12-23 (later): user chose to remove <code>scripts/Assets/app/register_file_types.ps1</code>; deleted. The in-app opt-in in Settings is the only registration path. The earlier "awaiting user decision" line above is superseded.</li>
+</ul>
+</body></html>

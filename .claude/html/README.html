@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>RESORA - README</title>
+<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1d1d1f}
+nav{border-bottom:1px solid #ddd;margin-bottom:1rem;padding-bottom:.5rem;font-size:.9rem}
+pre{background:#f4f4f6;padding:.8rem;overflow-x:auto;border-radius:6px}
+code{background:#f4f4f6;padding:0 .2rem;border-radius:3px}
+table{border-collapse:collapse;margin:1rem 0}td,th{border:1px solid #ccc;padding:.3rem .6rem;vertical-align:top}
+th{background:#eef}a{color:#0b5cad}</style></head><body>
+<nav><a href="contents.html">Index</a></nav>
+<h1 id="image-resolution-analyzer">Image Resolution Analyzer</h1>
+<p>Windows desktop tool (Python 3.11+, Tkinter, Pillow) that scans a folder, reads
+each image's real pixel dimensions from its header (pixels are not decoded),
+classifies the resolution and exports CSV / TXT reports. Original images are
+only opened read-only and are never modified.</p>
+<h2 id="install-windows-powershell">Install (Windows, PowerShell)</h2>
+<pre><code class="language-powershell">cd path\to\this\folder
+python -m venv out/.venv
+.\out\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+</code></pre>
+<p>If activation is blocked: <code>Set-ExecutionPolicy -Scope Process Bypass</code>, then activate again.
+Tkinter ships with the standard python.org installer.</p>
+<h2 id="run">Run</h2>
+<pre><code class="language-powershell">python main.py
+</code></pre>
+<ol>
+<li><strong>Browse Folder</strong> and pick a folder (tick <em>Include subfolders</em> for recursive scan).</li>
+<li><strong>Start Scan</strong>. Results appear live; <strong>Stop Scan</strong> keeps what was found so far.</li>
+<li>Click a column heading to sort (click again to reverse). Select any row.</li>
+<li><strong>Export CSV</strong> / <strong>Export TXT</strong> save the table in its current sort order.</li>
+</ol>
+<h2 id="classification">Classification</h2>
+<p>Based on actual pixel size after applying EXIF orientation. Orientation is
+ignored (portrait is treated like landscape).</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Reference size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SD</td>
+<td>640 × 480</td>
+</tr>
+<tr>
+<td>HD</td>
+<td>1280 × 720</td>
+</tr>
+<tr>
+<td>Full HD</td>
+<td>1920 × 1080</td>
+</tr>
+<tr>
+<td>QHD / 1440p</td>
+<td>2560 × 1440</td>
+</tr>
+<tr>
+<td>4K UHD</td>
+<td>3840 × 2160</td>
+</tr>
+<tr>
+<td>5K</td>
+<td>5120 × 2880</td>
+</tr>
+<tr>
+<td>8K UHD</td>
+<td>7680 × 4320</td>
+</tr>
+<tr>
+<td>Above 8K</td>
+<td>larger than 8K UHD</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Non-standard sizes:</strong> an image gets the highest tier whose width <em>and</em> height
+it both reach. So 4000×3000 is 4K UHD, and 2560×1080 (ultrawide) is Full HD
+because its height doesn't reach 1440. Anything below 640×480 in either
+dimension is <em>Below SD</em>. Above 8K means it meets 8K in both dimensions and
+exceeds it in at least one.</p>
+<p><strong>DCI 2K vs QHD:</strong> 2048×1080 is reported as <code>Full HD (DCI 2K)</code>; it is the cinema
+format and is not the same as 2K/QHD 2560×1440.</p>
+<p><strong>Aspect ratio:</strong> 16:9 is never assumed. Ratios within 1% of common ones are
+named (4:3, 3:2, 16:10, 21:9 ...); others are shown as e.g. <code>3:1 (ultrawide)</code> or
+<code>1.43:1 (unusual)</code>; portrait images are marked <code>(portrait)</code>.</p>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>Supported: every format Pillow can open (JPG, PNG, WEBP, BMP, TIFF, GIF, ICO, ...).
+  PDF/EPS/PS are skipped.</li>
+<li>Corrupt or unreadable files are counted as <em>Failed</em> and listed in the TXT report.</li>
+<li>Files with the same name in different folders are all listed (full path shown).</li>
+<li>Scanning runs in a background thread so the window stays responsive.</li>
+<li>CSV is UTF-8 with BOM so Excel shows non-ASCII filenames correctly.</li>
+</ul>
+</body></html>

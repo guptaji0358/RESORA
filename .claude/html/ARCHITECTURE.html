@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>RESORA - ARCHITECTURE</title>
+<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1d1d1f}
+nav{border-bottom:1px solid #ddd;margin-bottom:1rem;padding-bottom:.5rem;font-size:.9rem}
+pre{background:#f4f4f6;padding:.8rem;overflow-x:auto;border-radius:6px}
+code{background:#f4f4f6;padding:0 .2rem;border-radius:3px}
+table{border-collapse:collapse;margin:1rem 0}td,th{border:1px solid #ccc;padding:.3rem .6rem;vertical-align:top}
+th{background:#eef}a{color:#0b5cad}</style></head><body>
+<nav><a href="contents.html">Index</a></nav>
+<h1 id="architecture-summary-re-verified-2026-12-23-against-source">Architecture summary — re-verified 2026-12-23 against source</h1>
+<p>Authoritative: the source tree and <code>.claude/CLAUDE.md</code>. The old <code>docs/</code> specs were removed in <code>476ba09</code>; read them with <code>git show 476ba09^:docs/&lt;file&gt;</code> only if needed.</p>
+<h2 id="split-v">Split [V]</h2>
+<ul>
+<li><strong>GUI</strong> <code>scripts/gui/</code>: C++17, Qt 6 Widgets, CMake + Ninja. Presentation only, no image-analysis logic. <code>imgan_core</code> static lib holds everything except <code>main()</code> so tests link the same code.</li>
+<li><strong>Engine</strong> <code>scripts/engine/</code>: pure Python, <code>python -m scripts.engine &lt;cmd&gt;</code>. Never imports Qt; independent of GUI cwd.</li>
+<li><strong>IPC</strong>: GUI starts the engine via <code>QProcess</code>; NDJSON envelopes on stdout (<code>progress</code>*, then one <code>result</code>/<code>error</code>), stderr = diagnostics, exit codes 0/1/2/3/130. Protocol v1; new commands are additive. Image selections pass via a <code>--params-file</code> temp JSON.</li>
+<li>Backend discovery: env <code>IMGAN_PYTHON</code> + <code>IMGAN_BACKEND_DIR</code> (set by <code>run.bat</code>), then search upward from the exe, then <code>python</code> on PATH.</li>
+</ul>
+<h2 id="engine-layout-v">Engine layout [V]</h2>
+<p><code>main/cli/params/protocol/command/registry</code> + <code>commands/</code> (analytics, properties, scan, duplicates, selfcheck, contract_test) + <code>imaging/</code> (discovery, metadata via Pillow header-only, aspect, classification, analyzer, records, selection, properties, exif_fields, analytics, collection) + <code>duplicates/</code> (sources, hashing, perceptual dHash, exact, similar, finder, SQLite cache, savings) + <code>reports/</code> (CSV/TXT/summary, atomic write).
+Rules: dependencies point downward; feature modules never import each other; no <code>utils</code> grab-bag; no global mutable state; only <code>protocol.py</code> writes stdout. Enforced by <code>scripts/tests/test_engine_modules.py</code>. New command = <code>commands/&lt;name&gt;.py</code> + one line in <code>registry.py</code>.</p>
+<h2 id="gui-layout-v">GUI layout [V]</h2>
+<ul>
+<li><code>scripts/gui/include/</code> and <code>scripts/gui/src/</code> mirror each other. Subfolders: <code>backend/</code> (<code>process</code>, <code>dashboard</code>, <code>features</code>, <code>workflow</code>), <code>widgets/</code> (<code>analytics</code>, <code>charts</code>, <code>chrome</code>, <code>comparison</code>, <code>controls</code>, <code>dialogs</code>, <code>duplicates</code>, <code>insights</code>, <code>panels</code>), <code>ui/</code> (theme, brand, icons, uiformat, toolrequest), <code>locations/</code> (Saved Locations).</li>
+<li>Includes are qualified, e.g. <code>"backend/dashboard/dashboardstate.h"</code>.</li>
+<li><code>resora_format</code> (Qt Core only) is the <code>.resora</code> container library in <code>scripts/gui/{include,src}/resora/</code>. <code>imgan_core</code> links it. The dashboard adapter lives in <code>imgan_core</code>.</li>
+<li>Qt-Core-only logic in <code>backend/</code> is unit-testable.</li>
+<li>Window: frameless; tool navigation sits in the title bar (<code>ToolNav</code> in <code>AppHeader</code>); Analyzer steps use a horizontal <code>PhaseRail</code>. Shortcuts are listed in <code>MainWindow</code>.</li>
+<li>Assets: SVGs in <code>scripts/Assets/icons</code>, compiled via <code>scripts/Assets/resora.qrc</code>; GUI links <code>Qt6::Svg</code>. Icons use two colour tokens (paper <code>#EFE9DD</code>, ember <code>#FF5B2E</code>).</li>
+</ul>
+<h2 id="dependencies-packaging-v">Dependencies &amp; packaging [V]</h2>
+<p>Python deps only in <code>requirements.txt</code>. Qt modules explicit in <code>scripts/gui/CMakeLists.txt</code>. Python stays <code>.py</code> in development; the engine stays packaging-friendly so Nuitka can be adopted later as a separate task. Exe name stays <code>ImageResolutionAnalyzer.exe</code> on purpose.</p>
+<h2 id="tests-v">Tests [V]</h2>
+<ul>
+<li>Engine: <code>unittest</code> in <code>scripts/tests/</code> (<code>test_*.py</code>).</li>
+<li>GUI: ctest executables under <code>scripts/gui/tests/</code>, one folder per area: <code>backend/</code>, <code>ui/</code>, <code>features/</code>, <code>dashboard/</code> (with <code>fixtures/</code>), <code>resora/</code>. <code>tools/grab_screens.cpp</code> renders real windows to PNG for visual inspection (sample data).</li>
+<li>Targets are registered in <code>scripts/gui/tests/CMakeLists.txt</code> (<code>imgan_add_test</code>, <code>resora_add_test</code>).</li>
+</ul>
+</body></html>

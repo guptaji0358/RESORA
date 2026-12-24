@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>RESORA - USER_PREFERENCES</title>
+<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1d1d1f}
+nav{border-bottom:1px solid #ddd;margin-bottom:1rem;padding-bottom:.5rem;font-size:.9rem}
+pre{background:#f4f4f6;padding:.8rem;overflow-x:auto;border-radius:6px}
+code{background:#f4f4f6;padding:0 .2rem;border-radius:3px}
+table{border-collapse:collapse;margin:1rem 0}td,th{border:1px solid #ccc;padding:.3rem .6rem;vertical-align:top}
+th{background:#eef}a{color:#0b5cad}</style></head><body>
+<nav><a href="contents.html">Index</a></nav>
+<h1 id="user-preferences-hard-rules">User preferences (hard rules)</h1>
+<p>Source: [U] = user's message of 2026-11-06 (memory-system request) or CLAUDE.md written for the user; [V] = also present in CLAUDE.md.</p>
+<h2 id="process">Process</h2>
+<ul>
+<li>Work <strong>milestone by milestone</strong>; user reviews Claude's implementation reports. <strong>Do not start the next milestone before approval.</strong> [U]</li>
+<li><strong>Never commit or push automatically.</strong> Commit only on explicit permission; <code>run.bat /commit</code> and <code>/push</code> are explicit user actions only. [U][V]</li>
+<li>After each meaningful task, write a concise conventional-commit block in <code>commit.txt</code> describing only work actually done. [V]</li>
+<li><strong>Do not modify <code>main.py</code></strong> (legacy Tkinter prototype, reference only). <strong>Do not restore <code>image_analyzer.py</code>.</strong> [U][V]</li>
+<li>Preserve existing functionality. [U]</li>
+<li>Avoid unnecessary tests and repeated builds; don't repeat a successful verification without reason. [U][V]</li>
+<li><strong>Never claim visual verification</strong> unless the running app/render was actually inspected; report automated and manual verification separately. [U][V]</li>
+<li>Practical implementation reports (what changed, what verified, what not). [U]</li>
+<li>Ask only when essential info is missing; allow creative ownership where the user explicitly grants it. [U]</li>
+<li>Don't implement features without explicit instruction. [V]</li>
+<li>Never modify/delete analyzed user images; don't kill unrelated Python/Qt processes. [V]</li>
+<li>Never discard user modifications; never force-push. [V]</li>
+<li>New docs only when genuinely needed. [V]</li>
+</ul>
+<h2 id="design">Design</h2>
+<ul>
+<li>Custom RESORA identity, dark-only; no stock Windows/Fluent-style look (see DESIGN_MEMORY.md). [U][V]</li>
+</ul>
+<h2 id="memory-maintenance-u-2026-11-06">Memory maintenance [U, 2026-11-06]</h2>
+<ul>
+<li>Memory updates after meaningful work are mandatory and automatic; report which memory files were updated. Never invent the user's manual testing. See WORKFLOW.md.</li>
+</ul>
+<h2 id="memorycredit">Memory/credit</h2>
+<ul>
+<li>Goal: reduce token/credit use by consulting <code>.claude/memory/</code> before work instead of re-exploring. Do not claim a verified reduction (e.g. "20x") without measurement. [U]</li>
+</ul>
+</body></html>

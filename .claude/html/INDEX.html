@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>RESORA - INDEX</title>
+<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1d1d1f}
+nav{border-bottom:1px solid #ddd;margin-bottom:1rem;padding-bottom:.5rem;font-size:.9rem}
+pre{background:#f4f4f6;padding:.8rem;overflow-x:auto;border-radius:6px}
+code{background:#f4f4f6;padding:0 .2rem;border-radius:3px}
+table{border-collapse:collapse;margin:1rem 0}td,th{border:1px solid #ccc;padding:.3rem .6rem;vertical-align:top}
+th{background:#eef}a{color:#0b5cad}</style></head><body>
+<nav><a href="contents.html">Index</a></nav>
+<h1 id="project-memory-index-read-this-first">Project memory — index (read this first)</h1>
+<p>Location: <code>.claude/memory/</code> (originally named <code>AgentsMemory/</code>). Re-audited 2026-12-23: <code>docs/</code> references are historical; see the note below.</p>
+<p>Persistent project knowledge for RESORA so agents do not re-explore the repo every task. Created 2026-11-06.
+Memory is a <strong>map, not a substitute for the code</strong>: when implementation details matter, open the source; if memory and code disagree, investigate and fix the memory.</p>
+<h2 id="evidence-tags-used-in-every-file">Evidence tags (used in every file)</h2>
+<table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>[V]</strong></td>
+<td>Verified repository fact (file, doc, git log inspected on the date in the file header)</td>
+</tr>
+<tr>
+<td><strong>[U]</strong></td>
+<td>Explicit user statement/decision (in a conversation message or CLAUDE.md written by the user)</td>
+</tr>
+<tr>
+<td><strong>[R]</strong></td>
+<td>Recovered from repo docs about past work (the conversation itself is NOT available)</td>
+</tr>
+<tr>
+<td><strong>[I]</strong></td>
+<td>Reasonable inference, not confirmed</td>
+</tr>
+<tr>
+<td><strong>[?]</strong></td>
+<td>Unknown / unconfirmed</td>
+</tr>
+</tbody>
+</table>
+<p>Never promote [I] or [?] to a decision without the user confirming.</p>
+<h2 id="what-to-read-for-which-task">What to read for which task</h2>
+<table>
+<thead>
+<tr>
+<th>Task type</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Any task</td>
+<td>this file, <code>CURRENT_STATE.md</code>, <code>USER_PREFERENCES.md</code></td>
+</tr>
+<tr>
+<td>Backend/engine change</td>
+<td><code>ARCHITECTURE.md</code>, <code>DECISIONS.md</code></td>
+</tr>
+<tr>
+<td>GUI/visual change</td>
+<td><code>DESIGN_MEMORY.md</code>, <code>ARCHITECTURE.md</code> (GUI part)</td>
+</tr>
+<tr>
+<td>New feature / scope question</td>
+<td><code>PRODUCT_REQUIREMENTS.md</code>, <code>MILESTONES.md</code></td>
+</tr>
+<tr>
+<td>Build/test/commit procedure</td>
+<td><code>WORKFLOW.md</code></td>
+</tr>
+<tr>
+<td>Bug or odd behaviour</td>
+<td><code>KNOWN_ISSUES.md</code></td>
+</tr>
+<tr>
+<td>"Why was X done / rejected?"</td>
+<td><code>DECISIONS.md</code>, <code>PROJECT_HISTORY.md</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="files">Files</h2>
+<ul>
+<li><code>CURRENT_STATE.md</code> — where the project is now, uncommitted work, next actions (update most often)</li>
+<li><code>USER_PREFERENCES.md</code> — how the user wants to work (hard rules)</li>
+<li><code>WORKFLOW.md</code> — memory-first task procedure, build/test/commit rules</li>
+<li><code>ARCHITECTURE.md</code> — GUI/engine split, modules, protocol, environment</li>
+<li><code>PRODUCT_REQUIREMENTS.md</code> — what RESORA is, features, scope in/out</li>
+<li><code>DESIGN_MEMORY.md</code> — identity, dark-only look, rejected styles, UI corrections</li>
+<li><code>DECISIONS.md</code> — accepted / rejected / deferred, with reasons</li>
+<li><code>MILESTONES.md</code> — status table of every milestone (evidence now in <code>implement.md</code>, <code>commit.txt</code>, git)</li>
+<li><code>KNOWN_ISSUES.md</code> — defects, limitations, past problems</li>
+<li><code>PROJECT_HISTORY.md</code> — chronology from git + docs</li>
+</ul>
+<h2 id="authoritative-detail-link-dont-copy">Authoritative detail (link, don't copy)</h2>
+<ul>
+<li>Project instructions: <code>.claude/CLAUDE.md</code> (the project's root-level memory linker; no root <code>CLAUDE.md</code> exists).</li>
+<li><code>docs/</code> was <strong>removed</strong> in commit <code>476ba09</code> ("docs: remove docs/ folder"). Every <code>docs/...</code> path cited in these memory files is historical and no longer in the repo [V git 2026-12-23]. Use git history (<code>git show 476ba09^:docs/&lt;file&gt;</code>) to read them, or treat the cited fact as unverified.</li>
+<li>Still present: <code>scripts/Assets/README.md</code> (check before relying on it).</li>
+</ul>
+<h2 id="rules-for-editing-memory">Rules for editing memory</h2>
+<ul>
+<li>Concise; no source code dumps; no secrets/tokens/passwords ever.</li>
+<li>Append/supersede with date, don't silently overwrite history (mark old entries "superseded by …").</li>
+<li>Only meaningful changes (decisions, corrections, milestone/state changes, new limitations), not every trivial edit.</li>
+<li>Keep this memory's token cost low: total target well under ~6k words; link to docs for detail.</li>
+<li>Not measured: any claimed credit saving. No token usage has been measured yet.</li>
+</ul>
+</body></html>
