@@ -234,3 +234,8 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 - Short regression (1 MiB free): both refusal tests PASS.
 - A first attempt used an external filler that raced the export; the export finished first (test design error, not a product result). Replaced by the in-test fill at the first partial write step.
 - Still open: the real user volume (needs the user's own disk and consent), the unexplained Linked success on re-export (not reproduced here), and a successful export on a volume that is nearly full but not roomy.
+
+## 2026-12-25 Re-export over existing target sweep (elevated VHD) [V automated, run by Claude]
+- New `reExportSpaceSweep` (RESORA_REALVOL_MODE=sweep): both targets written first, then Linked and Bundled re-exported over them at free-space levels 0 to 24 MiB (ballast). Result: Linked refused (InsufficientStorage) at 0.5, 1, 4, 8, 12, 15 and 16 MiB free, succeeded at 17 MiB and above; Bundled refused up to 17 MiB, succeeded at 24 MiB. No success below the 16 MiB reserve in any run.
+- So the earlier unexplained Linked re-export success did NOT reproduce. The preflight does not count the old target's bytes (`linkedexport.cpp` free-space check uses only container + reserve). The original success is still unexplained; possible causes were free space changing between runs, not verified.
+- Harness: elevated run approved by the user via UAC; VHD created and removed in the same run. Test changes uncommitted.
