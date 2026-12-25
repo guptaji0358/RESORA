@@ -97,3 +97,8 @@ Reasons behind some earlier choices (e.g. why phase rail structure) were presuma
 - Decision: pending cache folders get no UI surface; retry stays silent (lifecycle retry + startup sweep). Why: the folders are internal cache the user did not choose. Reaffirms the 2026-11-12 "UI deferred" decision.
 - Source note: `docs/RESORA_FORMAT.md` was removed in `476ba09`; decisions live in `implement.md`. Pointers to that file in older memory entries are historical.
 - [U 2026-12-23] User approved the per-user HKCU file association approach as the design. Not implemented; no registry write made. Each implementation or registry change still needs explicit instruction.
+
+## 2026-12-25 Linked export rename window: detect after publish [U chosen, V implemented]
+- [U] Chosen from three options (hold source handles / detect after publish / document as accepted). Implemented: post-rename re-hash of every source in `exportLinked`; a change returns `SourceProblem` and keeps the destination.
+- Why: a check before the rename cannot close the window; holding source handles would block users from editing images during an export (rejected for now); deleting the published file was rejected because the previous destination cannot be restored safely.
+- Trade-off: a file reported as failed is still on disk. Callers must treat `SourceProblem` from Linked export as untrusted output. How the dashboard UI shows this is not yet verified.
