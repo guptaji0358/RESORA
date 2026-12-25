@@ -52,7 +52,7 @@ None confirmed (per docs). Insights redesign unassessed [?].
 - Comparison Insights redesign: now recorded as committed with tst_insights 10/10 (supersedes the "unverified" note above).
 
 ## 2026-12-24 Linked rename-window gap [V code review, untested]
-- Linked export has a gap between the final rehash and the rename: a source changed in that window can be published unnoticed. Bundled is protected by its exact write budget; Linked is not. Not yet fixed; not tested on real disks. Recorded per user decision 2026-12-24.
+- Linked export has a gap between the final rehash and the rename: a source changed in that window can be published unnoticed. Bundled is protected by its exact write budget; Linked is not. Not yet fixed; not tested on real disks. Recorded per user decision 2026-12-24. [superseded 2026-12-25] Fixed by post-publish source re-check (commit `9ca96cd`, merged to main as PR #12, `90a0193`); a change now returns `SourceProblem` and keeps the destination. Not tested on real disks.
 
 ## 2026-12-24 Phase 6 manual relink-fixture findings [V manual, full control, screenshots]
 - Linked export count mismatch: the scan reports 3 images analyzed, the Linked export reports "2 image(s) linked" and the file contains only red.png and blue.png (green.png, same size as the others, is absent). The dialog does not explain this. Intended or a bug: undecided, needs the user's decision.
