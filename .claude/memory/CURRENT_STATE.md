@@ -222,3 +222,6 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 - New `tst_exportrealvolume` (scripts/gui/tests/resora/): calls exportBundled/exportLinked with no seams; skips unless RESORA_REALVOL_DIR is set and the volume has under 16 MiB free. Sources stay on the system drive; only the target is on the constrained volume.
 - Run on a fresh 16 MiB VHD left at 2 MiB free (elevated scratchpad script): PASS bundledRefusedOnRealShortVolume, PASS linkedRefusedOnRealShortVolume. Real preflight returned InsufficientStorage, previous destination kept, no temp left. Cleanup verified.
 - Not covered: mid-write ENOSPC on a real volume (preflight refuses first); success on a real volume; the earlier 'Linked success on re-export' remains unexplained. Full ctest not re-run; nothing committed.
+## 2026-12-25 Linked export rename window (uncommitted) [V automated]
+- Gap test added (`tst_linkedexport`, 13 cases) and fixed by post-rename source re-check (detect after publish, see KNOWN_ISSUES and DECISIONS 2026-12-25). Full ctest 22/22 passed (direct Ninja build with Qt bins on PATH, no run.bat). Manual/visual: none.
+- Changed files (uncommitted): `scripts/gui/src/resora/linkedexport.cpp`, `scripts/gui/tests/resora/tst_linkedexport.cpp`, memory files above. No commit, no push.

@@ -322,7 +322,23 @@ LinkedExportResult exportLinkedWith(const LinkedExportInput &in, const QString &
             cleanup();
         return fail(ExportError::FinalizeFailed, fin.message);
     }
+    // Post-publish re-check: a source edited after the final rehash but before the rename is caught here.
+    // The destination is already in place and is deliberately NOT removed (the previous file cannot be
+    // restored safely), so it is reported as a failure and must not be trusted.
     res.fileBytes = quint64(QFileInfo(targetPath).size());
+    for (int i = 0; i < in.images.size(); ++i) {
+        detail::Source after;
+        QString why;
+        const bool ok = detail::hashFile(in.images[i].sourcePath, &after, &why, [](quint64) { return true; });
+        if (ok && after.size == srcs[i].size && after.sha == srcs[i].sha)
+            continue;
+        res.issues.append({i, in.images[i].sourcePath, SourceIssue::Changed,
+                           ok ? QStringLiteral("Content changed after the final check")
+                              : QStringLiteral("Source can no longer be read: ") + why});
+        res.error = ExportError::SourceProblem;
+        res.message = QStringLiteral("A referenced image changed during the export; the destination was written but must not be trusted");
+        return res;
+    }
     report(ExportProgress::Done, 0, 0, -1);
     return res;
 }
