@@ -35,7 +35,18 @@
 <body>
 <main>
   <h1>RESORA - Project Progress Review</h1>
-  <p class="sub">Scope: whole project (engine, Qt GUI, <code>.resora</code> format). Updated 2026-12-24 (real full-volume tests: new 16 MiB VHD filled, <code>tst_exportrealvolume</code> 4/4 on a 2 MiB volume; export wording earlier the same day; recorded in CURRENT_STATE.md) for branch <code>lias-stage5-6-and-phase7</code>, HEAD <code>63d1bc1</code> (local commits <code>d1db776</code>, <code>63d1bc1</code>, not pushed). Earlier: HEAD <code>c7830a6</code>. Latest: Phase 7 audit (<code>442e84b</code>), Phase 6 relink fixture findings (<code>4627ed0</code>). Later work: single-instance fixes (<code>6c2cf00</code>, <code>1549243</code>), Comparison Insights verification record (<code>935f217</code>), file-association registry cleanup (no commit). Earlier: HEAD <code>c7103d4</code> pushed to origin, which contains file-association merge <code>347bc2c</code>. Earlier state: 2026-12-23, <code>main</code> at <code>8610ff3</code>.</p>
+  <p class="sub">Scope: whole project (engine, Qt GUI, <code>.resora</code> format). Updated 2026-12-25 (Linked rename-window fix merged to <code>main</code> via PR #12, <code>90a0193</code>; <code>lias-stage5-6-and-phase7</code> pushed at <code>9c4e198</code>; UI test items on branch <code>Claude/practical-boyd-5b870c</code>, local only). Earlier: 2026-12-24 (real full-volume tests: new 16 MiB VHD filled, <code>tst_exportrealvolume</code> 4/4 on a 2 MiB volume; export wording earlier the same day; recorded in CURRENT_STATE.md) for branch <code>lias-stage5-6-and-phase7</code>, HEAD <code>63d1bc1</code> (local commits <code>d1db776</code>, <code>63d1bc1</code>, not pushed). Earlier: HEAD <code>c7830a6</code>. Latest: Phase 7 audit (<code>442e84b</code>), Phase 6 relink fixture findings (<code>4627ed0</code>). Later work: single-instance fixes (<code>6c2cf00</code>, <code>1549243</code>), Comparison Insights verification record (<code>935f217</code>), file-association registry cleanup (no commit). Earlier: HEAD <code>c7103d4</code> pushed to origin, which contains file-association merge <code>347bc2c</code>. Earlier state: 2026-12-23, <code>main</code> at <code>8610ff3</code>.</p>
+
+  <section>
+    <h2 class="completed">Update 2026-12-25</h2>
+    <ul class="checklist">
+      <li><span class="box done">&#10003;</span><div><strong>Linked export rename-window gap fixed</strong> <span class="tag merged">merged to main</span> - linked sources are re-hashed after publish; a change returns <code>SourceProblem</code> and keeps the destination. Regression test in <code>tst_linkedexport</code> (13 cases). Commits <code>9ca96cd</code> and <code>8326ccd</code>, PR #12 merged as <code>90a0193</code>. Trade-off: a file reported as failed stays on disk. Reported full ctest 22/22 by the implementing session; I did not re-run it.</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>Relink tests added</strong> - <code>tst_resoraui</code>: Choose Replacement labels and states, and the Remove from Dashboard click path (declined confirm keeps the row, accepted confirm removes it). Commits <code>ba14038</code> and <code>1003c5e</code> on <code>Claude/practical-boyd-5b870c</code>, local only. Reported <code>tst_resoraui</code> 20/20; full ctest 22/22 on two of three runs.</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>"FAILED" header badge explained</strong> - a sample-state artefact of <code>scripts/gui/tests/tools/grab_screens.cpp:204</code>, not product behaviour (code trace only; screens not re-rendered).</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>Singleinstance segfault not reproduced</strong> on a rebuilt binary (100/100 serial runs plus about 110 more).</div></li>
+      <li><span class="box done">&#10003;</span><div><strong>Branch pushed</strong> - <code>lias-stage5-6-and-phase7</code> pushed to origin at <code>9c4e198</code> (10 commits, approved by you).</div></li>
+    </ul>
+  </section>
 
   <section>
     <h2 class="completed">Update 2026-12-24 (real full-volume tests)</h2>
@@ -127,7 +138,10 @@
     <ul class="checklist">
       <li><span class="box"></span><div><strong>Register file types</strong> - <code>scripts/Assets/app/register_file_types.ps1</code> parse-checked only; not executed (changes HKCU; needs a separate instruction).</div></li>
       <li><span class="box"></span><div><strong>Installer</strong> - none exists in the repo.</div></li>
-      <li><span class="box"></span><div><strong>Open the PR</strong> for <code>lias-stage5-6-and-phase7</code> (link above). Not opened by this update.</div></li>
+      <li><span class="box"></span><div><strong>Open the PR</strong> for <code>lias-stage5-6-and-phase7</code> (branch is pushed; no PR opened yet).</div></li>
+      <li><span class="box"></span><div><strong>Merge the relink tests</strong> - <code>Claude/practical-boyd-5b870c</code> (<code>ba14038</code>, <code>1003c5e</code>) is not merged or pushed; the memory entries in it wait for your approval. The <code>tst_comparison</code> failure seen once in a full run is unexplained.</div></li>
+      <li><span class="box"></span><div><strong>Singleinstance forwarding flake</strong> <span class="tag open">open</span> - 1 of 80 runs failed in <code>forwardsPathToRunningServer</code> under 4× parallel load (<code>ForwardResult::Failed</code>); socket error not captured. Cause unknown.</div></li>
+      <li><span class="box"></span><div><strong>Real-volume tests still open</strong> - mid-write space loss, a successful real-volume export, and the Linked re-export success (not reproduced) are not covered. Blocked on elevation for a VHD.</div></li>
     </ul>
   </section>
 
