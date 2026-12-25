@@ -225,3 +225,12 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 ## 2026-12-25 Linked export rename window (committed `9ca96cd`, `8326ccd`; merged to main as PR #12 `90a0193`) [V automated, reported by session]
 - Gap test added (`tst_linkedexport`, 13 cases) and fixed by post-rename source re-check (detect after publish, see KNOWN_ISSUES and DECISIONS 2026-12-25). Full ctest 22/22 passed (direct Ninja build with Qt bins on PATH, no run.bat). Manual/visual: none.
 - Changed files (now committed): `scripts/gui/src/resora/linkedexport.cpp`, `scripts/gui/tests/resora/tst_linkedexport.cpp`, memory files above. Commits `9ca96cd`, `8326ccd` (pushed to origin with the branch); merged to main as PR #12 `90a0193`. The re-run ctest was not done by the reviewer.
+
+## 2026-12-25 Real-volume tests run (elevated VHD, 256 MiB fixed NTFS) [V automated, run by Claude]
+- Harness: elevated PowerShell (scratchpad `realvol-run.ps1`, approved via UAC by the user). Created and removed the VHD in one run.
+- Test change (uncommitted): `tst_exportrealvolume` gained `RESORA_REALVOL_MODE` (short | roomy | midwrite) and three cases. Short mode (the earlier refusal tests) still uses the real preflight on a 1 MiB volume.
+- Roomy (200 MiB free): `bundledSucceedsOnRealVolume` and `linkedSucceedsOnRealVolume` PASS; each leaves only the target file, no temp.
+- Mid-write (64 MiB free, 24 MiB source): `bundledMidWriteOutOfSpace` PASS. The export passed preflight, reached the Writing stage, the test filled the rest of the real volume (64 MiB), the next write returned `InsufficientStorage` at 320 permille, the previous destination (7 bytes) was kept and no temp was left.
+- Short regression (1 MiB free): both refusal tests PASS.
+- A first attempt used an external filler that raced the export; the export finished first (test design error, not a product result). Replaced by the in-test fill at the first partial write step.
+- Still open: the real user volume (needs the user's own disk and consent), the unexplained Linked success on re-export (not reproduced here), and a successful export on a volume that is nearly full but not roomy.
