@@ -99,8 +99,9 @@ private slots:
         if (root_.isEmpty()) QSKIP("Set RESORA_REALVOL_DIR to a nearly full folder to run real-volume tests.");
         QVERIFY2(QDir(root_).exists(), qPrintable("RESORA_REALVOL_DIR does not exist: " + root_));
         mode_ = qEnvironmentVariable("RESORA_REALVOL_MODE", QStringLiteral("short"));
-        if (mode_ != QLatin1String("short") && mode_ != QLatin1String("roomy") && mode_ != QLatin1String("midwrite"))
-            QFAIL(qPrintable("RESORA_REALVOL_MODE must be short, roomy or midwrite: " + mode_));
+        if (mode_ != QLatin1String("short") && mode_ != QLatin1String("roomy") && mode_ != QLatin1String("midwrite")
+            && mode_ != QLatin1String("sweep"))
+            QFAIL(qPrintable("RESORA_REALVOL_MODE must be short, roomy, midwrite or sweep: " + mode_));
         if (mode_ == QLatin1String("short") && volumeTooRoomy())
             QSKIP("Volume has at least 16 MiB free; not a low-disk volume.");
     }
@@ -188,6 +189,45 @@ private slots:
         }
         f.close();
         return total;
+    }
+
+    // Re-export over an existing target (RESORA_REALVOL_MODE=sweep). Both targets are written first while the
+    // volume has room. Then the free space is set to several levels with a ballast file and both exporters
+    // re-export over their targets. Below the 16 MiB reserve a success would be an anomaly (the unexplained
+    // Linked re-export success from 2026-12-23/24); every level is recorded.
+    void reExportSpaceSweep()
+    {
+        requireMode("sweep");
+        QVERIFY(writeFile(src("a.png"), 1 << 20));
+        const QString lk = out("sweep-linked.resora");
+        const QString bd = out("sweep-bundled.resora");
+        QCOMPARE(exportLinked(linkedInput(src("a.png")), lk).error, ExportError::None);
+        QCOMPARE(exportBundled(bundledInput(src("a.png")), bd).error, ExportError::None);
+        const QString ballast = QDir(root_).filePath("sweep-ballast.bin");
+        const qint64 levels[] = {0, 1LL << 20, 4LL << 20, 8LL << 20, 12LL << 20, 15LL << 20, 16LL << 20, 17LL << 20, 24LL << 20};
+        QStringList anomalies;
+        for (qint64 want : levels) {
+            QFile::remove(ballast);
+            const qint64 cur = QStorageInfo(root_).bytesAvailable();
+            if (want == 0) {
+                fillVolume(ballast);  // use every byte
+            } else if (cur > want) {
+                QVERIFY(writeFile(ballast, cur - want));
+            }
+            const qint64 freeBefore = QStorageInfo(root_).bytesAvailable();
+            const auto l = exportLinked(linkedInput(src("a.png")), lk);
+            const auto b = exportBundled(bundledInput(src("a.png")), bd);
+            qInfo().noquote() << QStringLiteral("sweep free=%1 KiB linked=%2 bundled=%3")
+                                     .arg(freeBefore >> 10).arg(int(l.error)).arg(int(b.error));
+            if (freeBefore < kReserveBytes) {
+                if (l.ok()) anomalies << QStringLiteral("linked success below reserve at %1 KiB free").arg(freeBefore >> 10);
+                if (b.ok()) anomalies << QStringLiteral("bundled success below reserve at %1 KiB free").arg(freeBefore >> 10);
+            }
+            QFile::remove(ballast);
+        }
+        QVERIFY2(anomalies.isEmpty(), qPrintable(anomalies.join("; ")));
+        const QStringList expected{"sweep-bundled.resora", "sweep-linked.resora"};
+        QCOMPARE(entries(out_->path()), expected);
     }
 
     // Mid-write (RESORA_REALVOL_MODE=midwrite): the volume has room for the preflight, so the export starts
