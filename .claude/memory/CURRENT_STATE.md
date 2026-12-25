@@ -162,3 +162,7 @@ Independent-feature organization implemented (ToolRail, hosted Duplicates/Proper
 - Single-instance [V, on pre-rebase commit 8349ac1 only]: no single-instance code there. A second launch started a second process which exited within about 4 s; no activation of the first window was observed.
 - Not seen: .resora Phase 6 dialogs, Comparison Insights panels, Analytics dashboard charts, Duplicates results, Compare with images loaded. Layout rating per capability: not rated (not reached).
 - Milestones awaiting review: Not Tested in this pass.
+
+## 2026-12-25 Linked export rename window (uncommitted) [V automated]
+- Gap test added (`tst_linkedexport`, 13 cases) and fixed by post-rename source re-check (detect after publish, see KNOWN_ISSUES and DECISIONS 2026-12-25). Full ctest 22/22 passed (direct Ninja build with Qt bins on PATH, no run.bat). Manual/visual: none.
+- Changed files (uncommitted): `scripts/gui/src/resora/linkedexport.cpp`, `scripts/gui/tests/resora/tst_linkedexport.cpp`, memory files above. No commit, no push.

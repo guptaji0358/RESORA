@@ -1,5 +1,8 @@
 // Linked Data Export tests (Phase 3). Temporary data only; links resora_format + QtTest (no widgets).
 #include "resora/linkedexport.h"
+#include "resora/destinationfinalizer.h"
+#include "resora/exportinternal.h"
+#include "resora/exportseams.h"
 #include "resora/resorareader.h"
 
 #include <QCryptographicHash>
@@ -323,6 +326,42 @@ private slots:
         QVERIFY(inRehash);
         QCOMPARE(r.error, ExportError::Cancelled);
         { QFile f(p("keepcr.resora")); QVERIFY(f.open(QIODevice::ReadOnly)); QCOMPARE(f.readAll(), QByteArray("previous")); }
+        QCOMPARE(tmpLeftovers(dir_.path()), QStringList());
+    }
+
+    // Gap (KNOWN_ISSUES 2026-12-24): a source edited AFTER the final rehash but BEFORE the rename must not be
+    // published as a verified export. The finalize seam runs exactly in that window: it damages the source
+    // (same size, mtime restored) and then performs the real swap. Expected (detect-after-publish): the swap
+    // happens, but the export is reported as SourceProblem and the destination is kept, not trusted.
+    void sourceEditedBetweenFinalRehashAndRenameIsNotPublished()
+    {
+        const QByteArray orig = pattern(4096, 21);
+        QByteArray edited = orig;
+        edited[200] = char(edited[200] ^ 0x3C);  // same size, different content
+        QVERIFY(put(p("g1.png"), orig));
+        const QDateTime mtime = QFileInfo(p("g1.png")).lastModified();
+        auto in = base();
+        in.images = {img(p("g1.png"))};
+        bool tampered = false;
+        detail::ExportSeams seams;
+        seams.finalize = [&](const QString &tmp, const QString &target) {
+            QFile f(p("g1.png"));
+            if (f.open(QIODevice::WriteOnly) && f.write(edited) == edited.size()) {
+                f.flush();
+                f.setFileTime(mtime, QFileDevice::FileModificationTime);
+                f.close();
+                tampered = true;
+            }
+            return finalizeDestination(tmp, target);
+        };
+        const auto r = detail::exportLinkedWith(in, p("gap.resora"), ExportProgressFn{}, seams);
+        QVERIFY(tampered);
+        QCOMPARE(QFileInfo(p("g1.png")).size(), qint64(orig.size()));
+        QCOMPARE(QFileInfo(p("g1.png")).lastModified(), mtime);
+        QCOMPARE(r.error, ExportError::SourceProblem);
+        QCOMPARE(r.issues.size(), 1);
+        QCOMPARE(r.issues[0].kind, SourceIssue::Changed);
+        QVERIFY(QFile::exists(p("gap.resora")));  // detect-after-publish: kept, reported as failed
         QCOMPARE(tmpLeftovers(dir_.path()), QStringList());
     }
 

@@ -11,6 +11,11 @@
 - Env: `py -3` is broken on this machine (stale 3.15t registration); use `python`. MSYS2 `g++` on PATH is the wrong ABI. [V]
 - Memory-system: no token savings measured.
 
+## 2026-12-25 Linked export rename window [V automated]
+- A source edited after the final SHA-256 rehash and before the rename was published unnoticed (confirmed by `tst_linkedexport::sourceEditedBetweenFinalRehashAndRenameIsNotPublished` failing with `r.error == Ok`).
+- Now detected, not prevented: after the rename succeeds, every source is re-hashed; a change returns `SourceProblem` and the destination is kept, not trusted. The window itself still exists; a source edited during the rename can still be published.
+- Automated: `tst_linkedexport` 13/13, full ctest 22/22 (direct Ninja build, Qt bins on PATH). Manual: none. Not verified: how the dashboard UI presents a published-but-`SourceProblem` file.
+
 ## Past problems (fixed) [R]
 - Stray Enter activated implicit default buttons / closed dialogs (autoDefault ChamferButton, QLineEdit ignoring Enter). Fixed: autoDefault off, keyboard-focus-only activation, neutral focus anchor.
 - ChamferButton measured with a different font than painted → squeezed labels. Fixed.
