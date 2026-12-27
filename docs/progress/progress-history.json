@@ -394,6 +394,56 @@
           "reason": "tst_resoraimport.exe/tst_resoraui.exe exited 0, and live .resora open + OPEN restore verified visually in running app."
         }
       ]
+    },
+    {
+      "review_id": "rev-20261227-autonoma-3",
+      "reviewed_at": "2026-12-27",
+      "scope": "Checked-out branch lias-stage5-6-and-phase7; targeted update of remaining tasks (not a full progcheck run)",
+      "calculation_method": "equal",
+      "statistics": {
+        "total_tasks": 29,
+        "completed_count": 27,
+        "remaining_count": 1,
+        "needs_verification_count": 1,
+        "verified_completion_pct": 93.1
+      },
+      "status_changes": [
+        {
+          "task_id": "TASK-019",
+          "title": "Phase 7 file association registry entry",
+          "from_status": "remaining",
+          "to_status": "needs_verification",
+          "reason": "Per-user HKCU code, quoting/opt-in tests (0c4e366) and unregister-only-own-values fix (865145c) are on lias-stage5-6-and-phase7; full ctest 24/24. The real HKCU registration and Explorer check still needs you to run it; not done here."
+        },
+        {
+          "task_id": "TASK-020",
+          "title": "Linked export: source edit during rename window",
+          "from_status": "remaining",
+          "to_status": "completed",
+          "reason": "Fixed in 00d2257 (refuse linked publish when a source changes before the swap; regression test in tst_linkedexport). Full ctest 24/24 on the combined branch, 2026-12-27. Real-volume rename timing not tested."
+        },
+        {
+          "task_id": "TASK-021",
+          "title": ".resora import: stale cache sweep",
+          "from_status": "remaining",
+          "to_status": "completed",
+          "reason": "Automated: tst_resorareliability (sweep cases incl. dead-owner removal, active/recent kept, no link following, open session untouched) passed 4/4 suites in ctest on 2026-12-27; startup sweep called from main.cpp:49. Manual crash-leftover check not done."
+        },
+        {
+          "task_id": "TASK-023",
+          "title": "Single-instance guard",
+          "from_status": "remaining",
+          "to_status": "completed",
+          "reason": "Fixed in d6e88e1: use-after-free in InstanceServer::onReadyRead (socket touched after emit). tst_singleinstance 40/40 passed on the combined branch, 2026-12-27; full ctest 24/24. The earlier flake did not reproduce in these runs."
+        },
+        {
+          "task_id": "TASK-029",
+          "title": "Per-user .resora file association unregister",
+          "from_status": "remaining",
+          "to_status": "completed",
+          "reason": "Fixed in a60d631: unregister removes .resora only when its default still points to our ProgID, and never removes other keys. tst_fileassociation (incl. unregisterRemovesOnlyOwnedKeys, unregisterKeepsForeignExtensionButRemovesOwnProgId) passed 2026-12-27. Real-registry check not done."
+        }
+      ]
     }
   ]
 }
