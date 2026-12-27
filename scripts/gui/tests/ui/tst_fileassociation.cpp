@@ -42,6 +42,24 @@ public:
         return true;
     }
 
+    bool deleteValue(const QString &rel, const QString &name) override
+    {
+        values[rel].remove(name);
+        if (values[rel].isEmpty()) values.remove(rel);
+        ++writeCount;
+        return true;
+    }
+
+    bool isKeyEmpty(const QString &rel) const override
+    {
+        if (!keys.contains(rel)) return true;
+        if (!values.value(rel).isEmpty()) return false;
+        const QString prefix = rel + QLatin1Char('\\');
+        for (const QString &k : keys)
+            if (k.startsWith(prefix)) return false;
+        return true;
+    }
+
     bool deleteTree(const QString &rel) override
     {
         const QString prefix = rel + QLatin1Char('\\');
@@ -171,6 +189,22 @@ private slots:
         QCOMPARE(fileassoc::unregisterAssociation(reg).status, fileassoc::Status::Unregistered);
         QCOMPARE(reg.defaultValue(QStringLiteral(".resora")), QStringLiteral("Other.Program"));
         QVERIFY(!reg.keyExists(kProg));
+    }
+
+    void unregisterKeepsOtherProgramsUnderOwnExtension()
+    {
+        // Unregister removes only RESORA's own values; another program's OpenWithProgids entry survives,
+        // and the .resora key itself stays because it is not empty.
+        FakeAssocRegistry reg;
+        QCOMPARE(fileassoc::registerAssociation(reg, kExe, -2).status, fileassoc::Status::Registered);
+        reg.setNamedValue(QStringLiteral(".resora\\OpenWithProgids"), QStringLiteral("Other.Program"), QString());
+        QCOMPARE(fileassoc::unregisterAssociation(reg).status, fileassoc::Status::Unregistered);
+        QVERIFY(reg.values.value(QStringLiteral(".resora\\OpenWithProgids")).contains(QStringLiteral("Other.Program")));
+        QVERIFY(!reg.values.value(QStringLiteral(".resora\\OpenWithProgids")).contains(kProg));
+        QVERIFY(reg.keyExists(QStringLiteral(".resora")));
+        QVERIFY(reg.defaultValue(QStringLiteral(".resora")).isEmpty());
+        QVERIFY(!reg.keyExists(kProg));
+        QVERIFY(!fileassoc::isRegistered(reg));
     }
 
     void unregisterWhenAbsentIsNoop()
