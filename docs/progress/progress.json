@@ -1,0 +1,1051 @@
+{
+  "schema_version": "2.0.0",
+  "project": {
+    "name": "RESORA",
+    "root_path": "D:/Apps/MyApps/Pendiing/projects/desktop-app/RESORA",
+    "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory"
+  },
+  "review": {
+    "review_id": "rev-20261227-162209",
+    "reviewed_at": "2026-12-27T16:22:09+05:30",
+    "history_mode": "preserve",
+    "dashboard_complexity": "standard",
+    "theme": "auto",
+    "interaction_mode": "asking_window",
+    "assumptions": [
+      "Equal task weighting (user chose)",
+      "Dashboard complexity auto-detected: 23 tasks, 7 categories -> standard (user chose auto-detect)",
+      "No prior docs/progress records existed, so no history question was asked"
+    ],
+    "limitations": [
+      "Branches were classified by commit ancestry and changed paths, read-only. Branch-only test code was NOT executed on those branches (no worktrees created).",
+      "Subsumed Claude/* branches were summarised as a group, not one by one.",
+      "tst_exportrealvolume skipped (RESORA_REALVOL_DIR not set); its ctest pass is a skip.",
+      "No manual verification was performed in this review.",
+      "Tests and memory docs were used as evidence; not every feature was traced line by line."
+    ]
+  },
+  "calculation": {
+    "method": "equal",
+    "verified_completion_pct": 27.6,
+    "estimated_progress_pct": null,
+    "needs_verification_pct": 55.2,
+    "remaining_pct": 17.2,
+    "weights_source": "none",
+    "notes": "Equal task weighting. Needs-verification tasks are not counted as completed."
+  },
+  "statistics": {
+    "total_tasks": 29,
+    "completed_count": 8,
+    "remaining_count": 5,
+    "needs_verification_count": 16,
+    "categories": [
+      {
+        "name": "Engine",
+        "total": 1,
+        "completed": 1,
+        "remaining": 0,
+        "needs_verification": 0,
+        "verified_completion_pct": 100.0
+      },
+      {
+        "name": "GUI",
+        "total": 2,
+        "completed": 1,
+        "remaining": 0,
+        "needs_verification": 1,
+        "verified_completion_pct": 50.0
+      },
+      {
+        "name": "Properties",
+        "total": 1,
+        "completed": 0,
+        "remaining": 0,
+        "needs_verification": 1,
+        "verified_completion_pct": 0.0
+      },
+      {
+        "name": "Analytics",
+        "total": 2,
+        "completed": 1,
+        "remaining": 0,
+        "needs_verification": 1,
+        "verified_completion_pct": 50.0
+      },
+      {
+        "name": "Comparison",
+        "total": 2,
+        "completed": 1,
+        "remaining": 0,
+        "needs_verification": 1,
+        "verified_completion_pct": 50.0
+      },
+      {
+        "name": "Duplicates",
+        "total": 2,
+        "completed": 0,
+        "remaining": 0,
+        "needs_verification": 2,
+        "verified_completion_pct": 0.0
+      },
+      {
+        "name": "UI",
+        "total": 1,
+        "completed": 0,
+        "remaining": 0,
+        "needs_verification": 1,
+        "verified_completion_pct": 0.0
+      },
+      {
+        "name": ".resora",
+        "total": 16,
+        "completed": 4,
+        "remaining": 5,
+        "needs_verification": 7,
+        "verified_completion_pct": 25.0
+      },
+      {
+        "name": "App",
+        "total": 2,
+        "completed": 0,
+        "remaining": 0,
+        "needs_verification": 2,
+        "verified_completion_pct": 0.0
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "Engine scan, classification and CSV/TXT reports",
+      "description": "Folder scan, header-based dimensions, SD to 8K+ classification, CSV/TXT export.",
+      "status": "completed",
+      "category": "Engine",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "test",
+          "location": "scripts/tests",
+          "detail": "128 unittest tests OK in this review"
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "method": "test_run",
+        "detail": "python -m unittest discover -s scripts/tests: 128 OK",
+        "what_needs_checking": null
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-002",
+      "title": "Import: folder, single, multiple images, drag-drop",
+      "description": "Import flows in the GUI.",
+      "status": "needs_verification",
+      "category": "GUI",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/ui",
+          "detail": "tst_mainwindow 7 passed in ctest"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "method": "test_run",
+        "detail": "Automated import tests pass; no manual check recorded.",
+        "what_needs_checking": "Run the app manually: Ctrl+O multi-select and drag-and-drop onto the window."
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-003",
+      "title": "Saved Locations with path suggestions",
+      "description": "GUI-only saved folders.",
+      "status": "completed",
+      "category": "GUI",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "test",
+          "location": "scripts/gui/tests",
+          "detail": "tst_dialogs 19, tst_widgets 21 passed in ctest"
+        },
+        {
+          "type": "doc",
+          "location": ".claude/memory/MILESTONES.md",
+          "detail": "User verified 2026-11-06"
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "method": "test_run",
+        "detail": "ctest 24/24 passed; user verified 2026-11-06.",
+        "what_needs_checking": null
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-004",
+      "title": "Advanced Image Properties",
+      "description": "Dimensions, MP, format, colour mode, ICC, DPI, EXIF, orientation.",
+      "status": "needs_verification",
+      "category": "Properties",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/features",
+          "detail": "Properties tests passed in ctest"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "method": "test_run",
+        "detail": "Automated only.",
+        "what_needs_checking": "Check the Properties table against real EXIF/ICC/DPI files (KNOWN_ISSUES)."
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-005",
+      "title": "Resolution Analytics engine command",
+      "description": "analytics command: collection, resolution, category, orientation and format stats.",
+      "status": "completed",
+      "category": "Analytics",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "test",
+          "location": "scripts/tests",
+          "detail": "test_analytics within the 128 engine tests"
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "method": "test_run",
+        "detail": "Engine unittest OK.",
+        "what_needs_checking": null
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-006",
+      "title": "Analytics Dashboard and Detailed View",
+      "description": "Charts and detailed analytics page.",
+      "status": "needs_verification",
+      "category": "Analytics",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/dashboard",
+          "detail": "tst_dashboard and tst_dashboardstate passed in ctest"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "method": "test_run",
+        "detail": "Only empty-state renders inspected.",
+        "what_needs_checking": "Inspect populated Dashboard and Detailed views with real analytics data."
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-007",
+      "title": "Image Comparison (two images, synced zoom/pan)",
+      "description": "A/B viewer with differences table.",
+      "status": "needs_verification",
+      "category": "Comparison",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/features",
+          "detail": "tst_comparison 11 passed in ctest"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "method": "test_run",
+        "detail": "Automated and placeholder renders only.",
+        "what_needs_checking": "Test with real images; exercise zoom and pan by hand."
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-008",
+      "title": "Comparison Insights redesign",
+      "description": "Verdict, bars, dimension diagram, metadata table.",
+      "status": "completed",
+      "category": "Comparison",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/features",
+          "detail": "tst_insights 10/10 passed in ctest"
+        },
+        {
+          "type": "doc",
+          "location": ".claude/memory/CURRENT_STATE.md",
+          "detail": "Renders inspected 2026-12-23"
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "method": "test_run",
+        "detail": "tst_insights 10/10 in ctest; renders at three widths.",
+        "what_needs_checking": null
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-009",
+      "title": "Duplicate Finder detection (SHA-256 exact, dHash similar)",
+      "description": "Detect and compare only; no delete or move.",
+      "status": "needs_verification",
+      "category": "Duplicates",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/features",
+          "detail": "tst_duplicates 8 passed in ctest"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "method": "test_run",
+        "detail": "Automated only.",
+        "what_needs_checking": "Measure the false-match rate on real photos at threshold 90."
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-010",
+      "title": "Duplicate Finder page layout and group hierarchy",
+      "description": "Results grouped with stats and tabs.",
+      "status": "needs_verification",
+      "category": "Duplicates",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/features",
+          "detail": "tst_duplicates 8 passed in ctest"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "method": "test_run",
+        "detail": "Renders inspected; awaiting user review per MILESTONES.md.",
+        "what_needs_checking": "User review of the page at 1180x800 and 960x640."
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-011",
+      "title": "UI refinement (layout and spacing)",
+      "description": "Consistent spacing across pages.",
+      "status": "needs_verification",
+      "category": "UI",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "doc",
+          "location": ".claude/memory/CURRENT_STATE.md",
+          "detail": "Renders at two sizes, 2026-12-23"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "method": "test_run",
+        "detail": "Renders inspected by eye; header 'FAILED' badge uninvestigated.",
+        "what_needs_checking": "Explain and check the 'FAILED' badge in sample renders; user review."
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-012",
+      "title": ".resora Phase 1: file format foundation",
+      "description": "tst_resorafile.",
+      "status": "completed",
+      "category": ".resora",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/resora",
+          "detail": "tst_resorafile passed in ctest"
+        },
+        {
+          "type": "doc",
+          "location": ".claude/memory/MILESTONES.md",
+          "detail": "User approved"
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "method": "test_run",
+        "detail": "ctest passed; user approved.",
+        "what_needs_checking": null
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-013",
+      "title": ".resora Phase 2: bundled export",
+      "description": "Bundled export with replace-file handling.",
+      "status": "completed",
+      "category": ".resora",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/resora",
+          "detail": "tst_bundledexport passed in ctest"
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "method": "test_run",
+        "detail": "ctest passed; user approved 2026-11-08.",
+        "what_needs_checking": null
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-014",
+      "title": ".resora Phase 3: linked export",
+      "description": "Linked export with final source rehash.",
+      "status": "completed",
+      "category": ".resora",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/resora",
+          "detail": "tst_linkedexport passed in ctest"
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "method": "test_run",
+        "detail": "ctest passed; user approved 2026-11-08.",
+        "what_needs_checking": null
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-015",
+      "title": ".resora Phase 4: import engine",
+      "description": "Import and opening engine.",
+      "status": "needs_verification",
+      "category": ".resora",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/resora",
+          "detail": "tst_resoraimport passed in ctest"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "method": "test_run",
+        "detail": "Automated only; manual verification not done.",
+        "what_needs_checking": "Manually open and import a .resora file in the app."
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-016",
+      "title": ".resora Phase 5: dashboard integration",
+      "description": "Dashboard state for .resora.",
+      "status": "completed",
+      "category": ".resora",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/dashboard",
+          "detail": "tst_dashboardstate passed in ctest"
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "method": "test_run",
+        "detail": "ctest passed; user approved 2026-11-09.",
+        "what_needs_checking": null
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-017",
+      "title": ".resora Phase 6: export and import UI",
+      "description": "Export and import UI.",
+      "status": "needs_verification",
+      "category": ".resora",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/resora",
+          "detail": "tst_resoraui passed in ctest"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "method": "test_run",
+        "detail": "Automated only; not visually verified.",
+        "what_needs_checking": "Visually check the export and import UI in the running app."
+      },
+      "dependencies": [
+        {
+          "task_id": "TASK-015",
+          "reason": "UI calls the import engine"
+        }
+      ],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-018",
+      "title": ".resora Phase 7: reliability and compatibility",
+      "description": "Low-disk, cache and reliability work.",
+      "status": "remaining",
+      "category": ".resora",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "doc",
+          "location": ".claude/memory/MILESTONES.md",
+          "detail": "Phase 7 IN PROGRESS"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "method": "static_inspection",
+        "detail": "Phase 7 still in progress; network shares, removable drives and power loss untested.",
+        "what_needs_checking": null
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-019",
+      "title": "Phase 7 file association registry entry",
+      "description": "Register .resora file association.",
+      "status": "remaining",
+      "category": ".resora",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "doc",
+          "location": ".claude/memory/CURRENT_STATE.md",
+          "detail": "Implemented in tests; registry not written"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "method": "static_inspection",
+        "detail": "Registry write not performed; manual check pending.",
+        "what_needs_checking": null
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-020",
+      "title": "Linked export: source edit during rename window",
+      "description": "A source edited during rename can still be published.",
+      "status": "remaining",
+      "category": ".resora",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "doc",
+          "location": ".claude/memory/KNOWN_ISSUES.md",
+          "detail": "Window exists; detected, not prevented"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "method": "static_inspection",
+        "detail": "Known defect, not fixed.",
+        "what_needs_checking": null
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-021",
+      "title": ".resora import: stale cache sweep",
+      "description": "A crash leaves doc-* folders.",
+      "status": "remaining",
+      "category": ".resora",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "doc",
+          "location": ".claude/memory/KNOWN_ISSUES.md",
+          "detail": "No stale cache sweep"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "method": "static_inspection",
+        "detail": "Known gap, not implemented.",
+        "what_needs_checking": null
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-022",
+      "title": "Real-volume export tests",
+      "description": "tst_exportrealvolume needs RESORA_REALVOL_DIR.",
+      "status": "needs_verification",
+      "category": ".resora",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/resora/tst_exportrealvolume.cpp",
+          "detail": "Skips when the env var is missing; ctest reported pass"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "method": "test_run",
+        "detail": "Skipped in this review (env var not set).",
+        "what_needs_checking": "Run with RESORA_REALVOL_DIR set to a nearly full volume."
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-023",
+      "title": "Single-instance guard",
+      "description": "PR #10 adds it.",
+      "status": "needs_verification",
+      "category": "App",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "doc",
+          "location": ".claude/memory/CURRENT_STATE.md",
+          "detail": "Not re-tested after rebase"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "method": "static_inspection",
+        "detail": "Not re-tested after rebase.",
+        "what_needs_checking": "Test single-instance behaviour on the current branch."
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-024",
+      "title": "Finalizer lock tests on real file locks (branch Claude/determined-hawking-05f05b)",
+      "description": "tst_finalizerlocks added; not in lias branch.",
+      "status": "needs_verification",
+      "category": ".resora",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/resora/tst_finalizerlocks.cpp",
+          "detail": "211-line test added on branch, not run in this review"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "method": "static_inspection",
+        "detail": "Test code exists on the branch; not executed here.",
+        "what_needs_checking": "Run tst_finalizerlocks on that branch and record the result."
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-025",
+      "title": "Linked rename-window tests (branch Claude/pensive-boyd-be9e59)",
+      "description": "Rename-window and transient lock tests added on branch.",
+      "status": "needs_verification",
+      "category": ".resora",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/resora/tst_linkedexport.cpp",
+          "detail": "42 lines added on branch, not run here"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "method": "static_inspection",
+        "detail": "Not executed here; the rename window itself is still a known defect (TASK-020).",
+        "what_needs_checking": "Run tst_linkedexport and tst_exportlowdisk on that branch."
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-026",
+      "title": "Relink 'Choose Replacement' UI tests (branch Claude/practical-boyd-5b870c)",
+      "description": "83 lines added to tst_resoraui on branch; memory notes test flake findings.",
+      "status": "needs_verification",
+      "category": ".resora",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/resora/tst_resoraui.cpp",
+          "detail": "83 lines added on branch, not run here"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "method": "static_inspection",
+        "detail": "Not executed here; flake noted in memory.",
+        "what_needs_checking": "Run tst_resoraui repeatedly on that branch to confirm the flake is gone."
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-027",
+      "title": "Real-volume export test on a test VHD (branch Claude/realvolume-export-tests)",
+      "description": "tst_exportrealvolume reworked to use a VHD and real relink/re-export boundaries.",
+      "status": "needs_verification",
+      "category": ".resora",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/resora/tst_exportrealvolume.cpp",
+          "detail": "184 insertions on branch; memory records a 2026-12-25 run"
+        },
+        {
+          "type": "doc",
+          "location": ".claude/memory/CURRENT_STATE.md",
+          "detail": "Results recorded 2026-12-25"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "method": "static_inspection",
+        "detail": "Memory records results, but the run was not repeated here and the env var is not set.",
+        "what_needs_checking": "Re-run with RESORA_REALVOL_DIR on a test VHD and record the output."
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-028",
+      "title": "Second-launch .resora handoff fix (branch backup/second-launch-fix-847df79)",
+      "description": "Hands off a second-launch .resora before the modal dashboard opens; not on lias branch.",
+      "status": "needs_verification",
+      "category": "App",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/ui/tst_singleinstance.cpp",
+          "detail": "31 lines added on branch; instanceserver.cpp changed"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "method": "static_inspection",
+        "detail": "Fix and test exist on the branch; not run here. Memory says not re-tested after rebase.",
+        "what_needs_checking": "Run tst_singleinstance on that branch and do a manual second-launch test."
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    },
+    {
+      "id": "TASK-029",
+      "title": "Per-user .resora file association unregister",
+      "description": "A known gap: unregister is not covered (commit fc1ab4e).",
+      "status": "remaining",
+      "category": ".resora",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/ui/tst_fileassociation.cpp",
+          "detail": "Known unregister gap recorded on branch fileassoc-manual-verification"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "method": "static_inspection",
+        "detail": "Unregister path has no test; manual association check still pending.",
+        "what_needs_checking": null
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261227-162209",
+      "last_updated_review_id": "rev-20261227-162209"
+    }
+  ],
+  "branches": [
+    {
+      "name": "lias-stage5-6-and-phase7",
+      "ref_type": "local",
+      "commit_sha": "fc60fee",
+      "is_default": false,
+      "synced_refs": [
+        "origin/lias-stage5-6-and-phase7"
+      ],
+      "statistics": {
+        "total_tasks": 0,
+        "completed_count": 0,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 0.0
+      },
+      "tasks": [],
+      "summary": "Checked-out branch. Holds all the reviewed work: tasks 1-23 plus the code tasks."
+    },
+    {
+      "name": "main",
+      "ref_type": "local",
+      "commit_sha": "0b342d8",
+      "is_default": true,
+      "synced_refs": [],
+      "statistics": {
+        "total_tasks": 0,
+        "completed_count": 0,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 0.0
+      },
+      "tasks": [],
+      "summary": "Local main is an ancestor of the lias branch. origin/main (90a0193, PR #12) is not in lias; it was not classified."
+    },
+    {
+      "name": "origin/main",
+      "ref_type": "remote",
+      "commit_sha": "90a0193",
+      "is_default": false,
+      "synced_refs": [
+        "main"
+      ],
+      "statistics": {
+        "total_tasks": 0,
+        "completed_count": 0,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 0.0
+      },
+      "tasks": [],
+      "summary": "Has one commit not in lias (PR #12). Not classified beyond that."
+    },
+    {
+      "name": "Claude/* and resora-phase7-docs (about 20 branches)",
+      "ref_type": "local",
+      "commit_sha": "various",
+      "is_default": false,
+      "synced_refs": [],
+      "statistics": {
+        "total_tasks": 0,
+        "completed_count": 0,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 0.0
+      },
+      "tasks": [],
+      "summary": "Most are ancestors of the lias branch (subsumed, no unique work). Each subsumed branch is redundant. The remaining ones are listed in tasks 24-29."
+    },
+    {
+      "name": "Claude/determined-hawking-05f05b",
+      "ref_type": "local",
+      "commit_sha": "6e76920",
+      "is_default": false,
+      "synced_refs": [],
+      "statistics": {
+        "total_tasks": 0,
+        "completed_count": 0,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 0.0
+      },
+      "tasks": [],
+      "summary": "2 commits not in lias: finalizer lock tests (code, not run)."
+    },
+    {
+      "name": "Claude/pensive-boyd-be9e59",
+      "ref_type": "local",
+      "commit_sha": "77fb0db",
+      "is_default": false,
+      "synced_refs": [],
+      "statistics": {
+        "total_tasks": 0,
+        "completed_count": 0,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 0.0
+      },
+      "tasks": [],
+      "summary": "2 commits not in lias: Linked rename-window tests (code, not run)."
+    },
+    {
+      "name": "Claude/practical-boyd-5b870c",
+      "ref_type": "local",
+      "commit_sha": "1003c5e",
+      "is_default": false,
+      "synced_refs": [],
+      "statistics": {
+        "total_tasks": 0,
+        "completed_count": 0,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 0.0
+      },
+      "tasks": [],
+      "summary": "2 commits not in lias: relink UI tests (code, not run)."
+    },
+    {
+      "name": "Claude/realvolume-export-tests / real-volume-export-tests",
+      "ref_type": "local",
+      "commit_sha": "02ab411 / 05006c6",
+      "is_default": false,
+      "synced_refs": [],
+      "statistics": {
+        "total_tasks": 0,
+        "completed_count": 0,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 0.0
+      },
+      "tasks": [],
+      "summary": "5 and 2 commits not in lias: real-volume test on VHD; memory records a 2026-12-25 run."
+    },
+    {
+      "name": "backup/second-launch-fix-847df79",
+      "ref_type": "local",
+      "commit_sha": "baeb84a",
+      "is_default": false,
+      "synced_refs": [],
+      "statistics": {
+        "total_tasks": 0,
+        "completed_count": 0,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 0.0
+      },
+      "tasks": [],
+      "summary": "2 commits not in lias: second-launch handoff fix (code, not run)."
+    },
+    {
+      "name": "fileassoc-manual-verification",
+      "ref_type": "local",
+      "commit_sha": "2edc1d8",
+      "is_default": false,
+      "synced_refs": [],
+      "statistics": {
+        "total_tasks": 0,
+        "completed_count": 0,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 0.0
+      },
+      "tasks": [],
+      "summary": "2 commits not in lias: file association unregister gap test (manual check pending)."
+    },
+    {
+      "name": "Claude/confident-bose-b119e4, heuristic-bose-da274e, infallible-mendel-d21e7d, kind-meninsky-1de22c, optimistic-murdock-ad3b79, priceless-einstein-c6de06, upbeat-curie-df13ea, docs/sync-merged-state",
+      "ref_type": "local",
+      "commit_sha": "various",
+      "is_default": false,
+      "synced_refs": [],
+      "statistics": {
+        "total_tasks": 0,
+        "completed_count": 0,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 0.0
+      },
+      "tasks": [],
+      "summary": "Docs-only commits not in lias (memory/status notes). No code changes."
+    }
+  ]
+}
