@@ -262,3 +262,7 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 - TASK-021 and TASK-029 completed on automated evidence. TASK-029: unregister fix already in a60d631; the expected-failure test from fc1ab4e is gone.
 - TASK-023 still flaky: tst_singleinstance 1/30 runs failed on unresponsiveReceiverFallsBackWithinTimeout (wall-clock bound). Earlier segfault in senderIsAcknowledgedEvenWhileReceiverIsBusy: test fixed by joining the client thread before asserting (uncommitted).
 - Remaining: TASK-018 (hardware tests), TASK-019 (real registry write needs user permission), TASK-020 (accepted known defect, needs user go-ahead), TASK-023 (flaky).
+
+## 2026-12-27 Session fixes integrated [V]
+- Cherry-picked 00d2257 (TASK-020 linked publish source-change refusal), 0c4e366 and 865145c (TASK-019 tests and unregister fix), d6e88e1 (TASK-023 use-after-free fix) onto lias-stage5-6-and-phase7 via verify/integration-2026-12-27, then fast-forwarded the lias branch. Full ctest 24/24; tst_singleinstance 40/40 passed.
+- Not merged: 4f13a88 (restore single-instance, conflicts with existing code) and the TASK-023 branch's older base. TASK-019's real HKCU registration check still needs the user. TASK-018 Phase 7 hardware items remain; PR #13 is docs only.
