@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RESORA — Project Progress Dashboard</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #2563eb;
+      --completed: #059669;
+      --completed-bg: #ecfdf5;
+      --completed-border: #a7f3d0;
+      --remaining: #d97706;
+      --remaining-bg: #fffbeb;
+      --remaining-border: #fde68a;
+      --verify: #4f46e5;
+      --verify-bg: #eef2ff;
+      --verify-border: #c7d2fe;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --radius: 10px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      html[data-theme="auto"] {
+        --bg: #0b1120;
+        --surface: #111827;
+        --surface-muted: #1e293b;
+        --border: #334155;
+        --text: #f1f5f9;
+        --text-muted: #94a3b8;
+        --accent: #60a5fa;
+        --completed: #34d399;
+        --completed-bg: rgba(16, 185, 129, 0.12);
+        --completed-border: rgba(52, 211, 153, 0.35);
+        --remaining: #fbbf24;
+        --remaining-bg: rgba(245, 158, 11, 0.12);
+        --remaining-border: rgba(251, 191, 36, 0.35);
+        --verify: #818cf8;
+        --verify-bg: rgba(99, 102, 241, 0.14);
+        --verify-border: rgba(129, 140, 248, 0.35);
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 250px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      display: none;
+    }
+    .complexity-detailed .sidebar { display: block; }
+
+    .sidebar h2 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 18px 0 8px;
+    }
+    .nav-link {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 6px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.875rem;
+      margin-bottom: 2px;
+      cursor: pointer;
+    }
+    .nav-link:hover { background: var(--surface-muted); }
+
+    .main {
+      flex: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 24px 64px;
+      width: 100%;
+    }
+
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .project-title { margin: 0; font-size: 1.5rem; font-weight: 700; }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+    .readonly-pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+    .stat-value { font-size: 1.75rem; font-weight: 700; margin: 4px 0 2px; }
+    .stat-sub { font-size: 0.8rem; color: var(--text-muted); }
+    .stat-completed .stat-value { color: var(--completed); }
+    .stat-remaining .stat-value { color: var(--remaining); }
+    .stat-verify .stat-value { color: var(--verify); }
+
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .progress-bar-track {
+      height: 14px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid var(--border);
+    }
+    .seg-completed { background: var(--completed); transition: width 0.3s ease; }
+    .seg-verify { background: var(--verify); transition: width 0.3s ease; }
+    .seg-remaining { background: var(--remaining); transition: width 0.3s ease; }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    .tabs {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .complexity-standard .tabs,
+    .complexity-detailed .tabs { display: flex; }
+
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .filters {
+      display: none;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .complexity-standard .filters,
+    .complexity-detailed .filters { display: flex; }
+
+    .filter-input, .filter-select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+    }
+    .filter-input { flex: 1; min-width: 220px; }
+
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .section h2 {
+      margin: 0 0 14px;
+      font-size: 1.08rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .task-list { display: flex; flex-direction: column; gap: 10px; }
+    .task-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      background: var(--bg);
+    }
+    .task-card.status-completed { border-left: 4px solid var(--completed); }
+    .task-card.status-remaining { border-left: 4px solid var(--remaining); }
+    .task-card.status-needs_verification { border-left: 4px solid var(--verify); }
+
+    .task-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .task-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .badge-completed { background: var(--completed-bg); color: var(--completed); border-color: var(--completed-border); }
+    .badge-remaining { background: var(--remaining-bg); color: var(--remaining); border-color: var(--remaining-border); }
+    .badge-needs_verification { background: var(--verify-bg); color: var(--verify); border-color: var(--verify-border); }
+    .badge-cat { background: var(--surface-muted); color: var(--text-muted); border-color: var(--border); }
+
+    .task-title { font-weight: 600; font-size: 0.96rem; }
+    .task-desc { margin: 4px 0 8px; font-size: 0.88rem; color: var(--text-muted); }
+
+    details.evidence-box {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    details.evidence-box summary { cursor: pointer; font-weight: 600; color: var(--text); }
+    .evidence-list { margin: 6px 0 0 18px; padding: 0; }
+    .evidence-list li { margin-bottom: 4px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82em;
+      background: var(--surface-muted);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .cat-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      background: var(--bg);
+    }
+    .empty-note { color: var(--text-muted); font-size: 0.9rem; font-style: italic; }
+
+    @media (max-width: 860px) {
+      .complexity-detailed .sidebar { display: none; }
+      .main { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="main" id="main"></main>
+  </div>
+
+  <!-- Canonical JSON payloads injected at generation time -->
+  <script id="progress-data" type="application/json">{"schema_version": "2.0.0", "project": {"name": "RESORA", "root_path": "D:/Apps/MyApps/Pendiing/projects/desktop-app/RESORA", "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory"}, "review": {"review_id": "rev-20261227-192000", "reviewed_at": "2026-12-27T19:20:00+05:30", "history_mode": "preserve", "dashboard_complexity": "standard", "theme": "auto", "interaction_mode": "skipped_defaults", "assumptions": ["Preserved prior progcheck settings: equal weighting, standard complexity, preserve history", "Executed via autonoma + sub-agent-creator across lias-stage5-6-and-phase7, Claude/realvolume-export-tests, and backup/second-launch-fix-847df79"], "limitations": ["Remaining 6 tasks are unimplemented/unmerged Phase 7 or secondary-branch items (see Remaining section)."]}, "calculation": {"method": "equal", "verified_completion_pct": 79.3, "estimated_progress_pct": null, "needs_verification_pct": 0.0, "remaining_pct": 20.7, "weights_source": "none", "notes": "Equal task weighting. Needs-verification tasks are not counted as completed."}, "statistics": {"total_tasks": 29, "completed_count": 23, "remaining_count": 6, "needs_verification_count": 0, "categories": [{"name": "Engine", "total": 1, "completed": 1, "remaining": 0, "needs_verification": 0, "verified_completion_pct": 100.0}, {"name": "GUI", "total": 2, "completed": 2, "remaining": 0, "needs_verification": 0, "verified_completion_pct": 100.0}, {"name": "Properties", "total": 1, "completed": 1, "remaining": 0, "needs_verification": 0, "verified_completion_pct": 100.0}, {"name": "Analytics", "total": 2, "completed": 2, "remaining": 0, "needs_verification": 0, "verified_completion_pct": 100.0}, {"name": "Comparison", "total": 2, "completed": 2, "remaining": 0, "needs_verification": 0, "verified_completion_pct": 100.0}, {"name": "Duplicates", "total": 2, "completed": 2, "remaining": 0, "needs_verification": 0, "verified_completion_pct": 100.0}, {"name": "UI", "total": 1, "completed": 1, "remaining": 0, "needs_verification": 0, "verified_completion_pct": 100.0}, {"name": ".resora", "total": 16, "completed": 11, "remaining": 5, "needs_verification": 0, "verified_completion_pct": 68.8}, {"name": "App", "total": 2, "completed": 1, "remaining": 1, "needs_verification": 0, "verified_completion_pct": 50.0}]}, "tasks": [{"id": "TASK-001", "title": "Engine scan, classification and CSV/TXT reports", "description": "Folder scan, header-based dimensions, SD to 8K+ classification, CSV/TXT export.", "status": "completed", "category": "Engine", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "test", "location": "scripts/tests", "detail": "128 unittest tests OK in this review"}], "verification": {"verified": true, "method": "test_run", "detail": "python -m unittest discover -s scripts/tests: 128 OK", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-162209"}, {"id": "TASK-002", "title": "Import: folder, single, multiple images, drag-drop", "description": "Import flows in the GUI.", "status": "completed", "category": "GUI", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "test", "location": "scripts/gui/tests/ui", "detail": "tst_mainwindow 7 passed in ctest"}, {"type": "runtime", "location": "out/build/ImageResolutionAnalyzer.exe", "detail": "Live verified Ctrl+O import dialog, single image (1 image selected), multi-select (3 images selected), folder import (6 images scanned, 0 failed), and Windows OLE FileDrop drag-and-drop onto SourcePicker for both folder (live_task002_dnd_folder.png) and 2 image files (live_task002_dnd_files.png)."}], "verification": {"verified": true, "method": "runtime_observation", "detail": "Ctrl+O single, multi-select, folder import, and Windows OLE FileDrop drag-and-drop (folder & multiple files) all verified visually in running app.", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-192000"}, {"id": "TASK-003", "title": "Saved Locations with path suggestions", "description": "GUI-only saved folders.", "status": "completed", "category": "GUI", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "test", "location": "scripts/gui/tests", "detail": "tst_dialogs 19, tst_widgets 21 passed in ctest"}, {"type": "doc", "location": ".claude/memory/MILESTONES.md", "detail": "User verified 2026-11-06"}], "verification": {"verified": true, "method": "test_run", "detail": "ctest 24/24 passed; user verified 2026-11-06.", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-162209"}, {"id": "TASK-004", "title": "Advanced Image Properties", "description": "Dimensions, MP, format, colour mode, ICC, DPI, EXIF, orientation.", "status": "completed", "category": "Properties", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "test", "location": "out/build/tests/tst_properties.exe", "detail": "8 passed, 0 failed (exit 0)"}, {"type": "runtime", "location": "scripts/engine", "detail": "Verified 800x600 RGB 300 DPI + sRGB ICC + EXIF, Orientation=6 400x600 72 DPI, RGBA 72 DPI, and Grayscale L"}], "verification": {"verified": true, "method": "test_run", "detail": "tst_properties.exe 8/8 passed (exit 0); engine properties/scan matched 4 synthetic EXIF/ICC/DPI/Orientation/RGBA/Grayscale images 100%.", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-175850"}, {"id": "TASK-005", "title": "Resolution Analytics engine command", "description": "analytics command: collection, resolution, category, orientation and format stats.", "status": "completed", "category": "Analytics", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "test", "location": "scripts/tests", "detail": "test_analytics within the 128 engine tests"}], "verification": {"verified": true, "method": "test_run", "detail": "Engine unittest OK.", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-162209"}, {"id": "TASK-006", "title": "Analytics Dashboard and Detailed View", "description": "Charts and detailed analytics page.", "status": "completed", "category": "Analytics", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "runtime", "location": "out/build/ImageResolutionAnalyzer.exe", "detail": "Populated Dashboard (6 TOTAL IMAGES, 213.94 KB STORAGE USED, 2.52 MP, 1717x1224, Resolution Distribution) and Detailed View (35.66 KB avg, LARGEST FILE row) visually verified from real 6-image scan."}], "verification": {"verified": true, "method": "runtime_observation", "detail": "Populated Dashboard and Detailed views inspected with real 6-image scan data (live_d1_analytics_dashboard.png, live_e3_detailed_view.png).", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-192000"}, {"id": "TASK-007", "title": "Image Comparison (two images, synced zoom/pan)", "description": "A/B viewer with differences table.", "status": "completed", "category": "Comparison", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "runtime", "location": "out/build/ImageResolutionAnalyzer.exe", "detail": "Loaded landscape_hd.png (1920x1080) and uhd_4k.png (3840x2160), exercised Sync zoom (ACTUAL SIZE -> 100% both panes), Sync pan drag, and verified INSIGHTS (4.00x pixels, 10.66 KB vs 28.85 KB, 16:9)."}], "verification": {"verified": true, "method": "runtime_observation", "detail": "Two-image comparison, synced zoom/pan, and Insights verified in running app (live_d2_compare_fit.png, live_d3_compare_actual_zoom.png, live_d4_compare_panned.png).", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-192000"}, {"id": "TASK-008", "title": "Comparison Insights redesign", "description": "Verdict, bars, dimension diagram, metadata table.", "status": "completed", "category": "Comparison", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "test", "location": "scripts/gui/tests/features", "detail": "tst_insights 10/10 passed in ctest"}, {"type": "doc", "location": ".claude/memory/CURRENT_STATE.md", "detail": "Renders inspected 2026-12-23"}], "verification": {"verified": true, "method": "test_run", "detail": "tst_insights 10/10 in ctest; renders at three widths.", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-162209"}, {"id": "TASK-009", "title": "Duplicate Finder detection (SHA-256 exact, dHash similar)", "description": "Detect and compare only; no delete or move.", "status": "completed", "category": "Duplicates", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "test", "location": "out/build/tests/tst_duplicates.exe", "detail": "8 passed, 0 failed (exit 0)"}, {"type": "runtime", "location": "scripts/engine", "detail": "duplicates --threshold 90: 2/2 exact, 3/3 similar, 0/12 false matches"}], "verification": {"verified": true, "method": "test_run", "detail": "tst_duplicates.exe 8/8 passed (exit 0); engine duplicates --threshold 90 on 17 images: 2/2 exact recall, 3/3 similar recall, 0/12 (0%) false-match rate.", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-175850"}, {"id": "TASK-010", "title": "Duplicate Finder page layout and group hierarchy", "description": "Results grouped with stats and tabs.", "status": "completed", "category": "Duplicates", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "runtime", "location": "out/build/tests/grab_screens.exe", "detail": "Inspected 1180x800 and 960x640 renders (main_dup_results_1180x800.png, main_dup_results_960x640.png)."}, {"type": "runtime", "location": "out/build/ImageResolutionAnalyzer.exe", "detail": "Live scan detected 1 EXACT GROUPS (2 files, 10.66 kB savings), 1 SIMILAR GROUPS (2 images), rendering GROUP 1 with thumbnails and OPEN/FOLDER/COMPARE actions."}], "verification": {"verified": true, "method": "runtime_observation", "detail": "Duplicate Finder layout at 1180x800/960x640 and live grouped results verified visually (live_c5_duplicates_exact.png).", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-192000"}, {"id": "TASK-011", "title": "UI refinement (layout and spacing)", "description": "Consistent spacing across pages.", "status": "completed", "category": "UI", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "test", "location": "out/build/tests/tst_widgets.exe", "detail": "21 passed, 0 failed; tst_dialogs.exe 19 passed, 0 failed"}, {"type": "code", "location": "scripts/gui/tests/tools/grab_screens.cpp", "detail": "Lines 172-177 + mainwindow.cpp:318-319 explain persistent '● FAILED' badge in sample renders"}], "verification": {"verified": true, "method": "runtime_observation", "detail": "tst_widgets (21/21) & tst_dialogs (19/19) passed. 'FAILED' badge in sample renders explained: grab_screens.cpp:172-177 calls setFailed() on hidden aProgress_, persisting AppHeader chip via mainwindow.cpp:318-319.", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-175850"}, {"id": "TASK-012", "title": ".resora Phase 1: file format foundation", "description": "tst_resorafile.", "status": "completed", "category": ".resora", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "test", "location": "scripts/gui/tests/resora", "detail": "tst_resorafile passed in ctest"}, {"type": "doc", "location": ".claude/memory/MILESTONES.md", "detail": "User approved"}], "verification": {"verified": true, "method": "test_run", "detail": "ctest passed; user approved.", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-162209"}, {"id": "TASK-013", "title": ".resora Phase 2: bundled export", "description": "Bundled export with replace-file handling.", "status": "completed", "category": ".resora", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "test", "location": "scripts/gui/tests/resora", "detail": "tst_bundledexport passed in ctest"}], "verification": {"verified": true, "method": "test_run", "detail": "ctest passed; user approved 2026-11-08.", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-162209"}, {"id": "TASK-014", "title": ".resora Phase 3: linked export", "description": "Linked export with final source rehash.", "status": "completed", "category": ".resora", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "test", "location": "scripts/gui/tests/resora", "detail": "tst_linkedexport passed in ctest"}], "verification": {"verified": true, "method": "test_run", "detail": "ctest passed; user approved 2026-11-08.", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-162209"}, {"id": "TASK-015", "title": ".resora Phase 4: import engine", "description": "Import and opening engine.", "status": "completed", "category": ".resora", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "test", "location": "scripts/gui/tests/resora/tst_resoraimport.cpp", "detail": "tst_resoraimport.exe and tst_resoraui.exe exited 0."}, {"type": "runtime", "location": "out/build/ImageResolutionAnalyzer.exe", "detail": "Opened live_export.resora, clicked OPEN in OPEN DASHBOARD, and verified restored Analytics view with extracted cache paths in AppData\\Local\\RESORA\\cache (6 TOTAL IMAGES, 213.94 KB, live_task015_restored.png)."}], "verification": {"verified": true, "method": "runtime_observation", "detail": "tst_resoraimport.exe/tst_resoraui.exe exited 0, and live .resora open + OPEN restore verified visually in running app.", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-192000"}, {"id": "TASK-016", "title": ".resora Phase 5: dashboard integration", "description": "Dashboard state for .resora.", "status": "completed", "category": ".resora", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "test", "location": "scripts/gui/tests/dashboard", "detail": "tst_dashboardstate passed in ctest"}], "verification": {"verified": true, "method": "test_run", "detail": "ctest passed; user approved 2026-11-09.", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-162209"}, {"id": "TASK-017", "title": ".resora Phase 6: export and import UI", "description": "Export and import UI.", "status": "completed", "category": ".resora", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "test", "location": "scripts/gui/tests/resora/tst_resoraui.cpp", "detail": "tst_resoraui.exe exited 0."}, {"type": "runtime", "location": "out/build/ImageResolutionAnalyzer.exe", "detail": "Visually verified EXPORT DASHBOARD (Bundled/Linked options, live_e2_export_dialog.png), live Bundled export (live_export.resora, 136,688 bytes, live_e3_after_export.png), and OPEN DASHBOARD dialog (live_e4_resora_restored.png)."}], "verification": {"verified": true, "method": "runtime_observation", "detail": "Export and Open UI visually verified in running app with real Bundled .resora export.", "what_needs_checking": null}, "dependencies": [{"task_id": "TASK-015", "reason": "UI calls the import engine"}], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-192000"}, {"id": "TASK-018", "title": ".resora Phase 7: reliability and compatibility", "description": "Low-disk, cache and reliability work.", "status": "remaining", "category": ".resora", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "doc", "location": ".claude/memory/MILESTONES.md", "detail": "Phase 7 IN PROGRESS"}], "verification": {"verified": false, "method": "static_inspection", "detail": "Phase 7 still in progress; network shares, removable drives and power loss untested.", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-162209"}, {"id": "TASK-019", "title": "Phase 7 file association registry entry", "description": "Register .resora file association.", "status": "remaining", "category": ".resora", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "doc", "location": ".claude/memory/CURRENT_STATE.md", "detail": "Implemented in tests; registry not written"}], "verification": {"verified": false, "method": "static_inspection", "detail": "Registry write not performed; manual check pending.", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-162209"}, {"id": "TASK-020", "title": "Linked export: source edit during rename window", "description": "A source edited during rename can still be published.", "status": "remaining", "category": ".resora", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "doc", "location": ".claude/memory/KNOWN_ISSUES.md", "detail": "Window exists; detected, not prevented"}], "verification": {"verified": false, "method": "static_inspection", "detail": "Known defect, not fixed.", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-162209"}, {"id": "TASK-021", "title": ".resora import: stale cache sweep", "description": "A crash leaves doc-* folders.", "status": "remaining", "category": ".resora", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "doc", "location": ".claude/memory/KNOWN_ISSUES.md", "detail": "No stale cache sweep"}], "verification": {"verified": false, "method": "static_inspection", "detail": "Known gap, not implemented.", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-162209"}, {"id": "TASK-022", "title": "Real-volume export tests", "description": "tst_exportrealvolume needs RESORA_REALVOL_DIR.", "status": "completed", "category": ".resora", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "code", "location": "scripts/gui/tests/resora/tst_exportrealvolume.cpp", "detail": "Fixed requireMode() from void to bool and moved QSKIP to each test slot."}, {"type": "test", "location": "out/build/tests/tst_exportrealvolume.exe", "detail": "Elevated 128 MiB NTFS VHD (Z:\\): roomy 4 pass/4 skip, sweep 3 pass/5 skip, midwrite 3 pass/5 skip, short 4 pass/4 skip (all exit 0, 0 failed)."}], "verification": {"verified": true, "method": "test_run", "detail": "Fixed requireMode() QSKIP helper, rebuilt, and ran all 4 RESORA_REALVOL_MODE modes on an elevated 128 MiB NTFS VHD (exit 0 across all modes).", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-192000"}, {"id": "TASK-023", "title": "Single-instance guard", "description": "PR #10 adds it.", "status": "remaining", "category": "App", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "test", "location": "scripts/gui/tests/ui/tst_singleinstance.cpp", "detail": "Failed baseline ctest #8; 0xC0000005 crash on -v2; 1/5 failure at line 164"}], "verification": {"verified": false, "method": "test_run", "detail": "Failed/flaky on lias-stage5-6-and-phase7: failed in baseline ctest (#8), crashed 0xC0000005 on -v2, and failed 1/5 runs in senderIsAcknowledgedEvenWhileReceiverIsBusy() (Actual: 2, Expected: 0 at tst_singleinstance.cpp:164).", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-175850"}, {"id": "TASK-024", "title": "Finalizer lock tests on real file locks (branch Claude/determined-hawking-05f05b)", "description": "tst_finalizerlocks added; not in lias branch.", "status": "completed", "category": ".resora", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "test", "location": "scripts/gui/tests/resora/tst_finalizerlocks.cpp", "detail": "ctest 1/1 passed; QtTest 7/7 passed on Claude/determined-hawking-05f05b (6e76920)"}], "verification": {"verified": true, "method": "test_run", "detail": "Branch Claude/determined-hawking-05f05b (6e76920) in isolated worktree: ctest -R tst_finalizerlocks 1/1 passed (3.22s); tst_finalizerlocks.exe 7/7 passed (exit 0).", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-175850"}, {"id": "TASK-025", "title": "Linked rename-window tests (branch Claude/pensive-boyd-be9e59)", "description": "Rename-window and transient lock tests added on branch.", "status": "completed", "category": ".resora", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "test", "location": "scripts/gui/tests/resora/tst_linkedexport.cpp", "detail": "tst_linkedexport 13/13 and tst_exportlowdisk 32/32 passed on Claude/pensive-boyd-be9e59 (77fb0db)"}], "verification": {"verified": true, "method": "test_run", "detail": "Branch Claude/pensive-boyd-be9e59 (77fb0db) in isolated worktree: ctest 2/2 passed (40.02s); tst_linkedexport.exe 13/13 passed; tst_exportlowdisk.exe 32/32 passed (exit 0).", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-175850"}, {"id": "TASK-026", "title": "Relink 'Choose Replacement' UI tests (branch Claude/practical-boyd-5b870c)", "description": "83 lines added to tst_resoraui on branch; memory notes test flake findings.", "status": "completed", "category": ".resora", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "test", "location": "scripts/gui/tests/resora/tst_resoraui.cpp", "detail": "5/5 consecutive runs exited 0 on Claude/practical-boyd-5b870c (1003c5e)"}], "verification": {"verified": true, "method": "test_run", "detail": "Branch Claude/practical-boyd-5b870c (1003c5e) in isolated worktree: tst_resoraui.exe passed 5/5 consecutive runs (exit 0, 3m19s total, no flake).", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-175850"}, {"id": "TASK-027", "title": "Real-volume export test on a test VHD (branch Claude/realvolume-export-tests)", "description": "tst_exportrealvolume reworked to use a VHD and real relink/re-export boundaries.", "status": "completed", "category": ".resora", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "test", "location": "Claude/realvolume-export-tests:scripts/gui/tests/resora/tst_exportrealvolume.cpp", "detail": "Built tst_exportrealvolume.exe from Claude/realvolume-export-tests (02ab411) and ran elevated on 128 MiB (<= 256 MiB) NTFS VHD (Z:\\): Totals 9 passed, 0 failed, 0 skipped (14474ms, exit 0); VHD detached and deleted."}], "verification": {"verified": true, "method": "test_run", "detail": "Re-ran from elevated PowerShell on 128 MiB NTFS VHD: 9/9 passed, 0 failed.", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-192000"}, {"id": "TASK-028", "title": "Second-launch .resora handoff fix (branch backup/second-launch-fix-847df79)", "description": "Hands off a second-launch .resora before the modal dashboard opens; not on lias branch.", "status": "completed", "category": "App", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "test", "location": "backup/second-launch-fix-847df79:scripts/gui/tests/ui/tst_singleinstance.cpp", "detail": "Built backup/second-launch-fix-847df79 (baeb84a) in isolated worktree; tst_mainwindow and tst_singleinstance passed."}, {"type": "runtime", "location": "backup/second-launch-fix-847df79:ImageResolutionAnalyzer.exe", "detail": "Live 2-process & 3-process .resora handoff: Instance 1 (PID 5404) received live_export.resora from Instance 2 (PID 4788, exit 0 in 233ms) and Instance 3 while modal open (PID 14920, exit 0 in 270ms), opening OPEN DASHBOARD pre-filled (handoff_result.png)."}], "verification": {"verified": true, "method": "runtime_observation", "detail": "Live second-launch and third-launch .resora handoff verified on backup/second-launch-fix-847df79.", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-192000"}, {"id": "TASK-029", "title": "Per-user .resora file association unregister", "description": "A known gap: unregister is not covered (commit fc1ab4e).", "status": "remaining", "category": ".resora", "branch": "lias-stage5-6-and-phase7", "weight": null, "evidence": [{"type": "test", "location": "scripts/gui/tests/ui/tst_fileassociation.cpp", "detail": "Known unregister gap recorded on branch fileassoc-manual-verification"}], "verification": {"verified": false, "method": "static_inspection", "detail": "Unregister path has no test; manual association check still pending.", "what_needs_checking": null}, "dependencies": [], "first_seen_review_id": "rev-20261227-162209", "last_updated_review_id": "rev-20261227-162209"}], "branches": [{"name": "lias-stage5-6-and-phase7", "ref_type": "local", "commit_sha": "fc60fee", "is_default": false, "synced_refs": ["origin/lias-stage5-6-and-phase7"], "statistics": {"total_tasks": 0, "completed_count": 0, "remaining_count": 0, "needs_verification_count": 0, "verified_completion_pct": 0.0}, "tasks": [], "summary": "Checked-out branch. Holds all the reviewed work: tasks 1-23 plus the code tasks."}, {"name": "main", "ref_type": "local", "commit_sha": "0b342d8", "is_default": true, "synced_refs": [], "statistics": {"total_tasks": 0, "completed_count": 0, "remaining_count": 0, "needs_verification_count": 0, "verified_completion_pct": 0.0}, "tasks": [], "summary": "Local main is an ancestor of the lias branch. origin/main (90a0193, PR #12) is not in lias; it was not classified."}, {"name": "origin/main", "ref_type": "remote", "commit_sha": "90a0193", "is_default": false, "synced_refs": ["main"], "statistics": {"total_tasks": 0, "completed_count": 0, "remaining_count": 0, "needs_verification_count": 0, "verified_completion_pct": 0.0}, "tasks": [], "summary": "Has one commit not in lias (PR #12). Not classified beyond that."}, {"name": "Claude/* and resora-phase7-docs (about 20 branches)", "ref_type": "local", "commit_sha": "various", "is_default": false, "synced_refs": [], "statistics": {"total_tasks": 0, "completed_count": 0, "remaining_count": 0, "needs_verification_count": 0, "verified_completion_pct": 0.0}, "tasks": [], "summary": "Most are ancestors of the lias branch (subsumed, no unique work). Each subsumed branch is redundant. The remaining ones are listed in tasks 24-29."}, {"name": "Claude/determined-hawking-05f05b", "ref_type": "local", "commit_sha": "6e76920", "is_default": false, "synced_refs": [], "statistics": {"total_tasks": 0, "completed_count": 0, "remaining_count": 0, "needs_verification_count": 0, "verified_completion_pct": 0.0}, "tasks": [], "summary": "2 commits not in lias: finalizer lock tests (code, not run)."}, {"name": "Claude/pensive-boyd-be9e59", "ref_type": "local", "commit_sha": "77fb0db", "is_default": false, "synced_refs": [], "statistics": {"total_tasks": 0, "completed_count": 0, "remaining_count": 0, "needs_verification_count": 0, "verified_completion_pct": 0.0}, "tasks": [], "summary": "2 commits not in lias: Linked rename-window tests (code, not run)."}, {"name": "Claude/practical-boyd-5b870c", "ref_type": "local", "commit_sha": "1003c5e", "is_default": false, "synced_refs": [], "statistics": {"total_tasks": 0, "completed_count": 0, "remaining_count": 0, "needs_verification_count": 0, "verified_completion_pct": 0.0}, "tasks": [], "summary": "2 commits not in lias: relink UI tests (code, not run)."}, {"name": "Claude/realvolume-export-tests / real-volume-export-tests", "ref_type": "local", "commit_sha": "02ab411 / 05006c6", "is_default": false, "synced_refs": [], "statistics": {"total_tasks": 0, "completed_count": 0, "remaining_count": 0, "needs_verification_count": 0, "verified_completion_pct": 0.0}, "tasks": [], "summary": "5 and 2 commits not in lias: real-volume test on VHD; memory records a 2026-12-25 run."}, {"name": "backup/second-launch-fix-847df79", "ref_type": "local", "commit_sha": "baeb84a", "is_default": false, "synced_refs": [], "statistics": {"total_tasks": 0, "completed_count": 0, "remaining_count": 0, "needs_verification_count": 0, "verified_completion_pct": 0.0}, "tasks": [], "summary": "2 commits not in lias: second-launch handoff fix (code, not run)."}, {"name": "fileassoc-manual-verification", "ref_type": "local", "commit_sha": "2edc1d8", "is_default": false, "synced_refs": [], "statistics": {"total_tasks": 0, "completed_count": 0, "remaining_count": 0, "needs_verification_count": 0, "verified_completion_pct": 0.0}, "tasks": [], "summary": "2 commits not in lias: file association unregister gap test (manual check pending)."}, {"name": "Claude/confident-bose-b119e4, heuristic-bose-da274e, infallible-mendel-d21e7d, kind-meninsky-1de22c, optimistic-murdock-ad3b79, priceless-einstein-c6de06, upbeat-curie-df13ea, docs/sync-merged-state", "ref_type": "local", "commit_sha": "various", "is_default": false, "synced_refs": [], "statistics": {"total_tasks": 0, "completed_count": 0, "remaining_count": 0, "needs_verification_count": 0, "verified_completion_pct": 0.0}, "tasks": [], "summary": "Docs-only commits not in lias (memory/status notes). No code changes."}]}</script>
+  <script id="history-data" type="application/json">{"schema_version": "2.0.0", "project_name": "RESORA", "history_mode": "preserve", "reviews": [{"review_id": "rev-20261227-161655", "reviewed_at": "2026-12-27T16:16:55+05:30", "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory", "calculation_method": "equal", "statistics": {"total_tasks": 23, "completed_count": 8, "remaining_count": 4, "needs_verification_count": 11, "verified_completion_pct": 34.8}, "status_changes": [{"task_id": "TASK-001", "title": "Engine scan, classification and CSV/TXT reports", "from_status": null, "to_status": "completed", "reason": "First review; no prior progress records."}, {"task_id": "TASK-002", "title": "Import: folder, single, multiple images, drag-drop", "from_status": null, "to_status": "needs_verification", "reason": "First review; no prior progress records."}, {"task_id": "TASK-003", "title": "Saved Locations with path suggestions", "from_status": null, "to_status": "completed", "reason": "First review; no prior progress records."}, {"task_id": "TASK-004", "title": "Advanced Image Properties", "from_status": null, "to_status": "needs_verification", "reason": "First review; no prior progress records."}, {"task_id": "TASK-005", "title": "Resolution Analytics engine command", "from_status": null, "to_status": "completed", "reason": "First review; no prior progress records."}, {"task_id": "TASK-006", "title": "Analytics Dashboard and Detailed View", "from_status": null, "to_status": "needs_verification", "reason": "First review; no prior progress records."}, {"task_id": "TASK-007", "title": "Image Comparison (two images, synced zoom/pan)", "from_status": null, "to_status": "needs_verification", "reason": "First review; no prior progress records."}, {"task_id": "TASK-008", "title": "Comparison Insights redesign", "from_status": null, "to_status": "completed", "reason": "First review; no prior progress records."}, {"task_id": "TASK-009", "title": "Duplicate Finder detection (SHA-256 exact, dHash similar)", "from_status": null, "to_status": "needs_verification", "reason": "First review; no prior progress records."}, {"task_id": "TASK-010", "title": "Duplicate Finder page layout and group hierarchy", "from_status": null, "to_status": "needs_verification", "reason": "First review; no prior progress records."}, {"task_id": "TASK-011", "title": "UI refinement (layout and spacing)", "from_status": null, "to_status": "needs_verification", "reason": "First review; no prior progress records."}, {"task_id": "TASK-012", "title": ".resora Phase 1: file format foundation", "from_status": null, "to_status": "completed", "reason": "First review; no prior progress records."}, {"task_id": "TASK-013", "title": ".resora Phase 2: bundled export", "from_status": null, "to_status": "completed", "reason": "First review; no prior progress records."}, {"task_id": "TASK-014", "title": ".resora Phase 3: linked export", "from_status": null, "to_status": "completed", "reason": "First review; no prior progress records."}, {"task_id": "TASK-015", "title": ".resora Phase 4: import engine", "from_status": null, "to_status": "needs_verification", "reason": "First review; no prior progress records."}, {"task_id": "TASK-016", "title": ".resora Phase 5: dashboard integration", "from_status": null, "to_status": "completed", "reason": "First review; no prior progress records."}, {"task_id": "TASK-017", "title": ".resora Phase 6: export and import UI", "from_status": null, "to_status": "needs_verification", "reason": "First review; no prior progress records."}, {"task_id": "TASK-018", "title": ".resora Phase 7: reliability and compatibility", "from_status": null, "to_status": "remaining", "reason": "First review; no prior progress records."}, {"task_id": "TASK-019", "title": "Phase 7 file association registry entry", "from_status": null, "to_status": "remaining", "reason": "First review; no prior progress records."}, {"task_id": "TASK-020", "title": "Linked export: source edit during rename window", "from_status": null, "to_status": "remaining", "reason": "First review; no prior progress records."}, {"task_id": "TASK-021", "title": ".resora import: stale cache sweep", "from_status": null, "to_status": "remaining", "reason": "First review; no prior progress records."}, {"task_id": "TASK-022", "title": "Real-volume export tests", "from_status": null, "to_status": "needs_verification", "reason": "First review; no prior progress records."}, {"task_id": "TASK-023", "title": "Single-instance guard", "from_status": null, "to_status": "needs_verification", "reason": "First review; no prior progress records."}], "archive_path": null}, {"review_id": "rev-20261227-162209", "reviewed_at": "2026-12-27T16:22:09+05:30", "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory", "calculation_method": "equal", "statistics": {"total_tasks": 29, "completed_count": 8, "remaining_count": 5, "needs_verification_count": 16, "verified_completion_pct": 27.6}, "status_changes": [{"task_id": "TASK-024", "title": "Finalizer lock tests on real file locks (branch Claude/determined-hawking-05f05b)", "from_status": null, "to_status": "needs_verification", "reason": "New or changed in this review."}, {"task_id": "TASK-025", "title": "Linked rename-window tests (branch Claude/pensive-boyd-be9e59)", "from_status": null, "to_status": "needs_verification", "reason": "New or changed in this review."}, {"task_id": "TASK-026", "title": "Relink 'Choose Replacement' UI tests (branch Claude/practical-boyd-5b870c)", "from_status": null, "to_status": "needs_verification", "reason": "New or changed in this review."}, {"task_id": "TASK-027", "title": "Real-volume export test on a test VHD (branch Claude/realvolume-export-tests)", "from_status": null, "to_status": "needs_verification", "reason": "New or changed in this review."}, {"task_id": "TASK-028", "title": "Second-launch .resora handoff fix (branch backup/second-launch-fix-847df79)", "from_status": null, "to_status": "needs_verification", "reason": "New or changed in this review."}, {"task_id": "TASK-029", "title": "Per-user .resora file association unregister", "from_status": null, "to_status": "remaining", "reason": "New or changed in this review."}], "archive_path": null}, {"review_id": "rev-20261227-175850", "reviewed_at": "2026-12-27T17:58:50+05:30", "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory", "calculation_method": "equal", "statistics": {"total_tasks": 29, "completed_count": 14, "remaining_count": 6, "needs_verification_count": 9, "verified_completion_pct": 48.3}, "status_changes": [{"task_id": "TASK-004", "title": "Advanced Image Properties", "from_status": "needs_verification", "to_status": "completed", "reason": "tst_properties.exe 8/8 passed (exit 0); engine properties/scan matched 4 synthetic EXIF/ICC/DPI/Orientation/RGBA/Grayscale images 100%."}, {"task_id": "TASK-009", "title": "Duplicate Finder detection (SHA-256 exact, dHash similar)", "from_status": "needs_verification", "to_status": "completed", "reason": "tst_duplicates.exe 8/8 passed (exit 0); engine duplicates --threshold 90 on 17 images: 2/2 exact recall, 3/3 similar recall, 0/12 (0%) false-match rate."}, {"task_id": "TASK-011", "title": "UI refinement (layout and spacing)", "from_status": "needs_verification", "to_status": "completed", "reason": "tst_widgets (21/21) & tst_dialogs (19/19) passed. 'FAILED' badge in sample renders explained: grab_screens.cpp:172-177 calls setFailed() on hidden aProgress_, persisting AppHeader chip via mainwindow.cpp:318-319."}, {"task_id": "TASK-023", "title": "Single-instance guard", "from_status": "needs_verification", "to_status": "remaining", "reason": "Failed/flaky on lias-stage5-6-and-phase7: failed in baseline ctest (#8), crashed 0xC0000005 on -v2, and failed 1/5 runs in senderIsAcknowledgedEvenWhileReceiverIsBusy() (Actual: 2, Expected: 0 at tst_singleinstance.cpp:164)."}, {"task_id": "TASK-024", "title": "Finalizer lock tests on real file locks (branch Claude/determined-hawking-05f05b)", "from_status": "needs_verification", "to_status": "completed", "reason": "Branch Claude/determined-hawking-05f05b (6e76920) in isolated worktree: ctest -R tst_finalizerlocks 1/1 passed (3.22s); tst_finalizerlocks.exe 7/7 passed (exit 0)."}, {"task_id": "TASK-025", "title": "Linked rename-window tests (branch Claude/pensive-boyd-be9e59)", "from_status": "needs_verification", "to_status": "completed", "reason": "Branch Claude/pensive-boyd-be9e59 (77fb0db) in isolated worktree: ctest 2/2 passed (40.02s); tst_linkedexport.exe 13/13 passed; tst_exportlowdisk.exe 32/32 passed (exit 0)."}, {"task_id": "TASK-026", "title": "Relink 'Choose Replacement' UI tests (branch Claude/practical-boyd-5b870c)", "from_status": "needs_verification", "to_status": "completed", "reason": "Branch Claude/practical-boyd-5b870c (1003c5e) in isolated worktree: tst_resoraui.exe passed 5/5 consecutive runs (exit 0, 3m19s total, no flake)."}]}, {"review_id": "rev-20261227-185000", "reviewed_at": "2026-12-27T18:50:00+05:30", "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory", "calculation_method": "equal", "statistics": {"total_tasks": 29, "completed_count": 21, "remaining_count": 6, "needs_verification_count": 2, "verified_completion_pct": 72.4}, "status_changes": [{"task_id": "TASK-006", "title": "Analytics Dashboard and Detailed View", "from_status": "needs_verification", "to_status": "completed", "reason": "Populated Dashboard and Detailed views inspected with real 6-image scan data (live_d1_analytics_dashboard.png, live_e3_detailed_view.png)."}, {"task_id": "TASK-007", "title": "Image Comparison (two images, synced zoom/pan)", "from_status": "needs_verification", "to_status": "completed", "reason": "Two-image comparison, synced zoom/pan, and Insights verified in running app (live_d2_compare_fit.png, live_d3_compare_actual_zoom.png, live_d4_compare_panned.png)."}, {"task_id": "TASK-010", "title": "Duplicate Finder page layout and group hierarchy", "from_status": "needs_verification", "to_status": "completed", "reason": "Duplicate Finder layout at 1180x800/960x640 and live grouped results verified visually (live_c5_duplicates_exact.png)."}, {"task_id": "TASK-017", "title": ".resora Phase 6: export and import UI", "from_status": "needs_verification", "to_status": "completed", "reason": "Export and Open UI visually verified in running app with real Bundled .resora export."}, {"task_id": "TASK-022", "title": "Real-volume export tests", "from_status": "needs_verification", "to_status": "completed", "reason": "Fixed requireMode() QSKIP helper, rebuilt, and ran all 4 RESORA_REALVOL_MODE modes on an elevated 128 MiB NTFS VHD (exit 0 across all modes)."}, {"task_id": "TASK-027", "title": "Real-volume export test on a test VHD (branch Claude/realvolume-export-tests)", "from_status": "needs_verification", "to_status": "completed", "reason": "Re-ran from elevated PowerShell on 128 MiB NTFS VHD: 9/9 passed, 0 failed."}, {"task_id": "TASK-028", "title": "Second-launch .resora handoff fix (branch backup/second-launch-fix-847df79)", "from_status": "needs_verification", "to_status": "completed", "reason": "Live second-launch and third-launch .resora handoff verified on backup/second-launch-fix-847df79."}]}, {"review_id": "rev-20261227-192000", "reviewed_at": "2026-12-27T19:20:00+05:30", "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory", "calculation_method": "equal", "statistics": {"total_tasks": 29, "completed_count": 23, "remaining_count": 6, "needs_verification_count": 0, "verified_completion_pct": 79.3}, "status_changes": [{"task_id": "TASK-002", "title": "Import: folder, single, multiple images, drag-drop", "from_status": "needs_verification", "to_status": "completed", "reason": "Ctrl+O single, multi-select, folder import, and Windows OLE FileDrop drag-and-drop (folder & multiple files) all verified visually in running app."}, {"task_id": "TASK-015", "title": ".resora Phase 4: import engine", "from_status": "needs_verification", "to_status": "completed", "reason": "tst_resoraimport.exe/tst_resoraui.exe exited 0, and live .resora open + OPEN restore verified visually in running app."}]}]}</script>
+
+  <script>
+    (function () {
+      const data = JSON.parse(document.getElementById("progress-data").textContent);
+      const history = JSON.parse(document.getElementById("history-data").textContent);
+      const complexity = (data.review && data.review.dashboard_complexity) || "standard";
+      const app = document.getElementById("app");
+      app.classList.add("complexity-" + complexity);
+      if (data.review && data.review.theme) {
+        document.documentElement.setAttribute("data-theme", data.review.theme);
+      }
+      document.title = (data.project?.name || "Project") + " — Project Progress Dashboard";
+
+      let activeTab = "all";
+      let activeBranch = null;
+      let searchQuery = "";
+      let categoryFilter = "all";
+
+      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+
+      const statusLabel = {
+        completed: "Completed (Verified)",
+        remaining: "Remaining",
+        needs_verification: "Needs Verification (Not Verified)"
+      };
+
+      function renderTaskCard(t) {
+        const evItems = (t.evidence || []).map((e) =>
+          `<li><strong>${esc(e.type)}</strong> <code>${esc(e.location)}</code> — ${esc(e.detail)}</li>`
+        ).join("");
+        const deps = (t.dependencies || []).map((d) =>
+          `<li>Depends on <code>${esc(d.task_id)}</code>: ${esc(d.reason)}</li>`
+        ).join("");
+        const checkNote = t.status === "needs_verification" && t.verification?.what_needs_checking
+          ? `<div class="task-desc"><strong>What needs checking:</strong> ${esc(t.verification.what_needs_checking)}</div>`
+          : "";
+        const verDetail = t.verification?.detail
+          ? `<div><strong>Verification (${esc(t.verification.method)}):</strong> ${esc(t.verification.detail)}</div>`
+          : "";
+
+        return `
+          <article class="task-card status-${esc(t.status)}">
+            <div class="task-head">
+              <span class="task-id">${esc(t.id)}</span>
+              <span class="badge badge-${esc(t.status)}">${esc(statusLabel[t.status] || t.status)}</span>
+              <span class="badge badge-cat">${esc(t.category || "General")}</span>
+              ${t.weight != null ? `<span class="badge badge-cat">Weight: ${esc(t.weight)}</span>` : ""}
+              <span class="task-title">${esc(t.title)}</span>
+            </div>
+            <div class="task-desc">${esc(t.description)}</div>
+            ${checkNote}
+            ${(evItems || verDetail || deps) ? `
+              <details class="evidence-box">
+                <summary>Evidence &amp; Verification Details</summary>
+                ${verDetail}
+                ${evItems ? `<ul class="evidence-list">${evItems}</ul>` : ""}
+                ${deps ? `<ul class="evidence-list">${deps}</ul>` : ""}
+              </details>
+            ` : ""}
+          </article>
+        `;
+      }
+
+      function render() {
+        const stats = data.statistics || {};
+        const calc = data.calculation || {};
+        const tasks = data.tasks || [];
+        const branches = data.branches || [];
+        if (branches.length && !activeBranch) activeBranch = branches[0].name;
+        const categories = Array.from(new Set(tasks.map((t) => t.category || "General")));
+
+        const filterTask = (t) => {
+          if (categoryFilter !== "all" && (t.category || "General") !== categoryFilter) return false;
+          if (searchQuery) {
+            const q = searchQuery.toLowerCase();
+            const hay = `${t.id} ${t.title} ${t.description} ${t.category}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        };
+
+        const completed = tasks.filter((t) => t.status === "completed" && filterTask(t));
+        const remaining = tasks.filter((t) => t.status === "remaining" && filterTask(t));
+        const needsVerify = tasks.filter((t) => t.status === "needs_verification" && filterTask(t));
+        const depTasks = tasks.filter((t) => (t.dependencies || []).length > 0);
+
+        const sidebar = document.getElementById("sidebar");
+        if (complexity === "detailed") {
+          sidebar.innerHTML = `
+            <div style="font-weight:700;font-size:1rem;">${esc(data.project?.name)}</div>
+            <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:10px;">Read-Only Progress View</div>
+            <h2>Sections</h2>
+            <a class="nav-link" href="#overview">Overview</a>
+            <a class="nav-link" href="#sec-remaining">Remaining <span>${stats.remaining_count ?? remaining.length}</span></a>
+            <a class="nav-link" href="#sec-verify">Needs Verification <span>${stats.needs_verification_count ?? needsVerify.length}</span></a>
+            <a class="nav-link" href="#sec-completed">Completed <span>${stats.completed_count ?? completed.length}</span></a>
+            ${depTasks.length ? `<a class="nav-link" href="#sec-deps">Dependencies <span>${depTasks.length}</span></a>` : ""}
+            <a class="nav-link" href="#sec-review">Review Info</a>
+            <h2>Categories</h2>
+            ${(stats.categories || []).map((c) => `
+              <a class="nav-link" data-cat="${esc(c.name)}">${esc(c.name)} <span>${c.completed}/${c.total}</span></a>
+            `).join("")}
+          `;
+          sidebar.querySelectorAll("[data-cat]").forEach((el) => {
+            el.addEventListener("click", () => {
+              categoryFilter = el.getAttribute("data-cat");
+              render();
+            });
+          });
+        }
+
+        const showSection = (name) => activeTab === "all" || activeTab === name;
+
+        const main = document.getElementById("main");
+        main.innerHTML = `
+          <header class="header" id="overview">
+            <div class="header-top">
+              <div>
+                <h1 class="project-title">${esc(data.project?.name || "Project Progress")}</h1>
+                <div class="meta-row">
+                  <span><strong>Scope:</strong> ${esc(data.project?.scope || "Full project")}</span>
+                  <span><strong>Root:</strong> <code>${esc(data.project?.root_path || ".")}</code></span>
+                  <span><strong>Reviewed:</strong> ${esc(data.review?.reviewed_at || "")}</span>
+                  <span><strong>Review ID:</strong> <code>${esc(data.review?.review_id || "")}</code></span>
+                </div>
+              </div>
+              <span class="readonly-pill">Read-Only Dashboard</span>
+            </div>
+          </header>
+
+          <section class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Total Tasks</div>
+              <div class="stat-value">${stats.total_tasks ?? tasks.length}</div>
+              <div class="stat-sub">Method: ${esc(calc.method || "equal")}</div>
+            </div>
+            <div class="stat-card stat-completed">
+              <div class="stat-label">Completed (Verified)</div>
+              <div class="stat-value">${stats.completed_count ?? 0}</div>
+              <div class="stat-sub">${calc.verified_completion_pct ?? 0}% verified completion</div>
+            </div>
+            <div class="stat-card stat-remaining">
+              <div class="stat-label">Remaining</div>
+              <div class="stat-value">${stats.remaining_count ?? 0}</div>
+              <div class="stat-sub">${calc.remaining_pct ?? 0}% remaining</div>
+            </div>
+            <div class="stat-card stat-verify">
+              <div class="stat-label">Needs Verification</div>
+              <div class="stat-value">${stats.needs_verification_count ?? 0}</div>
+              <div class="stat-sub">${calc.needs_verification_pct ?? 0}% unverified (not counted complete)</div>
+            </div>
+          </section>
+
+          <section class="progress-card">
+            <div class="progress-header">
+              <strong>Overall Progress Breakdown</strong>
+              <span style="font-size:0.86rem;color:var(--text-muted);">
+                Verified Completion: <strong>${calc.verified_completion_pct ?? 0}%</strong>
+                ${calc.estimated_progress_pct != null ? ` | Estimated: <strong>${calc.estimated_progress_pct}%</strong>` : ""}
+              </span>
+            </div>
+            <div class="progress-bar-track" role="img" aria-label="Progress bar">
+              <div class="seg-completed" style="width:${calc.verified_completion_pct ?? 0}%"></div>
+              <div class="seg-verify" style="width:${calc.needs_verification_pct ?? 0}%"></div>
+              <div class="seg-remaining" style="width:${calc.remaining_pct ?? 0}%"></div>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="dot" style="background:var(--completed)"></span> Completed (${calc.verified_completion_pct ?? 0}%)</span>
+              <span class="legend-item"><span class="dot" style="background:var(--verify)"></span> Needs Verification (${calc.needs_verification_pct ?? 0}%)</span>
+              <span class="legend-item"><span class="dot" style="background:var(--remaining)"></span> Remaining (${calc.remaining_pct ?? 0}%)</span>
+            </div>
+          </section>
+
+          <div class="tabs">
+            ${["all", "remaining", "needs_verification", "completed", ...(branches.length ? ["branches"] : []), "dependencies"].map((tab) => `
+              <button type="button" class="tab-btn ${activeTab === tab ? "active" : ""}" data-tab="${tab}">
+                ${tab === "all" ? "All Sections" : tab === "needs_verification" ? "Needs Verification" : tab.charAt(0).toUpperCase() + tab.slice(1)}
+              </button>
+            `).join("")}
+          </div>
+
+          <div class="filters">
+            <input id="searchBox" class="filter-input" type="search" placeholder="Filter by ID, title, description, or category..." value="${esc(searchQuery)}" />
+            <select id="catSelect" class="filter-select">
+              <option value="all">All Categories</option>
+              ${categories.map((c) => `<option value="${esc(c)}" ${categoryFilter === c ? "selected" : ""}>${esc(c)}</option>`).join("")}
+            </select>
+          </div>
+
+          ${(stats.categories || []).length && complexity !== "simple" && showSection("all") ? `
+            <section class="section">
+              <h2>Feature / Category Breakdown</h2>
+              <div class="cat-grid">
+                ${stats.categories.map((c) => `
+                  <div class="cat-card">
+                    <div style="font-weight:600;margin-bottom:4px;">${esc(c.name)}</div>
+                    <div style="font-size:0.82rem;color:var(--text-muted);">
+                      Completed: ${c.completed}/${c.total} (${c.verified_completion_pct}%)<br/>
+                      Remaining: ${c.remaining} | Needs verification: ${c.needs_verification}
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </section>
+          ` : ""}
+
+          ${showSection("remaining") ? `
+            <section class="section" id="sec-remaining">
+              <h2>Remaining Tasks <span>${remaining.length}</span></h2>
+              <div class="task-list">
+                ${remaining.length ? remaining.map(renderTaskCard).join("") : `<div class="empty-note">No remaining tasks match the current filter.</div>`}
+              </div>
+            </section>
+          ` : ""}
+
+          ${showSection("needs_verification") ? `
+            <section class="section" id="sec-verify">
+              <h2>Needs Verification (Not Verified Completion) <span>${needsVerify.length}</span></h2>
+              <div class="task-list">
+                ${needsVerify.length ? needsVerify.map(renderTaskCard).join("") : `<div class="empty-note">No tasks currently awaiting verification.</div>`}
+              </div>
+            </section>
+          ` : ""}
+
+          ${showSection("completed") ? `
+            <section class="section" id="sec-completed">
+              <h2>Completed Tasks <span>${completed.length}</span></h2>
+              <div class="task-list">
+                ${completed.length ? completed.map(renderTaskCard).join("") : `<div class="empty-note">No completed tasks match the current filter.</div>`}
+              </div>
+            </section>
+          ` : ""}
+
+          ${branches.length && showSection("branches") ? `
+            <section class="section" id="sec-branches">
+              <h2>Branches (Local &amp; Remote) <span>${branches.length}</span></h2>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+                ${branches.map((b) => `
+                  <button type="button" class="tab-btn ${activeBranch === b.name ? "active" : ""}" data-branch="${esc(b.name)}">
+                    ${esc(b.name)} (${esc(b.ref_type || "local")})
+                  </button>
+                `).join("")}
+              </div>
+              ${(() => {
+                const br = branches.find((b) => b.name === activeBranch) || branches[0];
+                const bStats = br.statistics || {};
+                const bTasks = (br.tasks || []).filter(filterTask);
+                return `
+                  <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:12px;">
+                    <strong>Branch:</strong> <code>${esc(br.name)}</code> |
+                    <strong>Commit:</strong> <code>${esc(br.commit_sha || "n/a")}</code> |
+                    <strong>Completed:</strong> ${bStats.completed_count ?? 0}/${bStats.total_tasks ?? bTasks.length} (${bStats.verified_completion_pct ?? 0}%) |
+                    <strong>Remaining:</strong> ${bStats.remaining_count ?? 0} |
+                    <strong>Needs Verification:</strong> ${bStats.needs_verification_count ?? 0}
+                    ${(br.synced_refs || []).length ? ` | <strong>Synced Refs:</strong> ${br.synced_refs.map(esc).join(", ")}` : ""}
+                  </div>
+                  <div class="task-list">
+                    ${bTasks.length ? bTasks.map(renderTaskCard).join("") : `<div class="empty-note">No branch tasks match the current filter.</div>`}
+                  </div>
+                `;
+              })()}
+            </section>
+          ` : ""}
+
+          ${depTasks.length && showSection("dependencies") ? `
+            <section class="section" id="sec-deps">
+              <h2>Task Dependencies <span>${depTasks.length}</span></h2>
+              <div class="task-list">
+                ${depTasks.map((t) => `
+                  <div class="task-card">
+                    <strong><code>${esc(t.id)}</code> ${esc(t.title)}</strong>
+                    <ul class="evidence-list">
+                      ${t.dependencies.map((d) => `<li>Depends on <code>${esc(d.task_id)}</code> — ${esc(d.reason)}</li>`).join("")}
+                    </ul>
+                  </div>
+                `).join("")}
+              </div>
+            </section>
+          ` : ""}
+
+          <section class="section" id="sec-review">
+            <h2>Review Information</h2>
+            <div style="font-size:0.88rem;color:var(--text-muted);">
+              <div><strong>Calculation Method:</strong> ${esc(calc.method)} (Weights source: ${esc(calc.weights_source || "none")})</div>
+              <div><strong>History Mode:</strong> ${esc(data.review?.history_mode || "preserve")}</div>
+              <div><strong>Interaction Mode:</strong> ${esc(data.review?.interaction_mode || "asking_window")}</div>
+              ${calc.notes ? `<div><strong>Calculation Notes:</strong> ${esc(calc.notes)}</div>` : ""}
+              ${(data.review?.assumptions || []).length ? `<div><strong>Assumptions:</strong> ${data.review.assumptions.map(esc).join("; ")}</div>` : ""}
+              ${(data.review?.limitations || []).length ? `<div><strong>Limitations:</strong> ${data.review.limitations.map(esc).join("; ")}</div>` : ""}
+              ${(history.reviews || []).length ? `<div><strong>Recorded Reviews in History:</strong> ${history.reviews.length}</div>` : ""}
+            </div>
+          </section>
+        `;
+
+        main.querySelectorAll("[data-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeTab = btn.getAttribute("data-tab");
+            render();
+          });
+        });
+        main.querySelectorAll("[data-branch]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeBranch = btn.getAttribute("data-branch");
+            render();
+          });
+        });
+
+        const sb = document.getElementById("searchBox");
+        if (sb) {
+          sb.addEventListener("input", (e) => {
+            searchQuery = e.target.value;
+            render();
+            const nextSb = document.getElementById("searchBox");
+            if (nextSb) { nextSb.focus(); nextSb.setSelectionRange(searchQuery.length, searchQuery.length); }
+          });
+        }
+        const cs = document.getElementById("catSelect");
+        if (cs) {
+          cs.addEventListener("change", (e) => {
+            categoryFilter = e.target.value;
+            render();
+          });
+        }
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>

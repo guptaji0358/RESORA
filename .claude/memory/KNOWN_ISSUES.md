@@ -35,7 +35,7 @@ None confirmed (per docs). Insights redesign unassessed [?].
 - Qt test binaries exit 0xc0000135 under plain ctest unless `D:\Library\Qt6\6.12.1\mingw_64\bin` and `D:\Library\Qt6\Tools\mingw1510_64\bin` are on PATH. Run ctest with those on PATH (run.bat is not used).
 
 ## 2026-11-12 Low-disk limits [V]
-- The free-space check is a snapshot: concurrent source growth is detected (Bundled budget capped at the estimate -> `SourceProblem`; Linked final rehash), not prevented. The 16 MiB reserve is a margin, not a guarantee. Real ENOSPC: superseded 2026-12-23 — the Writer now maps OS codes 112 (ERROR_DISK_FULL) and 39 (ERROR_HANDLE_DISK_FULL) to `OutOfSpace` -> `InsufficientStorage`. Caveat: Qt hides the native code, so it is read via `GetLastError()` right after the failed call (best effort, `storageerror.cpp`); not verified on a real full disk. Real full disk, network/removable drives and power loss untested.
+- The free-space check is a snapshot: concurrent source growth is detected (Bundled budget capped at the estimate -> `SourceProblem`; Linked final rehash), not prevented. The 16 MiB reserve is a margin, not a guarantee. Real ENOSPC: superseded 2026-12-23 — the Writer now maps OS codes 112 (ERROR_DISK_FULL) and 39 (ERROR_HANDLE_DISK_FULL) to `OutOfSpace` -> `InsufficientStorage`. Caveat: Qt hides the native code, so it is read via `GetLastError()` right after the failed call (best effort, `storageerror.cpp`). Partly verified 2026-12-24 by the user on a 16 MiB test VHD (Bundled and Linked return `InsufficientStorage`; 112 inferred, observed on a raw fill); one unexplained Linked success on re-export is not reproduced. A full disk on a real user volume, network/removable drives and power loss remain untested.
 
 ## 2026-12-23 note [V]
 - `.resora` import: the 2026-11-08 "no stale cache sweep" item above is resolved by the Phase 7 startup sweep (`sweepStaleCache`, 2026-11-10 entry). Treat the line as superseded.
@@ -50,3 +50,15 @@ None confirmed (per docs). Insights redesign unassessed [?].
 - Duplicates at 1180x800: the left-column note under FIND DUPLICATES is clipped at the bottom (the column scrolls). Layout only.
 - Analytics Dashboard and Resolution Analytics were rendered only in the empty state. Populated views are not verified by eye.
 - Comparison Insights redesign: now recorded as committed with tst_insights 10/10 (supersedes the "unverified" note above).
+
+## 2026-12-24 Linked rename-window gap [V code review, untested]
+- Linked export has a gap between the final rehash and the rename: a source changed in that window can be published unnoticed. Bundled is protected by its exact write budget; Linked is not. Not yet fixed; not tested on real disks. Recorded per user decision 2026-12-24. [superseded 2026-12-25] Fixed by post-publish source re-check (commit `9ca96cd`, merged to main as PR #12, `90a0193`); a change now returns `SourceProblem` and keeps the destination. Not tested on real disks.
+
+## 2026-12-24 Phase 6 manual relink-fixture findings [V manual, full control, screenshots]
+- Linked export count mismatch: the scan reports 3 images analyzed, the Linked export reports "2 image(s) linked" and the file contains only red.png and blue.png (green.png, same size as the others, is absent). The dialog does not explain this. Intended or a bug: undecided, needs the user's decision.
+- Relink table layout: the table is wider than the dialog, so the Status and Actions columns need horizontal scrolling. Layout only.
+- Analytics label contradiction: the subfolder caption says "subfolders included" while the "Include subfolders" toggle is off.
+- Averages: "Average megapixels" shows 0.00 MP for 64x64 images (rounding). Display only.
+- Unexplained segfault: the first `run.bat /nocommit` run had `tst_singleinstance` segfault (22/23) and the launcher stopped with exit 53. A rerun passed 23/23. Cause unknown.
+- Not tested: Replacement (Choose Replacement) and Remove from Dashboard, so the resolve path is unverified. Ctrl+Shift+E from the Analytics page after export was not re-tested.
+- Resolved decision (2026-12-24): the 2 vs 3 count is intended; export includes only dashboard-referenced images (DECISIONS.md, 2026-12-24 export image scope). Resolved 2026-12-24: the export dialog now states the scope (see DECISIONS.md wording entry); not yet checked visually in the running app.

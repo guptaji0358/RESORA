@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>RESORA - PROJECT_HISTORY</title>
+<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1d1d1f}
+nav{border-bottom:1px solid #ddd;margin-bottom:1rem;padding-bottom:.5rem;font-size:.9rem}
+pre{background:#f4f4f6;padding:.8rem;overflow-x:auto;border-radius:6px}
+code{background:#f4f4f6;padding:0 .2rem;border-radius:3px}
+table{border-collapse:collapse;margin:1rem 0}td,th{border:1px solid #ccc;padding:.3rem .6rem;vertical-align:top}
+th{background:#eef}a{color:#0b5cad}</style></head><body>
+<nav><a href="contents.html">Index</a></nav>
+<h1 id="project-history">Project history</h1>
+<p>Source: <code>git log</code> (17 commits to 04c9e02) and docs. <strong>The original conversations are not in the repo</strong>; only what commits/docs reveal is listed. Dates of early commits not recorded here [?].</p>
+<ol>
+<li><code>ba16a07</code> Initial commit; <code>e115604</code> legacy <code>image_analyzer.py</code> replaced by <code>main.py</code> Tkinter prototype (reference for classification rules).</li>
+<li>Engine: <code>0805bc2</code> NDJSON protocol/CLI/registry → <code>3ef3c0d</code> header-only metadata + discovery → <code>f2c1b3d</code> classification/aspect → <code>fe6d7fd</code> scan command → <code>3816173</code> CSV/TXT reports.</li>
+<li>Build: <code>98fec1a</code> run.bat + requirements.</li>
+<li>GUI: <code>1ce8cff</code> skeleton/theme → <code>6a21dff</code> QProcess + parser → <code>f32c1f5</code> report selectors → <code>00cf0be</code> progress/cancel → <code>3e62e60</code> results/metric cards → <code>0c7af43</code> frameless header, phase rail, chamfer buttons ("Darkroom").</li>
+<li><code>6c6c010</code> RESORA product identity → <code>b2bf4c7</code> import folders/images (Ctrl+O), <code>run.bat /push</code>, workflow rules.</li>
+<li><code>8f42880</code> Duplicate finder (roadmap milestone 4) → <code>04c9e02</code> UI refinement.</li>
+<li>No separate commits exist for GUI polish, milestones 1–3 or the dashboard in <code>git log</code>; <code>commit.txt</code> holds their message blocks, and the working tree no longer shows milestone 1–3 files as modified, so [I] they were folded into earlier commits (e.g. <code>8f42880</code>). Exact grouping is [?]. GUI polish was user-verified 2026-11-06. Dashboard and comparison-insights work are uncommitted (see CURRENT_STATE.md).</li>
+<li>2026-11-06: memory system (originally named <code>AgentsMemory/</code>, now <code>.claude/memory/</code>) requested by user to cut repeated context-gathering cost; created.</li>
+<li>2026-11-22: GUI widgets/backend and tests regrouped into category subfolders (<code>bb5c35d</code>, <code>ef8d84f</code> assets). 2026-12-23: <code>docs/</code> folder removed (<code>476ba09</code>).</li>
+</ol>
+</body></html>

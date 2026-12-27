@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>RESORA - PRODUCT_REQUIREMENTS</title>
+<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1d1d1f}
+nav{border-bottom:1px solid #ddd;margin-bottom:1rem;padding-bottom:.5rem;font-size:.9rem}
+pre{background:#f4f4f6;padding:.8rem;overflow-x:auto;border-radius:6px}
+code{background:#f4f4f6;padding:0 .2rem;border-radius:3px}
+table{border-collapse:collapse;margin:1rem 0}td,th{border:1px solid #ccc;padding:.3rem .6rem;vertical-align:top}
+th{background:#eef}a{color:#0b5cad}</style></head><body>
+<nav><a href="contents.html">Index</a></nav>
+<h1 id="product-requirements">Product requirements</h1>
+<h2 id="what-resora-is-v">What RESORA is [V]</h2>
+<p>Name <strong>RESORA</strong>, tagline "See every pixel clearly." Subtitle "Image Resolution Analyzer". Windows desktop tool: scan a folder (or imported single/multiple images), read each image's pixel dimensions from the header (<strong>no pixel decoding</strong> for analysis), classify resolution (SD … 8K+), export CSV/TXT reports. Original images are opened read-only and never modified.
+Intended users: [?] not stated in the repo; [I] people auditing photo/image collections for resolution.</p>
+<h2 id="features-implemented-status-in-milestonesmd-v">Features (implemented; status in MILESTONES.md) [V]</h2>
+<ol>
+<li>Scan: folder/recursive, progress, cancel, CSV and TXT reports (independent, overwrite confirmation).</li>
+<li>Import: folder, single image, multiple images (Ctrl+O), drag-drop.</li>
+<li>Saved Locations (GUI-only) with path suggestions.</li>
+<li>Advanced Image Properties (<code>properties</code>): dimensions, MP, aspect, size, format, colour mode, ICC, DPI, EXIF, orientation; missing = null/"Not available", never 0.</li>
+<li>Resolution Analytics (<code>analytics</code>): collection/resolution/category/orientation/format stats; optional TXT analytics section. Dashboard (charts) + Detailed View.</li>
+<li>Image Comparison: two images, synced zoom/pan viewer, differences table, insights (no new backend command; reuses <code>properties</code>).</li>
+<li>Duplicate Finder (<code>duplicates</code>): exact (SHA-256) and similar (dHash), storage savings; <strong>detect/compare only, no delete/move</strong>.</li>
+</ol>
+<h2 id="out-of-scope-rules-v">Out of scope / rules [V]</h2>
+<ul>
+<li>No image-analysis logic in C++; no Qt in the engine; no modifying user images.</li>
+<li>No features without explicit instruction. Legacy <code>main.py</code> not extended.</li>
+<li>Future delete in Duplicate Finder would need explicit confirmation (roadmap note), not approved/built.</li>
+<li>Compiled packaging (Nuitka) is a possible later separate task [V].</li>
+</ul>
+<h2 id="future-direction">Future direction [?]</h2>
+<p>Only the approved four-feature roadmap is documented (all four implemented; the roadmap doc itself was removed in <code>476ba09</code>). Anything beyond is unconfirmed; ask the user.</p>
+</body></html>

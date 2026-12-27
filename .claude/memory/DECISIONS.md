@@ -98,6 +98,16 @@ Reasons behind some earlier choices (e.g. why phase rail structure) were presuma
 - Source note: `docs/RESORA_FORMAT.md` was removed in `476ba09`; decisions live in `implement.md`. Pointers to that file in older memory entries are historical.
 - [U 2026-12-23] User approved the per-user HKCU file association approach as the design. Not implemented; no registry write made. Each implementation or registry change still needs explicit instruction.
 
+## 2026-12-24 Phase 7 open decisions [U]
+- Accepted (user decision 2026-12-24): the in-memory pending cache list is lost at process exit; the startup sweep (owner pid dead and folder older than 1 h) is the accepted fallback. Not a blocker for Phase 7.
+- Approved (user decision 2026-12-24): the per-user HKCU `.resora` file association design on branch `Claude/nice-robinson-dcb759` (commits 6686921, a60d631, 0bdf8bc). Approval covers the design only. Not pushed, not merged, no real registry write made. Each push, merge or registry write still needs its own explicit instruction.
+## 2026-12-23 File association implementation (per approved design) [V][U]
+- Decision: implemented as `fileassoc` (seam `AssocRegistry`, HKCU\Software\Classes only, owned keys only, foreign `.resora` owner refused, unregister reversible) with an explicit Settings opt-in plus confirm. Why: approved design; the seam makes it testable without the real registry. How to apply: any new registry write goes through the seam; do not add HKLM or automatic registration.
+- Note: the older 2026-12-23 entry "not implemented" is superseded by this entry.
+
+## 2026-12-24 Export image scope = dashboard associations [V memory; decided by the agent on the user's request]
+- Decision: Bundled and Linked export include only the images the dashboard references (the 4 extreme images, see the 2026-11 adapter decision above), not every scanned image. In the relink fixture, green.png was not one of them (same size as the others), so "2 image(s)" is correct behaviour, not a bug.
+- Wording (2026-12-24, decided by the agent on the user's instruction "wording open for you to decide" [U]): the export dialog shows a muted scope line ("Only the N image(s) this dashboard shows are exported, not every scanned image."); the Bundled card says "copies of the dashboard's N image(s)"; the success status says "other scanned images are not in the file". The scan summary (ResultsPanel) has no export text, so it is unchanged. Implemented in `scripts/gui/src/widgets/dialogs/exportdialog.cpp`; build and ctest passed (automated only, no manual GUI check).
 ## 2026-12-25 Linked export rename window: detect after publish [U chosen, V implemented]
 - [U] Chosen from three options (hold source handles / detect after publish / document as accepted). Implemented: post-rename re-hash of every source in `exportLinked`; a change returns `SourceProblem` and keeps the destination.
 - Why: a check before the rename cannot close the window; holding source handles would block users from editing images during an export (rejected for now); deleting the published file was rejected because the previous destination cannot be restored safely.

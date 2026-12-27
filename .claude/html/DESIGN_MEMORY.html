@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>RESORA - DESIGN_MEMORY</title>
+<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1d1d1f}
+nav{border-bottom:1px solid #ddd;margin-bottom:1rem;padding-bottom:.5rem;font-size:.9rem}
+pre{background:#f4f4f6;padding:.8rem;overflow-x:auto;border-radius:6px}
+code{background:#f4f4f6;padding:0 .2rem;border-radius:3px}
+table{border-collapse:collapse;margin:1rem 0}td,th{border:1px solid #ccc;padding:.3rem .6rem;vertical-align:top}
+th{background:#eef}a{color:#0b5cad}</style></head><body>
+<nav><a href="contents.html">Index</a></nav>
+<h1 id="design-memory">Design memory</h1>
+<h2 id="identity-r-from-removed-docsguimd-re-check-source-before-use">Identity [R from removed docs/GUI.md; re-check source before use]</h2>
+<ul>
+<li>Product RESORA (RES from resolution + ORA). Mark = "resolving grid" quadtree: coarse dim cell top-left subdividing into finer, brighter cells to one ember pixel (source <code>scripts/Assets/branding/mark.svg</code>). Wordmark Bahnschrift Bold, wide tracking, RES paper / ORA ember.</li>
+<li>"Darkroom" look: warm black <code>#0D0C0B</code>, paper-white text, single ember accent <code>#FF5B2E</code>, lime = success, rose = failure; Bahnschrift display, Cascadia Mono for data.</li>
+<li><strong>Dark-only</strong>: no light theme, no toggle. [U][V]</li>
+<li>Frameless window with custom caption buttons, phase rail, chamfered (clipped-corner) buttons (<code>ChamferButton</code>), <code>ToggleSwitch</code>, Viewfinder, DistributionBar ("resolution ladder").</li>
+<li>Colour is never the only state cue (state always also written as a word). [V]</li>
+</ul>
+<h2 id="rejected-avoid-uv">Rejected / avoid [U][V]</h2>
+<ul>
+<li>Stock Windows/Fluent-style widgets or look (roadmap: "no stock Windows/Fluent widgets"). Native file dialogs are the accepted exception.</li>
+<li>Splash screen (rejected: app starts instantly, would only add delay). [V]</li>
+<li>Qt Charts and Matplotlib for the dashboard (licence/extra module/stock look; extra Python dependency + render process) → custom QPainter charts. [V]</li>
+<li>Stylesheets per widget: style by dynamic property via <code>Theme</code> instead. [V]</li>
+</ul>
+<h2 id="assets-v">Assets [V]</h2>
+<p>SVG icon family in <code>scripts/Assets/icons</code> (24 px grid, 1.5 stroke, mitred joins, one chamfered corner, one ember pixel accent). Only two colours. Add icon = SVG + one <code>&lt;file&gt;</code> in <code>resora.qrc</code>; <code>tst_icons</code> guards. Missing asset → visible dashed red fallback box.</p>
+<h2 id="dialogs-v">Dialogs [V]</h2>
+<p>Shared <code>FramelessDialog</code> base: custom title bar, Esc closes, drag via system move, <code>placeOnScreen</code> (centre over parent, clamp to screen). Enter must never trigger an implicit default button (past bug; see KNOWN_ISSUES).</p>
+<h2 id="ui-corrections-found-in-past-work-r-from-removed-docsmilestonemd-ui-refinement">UI corrections found in past work [R from removed docs/MILESTONE.md "UI Refinement"]</h2>
+<p>Compare workspace buried in outer scroll; viewfinder pushed Cancel off screen; action rows squeezed buttons (fixed with <code>FlowLayout</code>, fixed label font in ChamferButton); report path elided by buttons; duplicate finder dialog layout; doubled "%%" in image pane. Layout: per-page scrolling, centred 860 px column.</p>
+<h2 id="dashboard-design-v">Dashboard design [V]</h2>
+<p>Bars (resolution classes), donuts + text legend (orientation, formats), horizontal bars (storage by format), tiles; labels/counts/percentages repeated as text; hover exact values; click/keys select category; empty states per chart.</p>
+<h2 id="unknown">Unknown [?]</h2>
+<p>Specific user design rejections from earlier conversations (beyond what docs record) are not recoverable from the repo.</p>
+<h2 id="2026-11-07-navigation">2026-11-07 Navigation</h2>
+<p>ToolNav in the title bar (AppHeader; icon + name, ember underline on active, icon-only below 1160 px; replaced the left ToolRail 2026-11-07 per user) = app navigation; Analyzer's horizontal step strip (PhaseRail) = Analyzer-internal only. Hand-offs are contextual "Open in …" actions, not primary promo buttons.</p>
+<h2 id="2026-11-07-duplicates-page-structure-u">2026-11-07 Duplicates page structure [U]</h2>
+<p>Sections must be separated, not crowded: header (title + description), setup column (Sources, Options; action pinned), results (grouped stat rows with headings, tabs, groups|members). Long paths elide, no horizontal scrollbars in lists.</p>
+<h2 id="2026-11-08-duplicates-results-hierarchy-u">2026-11-08 Duplicates results hierarchy [U]</h2>
+<p>Results = one scrolling column: prominent group header (red for exact, ember for similar; "GROUP n — N IDENTICAL FILES") then numbered, indented image entries. Classification is stated once in the header, never repeated on every image. Entries stay clean: thin separator only, no box per element. Counts always come from the scan result (caps: 100 groups, 100 images/group).</p>
+</body></html>
