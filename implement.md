@@ -356,3 +356,28 @@ A phase is complete only when: (1) its scope is implemented and nothing from lat
 - **Still needs the user:** approval of the file-association approach (and any registry write); manual check that a failed cache cleanup does not leave visible clutter on a real machine; real full-disk and network-drive tests remain not done.
 - **Result (2026-12-23, automated):** direct `cmake -S scripts/gui -B out/build -G Ninja` configure exit 0; `cmake --build` exit 0 (MinGW 15.1, Qt 6.12.1 at `D:\Library\Qt6\6.12.1\mingw_64`); `ctest` 21/21 passed (Qt/MinGW bin on PATH). `run.bat` and `register_file_types.ps1` not run. No manual or visual verification. Phase 7 stays IN PROGRESS pending user review.
 - **User decision (2026-12-23):** the per-user (`HKCU\Software\Classes`) file association approach is approved as the design. Approval covers the approach only. No registry write has been made, and no registration code exists yet; implementation and any registry change need a separate instruction.
+
+## Phase 7 - Closed-item audit (2026-12-27, TASK-018) [IN PROGRESS]
+- **Method:** every Phase 7 scope item above was checked against the existing tests (no new product code). Item status:
+  - Version migration policy (schema 1/2, minor versions, unknown fields): CLOSED by earlier commits; `tst_resorafile`, `tst_dashboardstate`, `compatibilityFixturesRestore`.
+  - Corruption matrix (truncation, flipped bytes, header/payload/whole-file hashes, bad offsets, hostile directory entries): CLOSED; `tst_resorafile` (`truncation`, `flippedBytesAnywhere`, `payloadCorruptionDetectedByFileHash`, `hostileDirectoryEntries`, etc.).
+  - Large-image-count fixture: CLOSED for 20000 resources (`manyResourcesStress`). Bounded memory was NOT measured; open, but needs a profiler, not a unit test.
+  - Low-disk preflight and exhaustion: CLOSED for injected faults (`tst_exportlowdisk`, 30 cases, incl. disk-full error classification). A real full disk is NOT tested (needs hardware or a small volume).
+  - Cancel at each stage: CLOSED for Bundled (`cancelKeepsExistingTargetAtEveryStage`) and Linked (`cancelAndExistingDestination`, `cancelDuringFinalRehash`). Finalizing is not cancellable by design.
+  - Long-path and Unicode paths: CLOSED (`unicodeAndLongPathRoundTrip`).
+  - Cache sweep, cache cleanup on failure and ownership: CLOSED (`tst_resorareliability`, `tst_dashboardstate`).
+  - Linked path security (UNC/device paths, mapped drives): CLOSED for the local logic; a real SMB share is NOT tested (hardware).
+  - File association: not Phase 7 code; handled by TASK-019 in its own session (decision approved 2026-12-23, no registry write here).
+  - Docs entry: `docs/` was removed in `476ba09`; no entry created.
+  - Crash safety / power loss: NOT TESTABLE here (needs hardware or fault injection at OS level).
+  - Network share, removable drive, antivirus lock during replacement: NOT TESTABLE here (hardware).
+  - Open gap owned by TASK-020 (not touched here): a source edited after the final rehash but before the rename (KNOWN_ISSUES 2026-12-24, linkedexport.cpp).
+- **Automated (2026-12-27, direct cmake/ninja build in out/build, Qt + MinGW bin on PATH):** configure exit 0, build exit 0. ctest 21 of 22 passed on the first run; `tst_resoraui` failed once inside the full run (exit with no output after 66 s). It passed 18/18 when run alone (QTest file log) and passed under `ctest -R tst_resoraui` twice (2.3 s each). Cause not identified; recorded as a flake to watch, not fixed.
+- **Result:** no product or test change needed in this session; nothing committed by this step. Phase 7 stays IN PROGRESS: real full disk, network/removable drives, power loss, antivirus, bounded-memory measurement and manual verification remain open.
+## Phase 7 - File association implementation (2026-12-23) [IN PROGRESS]
+- **Scope:** approved per-user HKCU design only. Code: `scripts/gui/{include,src}/fileassoc/` (`AssocRegistry` seam, real HKCU implementation, `fileassoc::register/unregister`), `widgets/panels/fileassociationpanel.*` (Settings section, confirm before writing), `resora.rc` RC id 2 = `resora-file.ico`, `tests/ui/tst_fileassociation.cpp` (14 cases with an in-memory registry).
+- **Automated:** `tst_fileassociation` 14/14; `tst_dialogs` 19/19 after fixing an auto-default regression; full ctest 23/23 (direct cmake/ninja, Qt on PATH); `python -m unittest discover -s scripts/tests` 128 OK.
+- **Not done / not verified:** real registry write (not executed, by instruction); real `.resora` double-click and Explorer icon; `run.bat`; no manual GUI check. `scripts/Assets/app/register_file_types.ps1` remains as an unexecuted second HKCU writer: user decides whether to remove it.
+- **Phase 7 disk-full and pending-cache tests (existing, re-run in ctest):** `tst_exportlowdisk` covers `isDiskFullError` 112/39 and mapping to `InsufficientStorage`; `tst_dashboardstate` covers CacheCleanupManager retention, retry and ownership cases. No new tests needed for those. Real full-disk, SMB/USB, power-loss and antivirus-lock tests: NOT performed.
+- **Open for the user (not decided here):** (1) pending cache lost when a Session is destroyed (listed as accepted gap; now largely covered by the shared CacheCleanupManager, decision pending); (2) source-growth limit after the free-space check.
+- **2026-12-23 update:** the user chose to remove `scripts/Assets/app/register_file_types.ps1` (the duplicate HKCU writer); the in-app opt-in is now the only registration path. Earlier mentions of the script in this section are historical.

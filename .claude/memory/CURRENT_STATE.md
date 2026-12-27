@@ -163,6 +163,107 @@ Independent-feature organization implemented (ToolRail, hosted Duplicates/Proper
 - Not seen: .resora Phase 6 dialogs, Comparison Insights panels, Analytics dashboard charts, Duplicates results, Compare with images loaded. Layout rating per capability: not rated (not reached).
 - Milestones awaiting review: Not Tested in this pass.
 
-## 2026-12-25 Linked export rename window (uncommitted) [V automated]
+## 2026-12-24 Phase 7 decisions [U]
+- User decided all three open items: (1) Linked rename-window gap recorded in KNOWN_ISSUES.md; (2) in-memory pending cache list loss accepted (startup sweep is the fallback), see DECISIONS.md; (3) per-user HKCU file association approved as design, branch `Claude/nice-robinson-dcb759` still unpushed and unmerged, no registry write.
+- Still open, needs real hardware or a manual run: full disk on a real user volume, SMB/removable drive tests, power cut, antivirus locks. Nothing run in this task; no code changed; nothing committed.
+## 2026-12-23 Phase 7 file association implemented (uncommitted) [V]
+- Per-user `.resora` association (approved design, HKCU only): `fileassoc/{assocregistry,fileassociation}` + `widgets/panels/fileassociationpanel`, opt-in buttons in Settings with a confirm dialog; `resora.rc` embeds `resora-file.ico` as RC id 2 (DefaultIcon ",-2"). Nothing registers automatically; no HKLM path exists in the seam.
+- Automated: `tst_fileassociation` 14/14 (fake registry, never the real registry); full ctest 23/23 (direct cmake/ninja, Qt on PATH); engine `unittest` 128 OK. A Settings regression found by ctest (auto-default button) was fixed.
+- NOT done: the real registry was not written; no real double-click / Explorer icon check; no run.bat; no manual verification. `scripts/Assets/app/register_file_types.ps1` still exists (duplicate HKCU writer, unexecuted) and should be retired or kept as a documented alternative: awaiting user decision.
+- Phase 7 still IN PROGRESS. Open for the user: pending-cache lost on Session destruction (accepted gap, now superseded by CacheCleanupManager per implement.md) and source-growth limit. Hardware tests (real full disk, SMB/USB, power loss, antivirus lock) NOT performed.
+- 2026-12-23 (later): user chose to remove `scripts/Assets/app/register_file_types.ps1`; deleted. The in-app opt-in in Settings is the only registration path. The earlier "awaiting user decision" line above is superseded.
+
+## 2026-12-24 status update (later) [V/U]
+- Single-instance: a plain second launch now hands off to the running window (`6c2cf00`); the receiver closes the sender before reacting and brings its window forward (`1549243`). Real app: one process after handoff; a `.resora` handoff opens the dialog in the first window; foreground confirmed by PowerShell. Automated: `tst_singleinstance` passes; full CTest 23/23. Not verified: Explorer double-click launch.
+- Grey rectangle: a backup session could not reproduce it after `1549243`; cause unknown. Commit `af14445` records that. Open.
+- Comparison Insights: six of nine manual cases pass in the real app (`935f217`; record in `.claude/memory/manual-tests/comparison-insights-verification.md`). Cases 7-9 not run. User sign-off outstanding.
+- File association: stale `HKCU\...\Explorer\FileExts\.resora` (OpenWithList and OpenWithProgids, including a `Cursor.exe` entry) removed after user approval. Backup: session scratchpad `fileassoc_resora_backup.reg`. No HKLM change. Windows Shell open test NOT re-run; "Access denied" cause still undiagnosed. Manual-test doc on branch `fileassoc-manual-verification` (`2edc1d8`, local only, not merged).
+- Not started: Phase 6 visual verification, milestones 1-8 individual verification, final integration and audit. Phase 7 hardware items are BLOCKED.
+
+## 2026-12-24 Phase 7 integration audit (read-only on source; automated only) [V]
+Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit start. No commit, no push, no source edits.
+- Ancestry: `954c4fb` (Phase 7 low-disk reliability) IS an ancestor of HEAD (`git merge-base --is-ancestor` exit 0). `de8bedb` (low-disk audit follow-up) IS an ancestor of HEAD (exit 0).
+- Automated, direct cmake/ninja build (`out/build`, Qt 6.12.1 MinGW + Tools on PATH; `run.bat` not used): build "no work to do" (exit 0). ctest 23/23 passed, 0 failed (incl. tst_singleinstance, tst_fileassociation, tst_insights, tst_resorareliability, tst_exportlowdisk). Engine `python -m unittest discover -s scripts/tests` (out\.venv): 128 tests, OK.
+- MILESTONES.md "Uncommitted" rows (lines 22-30) checked against git log:
+  - Duplicates structure (2026-11-07): STALE. Commits `c1ef529`, `ef41b4d` (2026-11-07) are in history.
+  - Duplicates grouped hierarchy (2026-11-08): STALE in part. `ef41b4d` subject says "grouped results"; no separate commit found, so exact attribution is [?].
+  - `.resora` Phase 1 format (2026-11-08): STALE. Format headers/readers/writers are tracked in HEAD; the exact Phase 1 commit was not identified [?].
+  - Phase 2 bundled export and Phase 3 linked export: STALE. Commits `a56b245`, `c6982a9`, `04b78ee` (2026-11-08/09).
+  - Phase 4 import engine: STALE. Commit `85c2626` (2026-11-08).
+  - Phase 5 dashboard integration: [?] no commit subject found; code is tracked, attribution not established.
+  - Phase 6 export/import UI: STALE. Commits `a467857`, `c2b4898` (2026-11-10).
+  - Phase 7 row: STALE on "Uncommitted". Implementation `954c4fb` and follow-up `de8bedb` are ancestors of HEAD. Phase 7 stays IN PROGRESS.
+- Manual verification: NONE in this audit. Hardware tests (real full disk, SMB/USB, power loss, antivirus lock) remain BLOCKED and out of scope.
+- MILESTONES.md row text was not changed by this audit; the evidence above is the record.
+
+## 2026-12-24 Phase 6 relink fixture run [V manual + automated]
+- Fixture: `scratchpad\relink-fixture` (red/green/blue 64x64 PNGs, generated test files); Linked file `scratchpad\relink-test.resora`. Scan 3/3, Linked export, and the relink panel (missing `blue.png` listed; CHECK AND OPEN disabled; CLOSE works) were exercised. Findings are in KNOWN_ISSUES.md (2026-12-24 Phase 6 entry): Linked count 2 vs 3 analyzed (undecided), table clipped, subfolder label contradiction, first-run segfault cause unknown.
+- Automated: rerun `run.bat /nocommit` ctest 23/23; the first run was 22/23 (`tst_singleinstance` segfault, exit 53). Engine unittest not run in this session.
+- Phase 6 remains NOT visually verified: Replacement and Remove from Dashboard were not used; the export dialog was only seen via the Linked export path.
+- Nothing in the repo was edited, committed or pushed by this entry.
+
+## 2026-12-24 export scope wording [V]
+- Export dialog now states that only the dashboard's images are exported (scope line, Bundled card, success status). Code `d1db776`, memory `63d1bc1`, both local commits, not pushed. Scan summary unchanged (no export text there).
+- Automated: `run.bat /nolaunch /nocommit` build OK, engine 128 OK, ctest 23/23. Not inspected in the running app; the wording is not yet seen on screen.
+- Progress review updated: `tmp/project-progress-review.html`.
+
+## 2026-12-24 full-disk test on 16 MiB VHD (partial) [V user-reported, not reproduced by Claude]
+- Run by the user on a 16 MiB test VHD (R: only, 2026-12-23/24). Bundled and Linked return `InsufficientStorage` on a full volume. The native 112 is inferred for the export and was observed on a raw fill.
+- One Linked success (a re-export over an existing target) is unexplained and not reproduced.
+- Still open: a full disk on a real user volume is not tested. Phase 7 stays IN PROGRESS. Claude did not run these tests in this session; no code changed.
+
+## 2026-12-24 real full-volume run (elevated script, new 16 MiB VHD) [V]
+- Created and mounted a fresh 16 MiB NTFS VHD via diskpart (Hyper-V not installed), filled it with a raw write: Windows returned 'There is not enough space on the disk' (real ENOSPC, free 0 bytes).
+- tst_exportlowdisk run with TEMP/TMP on that full volume: 2 passed, 28 failed. All 28 failed at setup (QTemporaryDir could not create its folder), so they say nothing about export behaviour. Not a valid export result.
+- Cleanup verified: VHD detached and deleted, Z: gone. Nothing committed.
+- Open: a real export on a full volume still needs a test that starts with some space and runs out mid-export; the current harness needs free space for its own temp folder.
+
+## 2026-12-24 real-volume export test (no seams) [V]
+- New `tst_exportrealvolume` (scripts/gui/tests/resora/): calls exportBundled/exportLinked with no seams; skips unless RESORA_REALVOL_DIR is set and the volume has under 16 MiB free. Sources stay on the system drive; only the target is on the constrained volume.
+- Run on a fresh 16 MiB VHD left at 2 MiB free (elevated scratchpad script): PASS bundledRefusedOnRealShortVolume, PASS linkedRefusedOnRealShortVolume. Real preflight returned InsufficientStorage, previous destination kept, no temp left. Cleanup verified.
+- Not covered: mid-write ENOSPC on a real volume (preflight refuses first); success on a real volume; the earlier 'Linked success on re-export' remains unexplained. Full ctest not re-run; nothing committed.
+## 2026-12-25 Linked export rename window (committed `9ca96cd`, `8326ccd`; merged to main as PR #12 `90a0193`) [V automated, reported by session]
 - Gap test added (`tst_linkedexport`, 13 cases) and fixed by post-rename source re-check (detect after publish, see KNOWN_ISSUES and DECISIONS 2026-12-25). Full ctest 22/22 passed (direct Ninja build with Qt bins on PATH, no run.bat). Manual/visual: none.
 - Changed files (uncommitted): `scripts/gui/src/resora/linkedexport.cpp`, `scripts/gui/tests/resora/tst_linkedexport.cpp`, memory files above. No commit, no push.
+
+## 2026-12-27 Phase 7 closed-item audit (TASK-018) [V]
+- Every Phase 7 scope item checked against existing tests; no product code changed. Closed (automated): version policy, corruption matrix, 20000-resource fixture, injected low-disk and disk-full classification, cancel at each stage, long/Unicode paths, cache sweep and cleanup ownership, linked path security (local logic). Open, needs hardware or OS fault injection: real full disk, network share, removable drive, power loss, antivirus lock; bounded-memory measurement not done.
+- Automated: build exit 0; ctest 21/22 on the full run. `tst_resoraui` failed once with no output (66 s), then passed alone (18/18) and under `ctest -R` twice; cause unknown. Details: implement.md "Closed-item audit (2026-12-27, TASK-018)". Phase 7 stays IN PROGRESS. Nothing committed beyond the memory note.
+- Changed files (now committed): `scripts/gui/src/resora/linkedexport.cpp`, `scripts/gui/tests/resora/tst_linkedexport.cpp`, memory files above. Commits `9ca96cd`, `8326ccd` (pushed to origin with the branch); merged to main as PR #12 `90a0193`. The re-run ctest was not done by the reviewer.
+
+## 2026-12-25 Real-volume tests run (elevated VHD, 256 MiB fixed NTFS) [V automated, run by Claude]
+- Harness: elevated PowerShell (scratchpad `realvol-run.ps1`, approved via UAC by the user). Created and removed the VHD in one run.
+- Test change (uncommitted): `tst_exportrealvolume` gained `RESORA_REALVOL_MODE` (short | roomy | midwrite) and three cases. Short mode (the earlier refusal tests) still uses the real preflight on a 1 MiB volume.
+- Roomy (200 MiB free): `bundledSucceedsOnRealVolume` and `linkedSucceedsOnRealVolume` PASS; each leaves only the target file, no temp.
+- Mid-write (64 MiB free, 24 MiB source): `bundledMidWriteOutOfSpace` PASS. The export passed preflight, reached the Writing stage, the test filled the rest of the real volume (64 MiB), the next write returned `InsufficientStorage` at 320 permille, the previous destination (7 bytes) was kept and no temp was left.
+- Short regression (1 MiB free): both refusal tests PASS.
+- A first attempt used an external filler that raced the export; the export finished first (test design error, not a product result). Replaced by the in-test fill at the first partial write step.
+- Still open: the real user volume (needs the user's own disk and consent), the unexplained Linked success on re-export (not reproduced here), and a successful export on a volume that is nearly full but not roomy.
+
+## 2026-12-25 Re-export over existing target sweep (elevated VHD) [V automated, run by Claude]
+- New `reExportSpaceSweep` (RESORA_REALVOL_MODE=sweep): both targets written first, then Linked and Bundled re-exported over them at free-space levels 0 to 24 MiB (ballast). Result: Linked refused (InsufficientStorage) at 0.5, 1, 4, 8, 12, 15 and 16 MiB free, succeeded at 17 MiB and above; Bundled refused up to 17 MiB, succeeded at 24 MiB. No success below the 16 MiB reserve in any run.
+- So the earlier unexplained Linked re-export success did NOT reproduce. The preflight does not count the old target's bytes (`linkedexport.cpp` free-space check uses only container + reserve). The original success is still unexplained; possible causes were free space changing between runs, not verified.
+- Harness: elevated run approved by the user via UAC; VHD created and removed in the same run. Test changes uncommitted.
+
+## 2026-12-27 Verification run + `requireMode()` fix [V]
+- **Code fix (`lias-stage5-6-and-phase7`, uncommitted):** Fixed `requireMode()` in `scripts/gui/tests/resora/tst_exportrealvolume.cpp` from `void` (where `QSKIP` only returned from the helper) to `bool`, moving `QSKIP` to each test slot; rebuilt `tst_exportrealvolume.exe`.
+- **Elevated 128 MiB NTFS VHD (`Z:`, UAC-approved, VHD detached/deleted):**
+  - `lias-stage5-6-and-phase7` (`tst_exportrealvolume.exe`): `roomy` 4 pass/4 skip, `sweep` 3 pass/5 skip, `midwrite` 3 pass/5 skip, `short` 4 pass/4 skip (all exit 0).
+  - `Claude/realvolume-export-tests` (`02ab411`, built in temp worktree): `9 passed, 0 failed, 0 skipped` (exit 0).
+- **Live GUI verification (`lias-stage5-6-and-phase7`, `ImageResolutionAnalyzer.exe` + `grab_screens.exe`):**
+  - Verified live: `Ctrl+O` single/multi/folder import (`TASK-002` partial; OS Explorer drag-and-drop not automated), populated Analytics Dashboard & Detailed View (`TASK-006`), Image Comparison with Sync zoom/pan & Insights (`TASK-007`), Duplicate Finder `1180x800`/`960x640` & live grouped results (`TASK-010`), `.resora` Export/Open dialogs + live Bundled export (`TASK-017`; `TASK-015` `tst_resoraimport.exe` exit 0 & pre-filled Open dialog verified, final `OPEN` click not captured).
+- **Second-launch handoff (`backup/second-launch-fix-847df79`, `baeb84a`, temp worktree):** `tst_mainwindow` & `tst_singleinstance` passed; live 2-process & 3-process `.resora` handoff verified (Instance 2 exited 0 in 233ms, Instance 3 exited 0 in 270ms while modal open; Instance 1 opened `OPEN DASHBOARD` pre-filled).
+- **ProgCheck updated (`rev-20261227-192000`):** 23/29 completed (79.3%), 0 needs_verification, 6 remaining.
+- **Follow-up live verification (`TASK-002` & `TASK-015`):**
+  - `TASK-002` OLE `FileDrop` drag-and-drop onto `SourcePicker` verified live for both a folder (`SOURCE / FOLDER`) and 2 image files (`SOURCE / MULTIPLE IMAGES`).
+  - `TASK-015` `.resora` live restore verified: clicked `OPEN` on `live_export.resora` in `OPEN DASHBOARD`, confirmed restored Analytics view (`6 TOTAL IMAGES`, `213.94 KB`) reading extracted files from `AppData\Local\RESORA\cache\...`.
+
+## 2026-12-27 Progress update for TASK-018..023, TASK-029 [static]
+- Re-checked against code and memory (no tests run). TASK-021 stale cache sweep is implemented (`cachesweep.cpp`, `sweepStaleCache` from `main()`); moved to Needs Verification. TASK-019 file association code exists; registry write still not verified. TASK-020 and TASK-029 remain known defects. TASK-023 has conflicting evidence (2026-12-24 pass vs 2026-12-27 flaky) and stays Remaining. TASK-018 Phase 7 still in progress.
+- Progress: 23 completed, 1 needs verification, 5 remaining of 29. Files updated: `docs/progress/progress.json`, `docs/progress/progress.md`. `progress.html` and `progress-history.json` not regenerated.
+
+## 2026-12-27 /autonoma run: remaining tasks [V]
+- ctest (Qt bin/MinGW on PATH): tst_resorareliability, tst_resoraimport, tst_fileassociation, tst_singleinstance all passed.
+- TASK-021 and TASK-029 completed on automated evidence. TASK-029: unregister fix already in a60d631; the expected-failure test from fc1ab4e is gone.
+- TASK-023 still flaky: tst_singleinstance 1/30 runs failed on unresponsiveReceiverFallsBackWithinTimeout (wall-clock bound). Earlier segfault in senderIsAcknowledgedEvenWhileReceiverIsBusy: test fixed by joining the client thread before asserting (uncommitted).
+- Remaining: TASK-018 (hardware tests), TASK-019 (real registry write needs user permission), TASK-020 (accepted known defect, needs user go-ahead), TASK-023 (flaky).

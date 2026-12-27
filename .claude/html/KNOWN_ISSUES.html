@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>RESORA - KNOWN_ISSUES</title>
+<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1d1d1f}
+nav{border-bottom:1px solid #ddd;margin-bottom:1rem;padding-bottom:.5rem;font-size:.9rem}
+pre{background:#f4f4f6;padding:.8rem;overflow-x:auto;border-radius:6px}
+code{background:#f4f4f6;padding:0 .2rem;border-radius:3px}
+table{border-collapse:collapse;margin:1rem 0}td,th{border:1px solid #ccc;padding:.3rem .6rem;vertical-align:top}
+th{background:#eef}a{color:#0b5cad}</style></head><body>
+<nav><a href="contents.html">Index</a></nav>
+<h1 id="known-issues-limitations-past-problems">Known issues, limitations, past problems</h1>
+<h2 id="open-limitations-r-from-the-removed-docsmilestonemd-2026-12-23-note-evidence-history-only">Open / limitations [R from the removed docs/MILESTONE.md, 2026-12-23 note: evidence history only]</h2>
+<ul>
+<li>Duplicate Finder: group list elides long summaries (no horizontal scrollbar); empty folder lists have no placeholder text. At 960x640 the Duplicates page scrolls vertically.</li>
+<li>Past layout bug (fixed 2026-11-07): metric cards in two separate HBoxes (misaligned, no row gap) and fixed 360 px setup column + scroll area without min width clipped member rows at 960x640. Rule: related cells share one QGridLayout; a column's min width must honour widgets whose minimumSizeHint is their full text (ToggleSwitch).</li>
+<li>Properties/Settings dialogs repeat the title in title bar and eyebrow (left as is).</li>
+<li>Not inspected: display scaling other than 125%, multi-monitor, high-contrast, keyboard traversal after layout changes, real-app hover/pressed/focus, live scans, very large real collections, 360 px real width.</li>
+<li>Dashboard hover/click/keyboard tested by code only. Duplicate false-match rate on real photos at threshold 90 unmeasured.</li>
+<li>Properties table vs real EXIF/ICC/DPI files unverified.</li>
+<li>Source-state caveat: an automated run's log doesn't record exact source state.</li>
+<li>Env: <code>py -3</code> is broken on this machine (stale 3.15t registration); use <code>python</code>. MSYS2 <code>g++</code> on PATH is the wrong ABI. [V]</li>
+<li>Memory-system: no token savings measured.</li>
+</ul>
+<h2 id="past-problems-fixed-r">Past problems (fixed) [R]</h2>
+<ul>
+<li>Stray Enter activated implicit default buttons / closed dialogs (autoDefault ChamferButton, QLineEdit ignoring Enter). Fixed: autoDefault off, keyboard-focus-only activation, neutral focus anchor.</li>
+<li>ChamferButton measured with a different font than painted → squeezed labels. Fixed.</li>
+<li>Layout defects listed under "UI Refinement" in the removed docs/MILESTONE.md (fixed).</li>
+<li>Dashboard axis labels 0/0/1 and blank gap above Detailed page (fixed, found by rendering).</li>
+<li>Dialogs once opened off-screen / unusable controls → frameless + <code>placeOnScreen</code>.</li>
+</ul>
+<h2 id="confirmed-defects-now">Confirmed defects now</h2>
+<p>None confirmed (per docs). Insights redesign unassessed [?].</p>
+<ul>
+<li><code>.resora</code> import (Phase 4): no stale cache sweep (crash leaves <code>doc-*</code> folders). (Large single-image extraction cancel is now per 1 MiB chunk; fixed.)</li>
+</ul>
+<h2 id="2026-11-10-phase-7-known-limits-v">2026-11-10 Phase 7 known limits [V]</h2>
+<ul>
+<li><code>.resora</code> reliability verified on Windows 11 / local NTFS only; network shares, removable drives, FAT, cloud-synced folders, antivirus interference, full disk and power loss are untested. Finalization never deletes the only valid copy but is not power-fail atomic. A stale cache folder may stay up to ~1 h (7 days for pre-Phase-7 markers) or while its pid is reused.</li>
+</ul>
+<h2 id="2026-11-12-test-environment-v">2026-11-12 Test environment [V]</h2>
+<ul>
+<li>Qt test binaries exit 0xc0000135 under plain ctest unless <code>D:\Library\Qt6\6.12.1\mingw_64\bin</code> and <code>D:\Library\Qt6\Tools\mingw1510_64\bin</code> are on PATH. Run ctest with those on PATH (run.bat is not used).</li>
+</ul>
+<h2 id="2026-11-12-low-disk-limits-v">2026-11-12 Low-disk limits [V]</h2>
+<ul>
+<li>The free-space check is a snapshot: concurrent source growth is detected (Bundled budget capped at the estimate -&gt; <code>SourceProblem</code>; Linked final rehash), not prevented. The 16 MiB reserve is a margin, not a guarantee. Real ENOSPC: superseded 2026-12-23 — the Writer now maps OS codes 112 (ERROR_DISK_FULL) and 39 (ERROR_HANDLE_DISK_FULL) to <code>OutOfSpace</code> -&gt; <code>InsufficientStorage</code>. Caveat: Qt hides the native code, so it is read via <code>GetLastError()</code> right after the failed call (best effort, <code>storageerror.cpp</code>); not verified on a real full disk. Real full disk, network/removable drives and power loss untested.</li>
+</ul>
+<h2 id="2026-12-23-note-v">2026-12-23 note [V]</h2>
+<ul>
+<li><code>.resora</code> import: the 2026-11-08 "no stale cache sweep" item above is resolved by the Phase 7 startup sweep (<code>sweepStaleCache</code>, 2026-11-10 entry). Treat the line as superseded.</li>
+<li>Comparison Insights redesign: still unverified in memory (no recorded run, no milestone record).</li>
+</ul>
+<h2 id="2026-11-12-linked-path-cache-limits-v">2026-11-12 Linked-path / cache limits [V]</h2>
+<ul>
+<li>[superseded 2026-11-12 audit] Mapped drive letters ARE now rejected (QueryDosDeviceW + GetDriveTypeW fallback, SUBST followed); cache deletion holds a Windows <code>DirLock</code> (no share-delete, reparse-aware). Remaining: local symlink/junction to a network location is undetected before open (OneDrive reparse points make blanket rejection unusable); window between lock release and final rmdir (removes a link only); non-Windows has no lock. UNC paths in old Linked files open as UnsafePath (relink to local). No UI shows <code>pendingCleanup()</code>; UI never calls <code>retryCleanup()</code>; the pending list dies with the <code>Session</code> object on replace/reset, so the startup sweep (owner dead + &gt;1 h) is the accepted fallback. Real SMB/mapped-share and symlink-privilege cases untested (tests use SUBST/DefineDosDevice and junctions).</li>
+<li>[superseded 2026-11-12 cleanup ownership] The pending-cleanup list no longer dies with the Session: it lives in the shared <code>CacheCleanupManager</code> and is retried at replacement, reset, Open dialog close and shutdown. Remaining: the list is in-memory (a folder still pending at exit is recovered by the startup sweep only, when its owner pid is dead and it is older than 1 h); a folder refused for another live process stays pending until exit; retries run on the GUI thread (small, bounded); no UI shows pending folders.</li>
+</ul>
+<h2 id="2026-12-23-verification-pass-findings-v">2026-12-23 verification pass findings [V]</h2>
+<ul>
+<li>Header shows "FAILED" status in every grab_screens render (sample state). Cause not investigated. Needs a check in a live run.</li>
+<li>Duplicates at 1180x800: the left-column note under FIND DUPLICATES is clipped at the bottom (the column scrolls). Layout only.</li>
+<li>Analytics Dashboard and Resolution Analytics were rendered only in the empty state. Populated views are not verified by eye.</li>
+<li>Comparison Insights redesign: now recorded as committed with tst_insights 10/10 (supersedes the "unverified" note above).</li>
+</ul>
+<h2 id="2026-12-24-linked-rename-window-gap-v-code-review-untested">2026-12-24 Linked rename-window gap [V code review, untested]</h2>
+<ul>
+<li>Linked export has a gap between the final rehash and the rename: a source changed in that window can be published unnoticed. Bundled is protected by its exact write budget; Linked is not. Not yet fixed; not tested on real disks. Recorded per user decision 2026-12-24.</li>
+</ul>
+</body></html>

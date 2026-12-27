@@ -1,13 +1,7 @@
-test(resora): tighten low-disk export tests and clarify flush-failure docs
+feat(resora): per-user .resora file association (opt-in, HKCU only)
 
-- tst_exportlowdisk: assert no Done event and progress < 1000 on failure paths; source-growth tests assert the byte budget stops the write before afterWrite/Verifying/Finalizing
-- tst_exportlowdisk: add export-level flush-failure test (destination intact, temp removed, nothing moved)
-- docs: RESORA_FORMAT clarifies temp-file ownership on flush failure (finalizer level keeps temp, export level removes it)
-- docs/memory: MILESTONE.md, implement.md, CURRENT_STATE, MILESTONES updated
-
-feat(gui): document icon, file registration and .resora command-line open
-
-- assets: add generate_file_icon.py and resora-file.ico (folded-page .resora document icon, mark + RESORA badge, 16-256 px)
-- assets: add register_file_types.ps1 (HKCU RESORA.resoraFile.1 association, DefaultIcon, open command "%1", -Unregister); not executed
-- gui: main opens a .resora passed on the command line by pre-filling the Open dialog (MainWindow::openDashboardPath)
-- docs/memory: CURRENT_STATE 2026-12-23 entry; C++ not compiled here (Qt 6.12 missing)
+- fileassoc: AssocRegistry seam (HKCU\Software\Classes only), register/unregister that
+  only touch keys RESORA owns; refuses a .resora already owned by another program.
+- Settings: "Associate .resora files" / "Remove association" with a confirmation first.
+- resora.rc: document icon embedded as resource 2 for DefaultIcon.
+- tests: tst_fileassociation (in-memory registry, never the real registry).

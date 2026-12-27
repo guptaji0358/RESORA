@@ -54,3 +54,4 @@ Observed, not bugs: the "UHD 4K" resolution class for 32x24 and 800x600 images i
 Not done: real-image visual checks, populated analytics renders, 360 px width, display scaling, hover/keyboard behaviour. The user has NOT manually verified any of these areas in this pass.
 
 <!-- 2026-12-23 manual pass: empty-state screens seen for Analyzer, Analytics, Compare, Duplicates; Settings dialog opened. A grey overlay hid page contents. Single-instance: not present on the pre-rebase branch 8349ac1; PR #10 (main 8610ff3) adds it, and it has not been re-tested after the rebase. .resora UI, Comparison Insights, and content of the review milestones: Not Tested. Automated ctest 21/21 passed. -->
+- 2026-12-23: Phase 7 file association implemented (automated tests only; registry not written; manual check pending). Phase 7 remains IN PROGRESS. Details: implement.md "Phase 7 - File association implementation".

@@ -21,4 +21,11 @@ QByteArray encodeOpenRequest(const QString &absolutePath);
 // Returns an empty string on any problem.
 QString decodeOpenRequest(const QByteArray &line);
 
+// Builds the "bring the running window forward" line sent by a launch that has no .resora to open.
+// Same envelope as an open request with "activate":true and no path.
+QByteArray encodeActivateRequest();
+
+// True only for a valid v1 activate request line (with or without the trailing '\n').
+bool decodeActivateRequest(const QByteArray &line);
+
 }  // namespace singleinstance

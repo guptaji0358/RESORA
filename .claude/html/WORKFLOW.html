@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>RESORA - WORKFLOW</title>
+<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1d1d1f}
+nav{border-bottom:1px solid #ddd;margin-bottom:1rem;padding-bottom:.5rem;font-size:.9rem}
+pre{background:#f4f4f6;padding:.8rem;overflow-x:auto;border-radius:6px}
+code{background:#f4f4f6;padding:0 .2rem;border-radius:3px}
+table{border-collapse:collapse;margin:1rem 0}td,th{border:1px solid #ccc;padding:.3rem .6rem;vertical-align:top}
+th{background:#eef}a{color:#0b5cad}</style></head><body>
+<nav><a href="contents.html">Index</a></nav>
+<h1 id="workflow">Workflow</h1>
+<h2 id="memory-first-task-sequence-u-2026-11-06">Memory-first task sequence [U, 2026-11-06]</h2>
+<ol>
+<li>Read <code>.claude/memory/INDEX.md</code>.</li>
+<li>Read only the relevant memory files (table in INDEX).</li>
+<li>Check <code>CURRENT_STATE.md</code>.</li>
+<li>Note existing decisions (<code>DECISIONS.md</code>) and preferences.</li>
+<li>Inspect only the source files the task needs. Don't re-read the whole repo or completed reports.</li>
+<li>Implement.</li>
+<li>Update memory if something important changed (see triggers below).</li>
+<li>Report what changed (and what was/wasn't verified).</li>
+</ol>
+<p>Memory vs code conflict → check the code, fix the memory (note the date).</p>
+<h2 id="mandatory-automatic-memory-updates-u-2026-11-06">MANDATORY automatic memory updates [U, 2026-11-06]</h2>
+<p>Do not wait for "remember this". Update memory automatically after: a feature implemented; a bug investigated or fixed; an architectural decision; a design decision approved or rejected; a user correction; a milestone completed or changing status; a new limitation or technical risk; a change to workflow or user preferences; important future plans established.</p>
+<h3 id="end-of-task-procedure-before-reporting-a-task-complete">End-of-task procedure (before reporting a task complete)</h3>
+<ol>
+<li>Identify what actually changed.</li>
+<li>Compare with existing memory.</li>
+<li>Update only the relevant files (decisions + reasoning in <code>DECISIONS.md</code>, corrections in <code>USER_PREFERENCES.md</code>/<code>DECISIONS.md</code>, risks in <code>KNOWN_ISSUES.md</code>, status in <code>MILESTONES.md</code>).</li>
+<li>Update <code>CURRENT_STATE.md</code> (always, when anything meaningful changed).</li>
+<li>Check <code>INDEX.md</code> still points to the right files.</li>
+<li>Report which memory files were updated.
+A finished memory update never makes an implementation "complete"; completion needs the task's own verification.</li>
+</ol>
+<h3 id="session-continuity-record-in-current_statemd">Session continuity (record in CURRENT_STATE.md)</h3>
+<p>What the user requested; what was implemented; what they approved/rejected; what remains unfinished; corrections; next logical action. Never invent manual testing: record the user's manual verification and Claude's automated testing separately, and only what was actually stated/run.</p>
+<h3 id="avoid-noise">Avoid noise</h3>
+<p>No memory write for trivial edits; group related changes into one entry; don't duplicate, don't rewrite unrelated files, don't retell the whole history, no terminal output dumps, no secrets/credentials. Preserve history: mark superseded entries instead of deleting.</p>
+<h3 id="failure-handling">Failure handling</h3>
+<p>If a memory write fails: don't claim success, name the file that failed, report the implementation result separately, never ignore it silently.</p>
+<h2 id="build-test-from-claudemd-v">Build / test (from CLAUDE.md) [V]</h2>
+<ul>
+<li><code>run.bat</code> = launcher (kills only <code>ImageResolutionAnalyzer.exe</code>, venv, selfcheck, unittest, build, ctest, launch). <code>run.bat /nolaunch</code> builds and checks only. Log: <code>out/logs/run.log</code>. Never invent other launch commands.</li>
+<li>Engine tests: <code>out\.venv\Scripts\python -m unittest discover -s scripts/tests</code>. GUI tests: ctest via run.bat. Prefer focused tests for what changed.</li>
+<li>Qt 6.12.1 MinGW at <code>D:\Library\Qt6\6.12.1\mingw_64</code> (moved from C:\Qt on 2026-12-23; was D:\Apps\Qt6 on 2026-11-21); use Qt's MinGW, not MSYS2 g++. Use <code>python</code> not <code>py -3</code>.</li>
+<li><code>scripts/gui/tests/tools/grab_screens.cpp</code> renders real windows to PNGs for visual inspection (sample data) [V path 2026-12-23]. <code>grab_screens &lt;outdir&gt; dup</code> renders only the Duplicates states.</li>
+<li>Qt test binaries need <code>D:\Library\Qt6\6.12.1\mingw_64\bin</code> and <code>D:\Library\Qt6\Tools\mingw1510_64\bin</code> on PATH when run under plain ctest (see KNOWN_ISSUES, 2026-11-12).</li>
+<li><code>run.bat</code> reads every switch (fixed 2026-12-23, see CURRENT_STATE.md): <code>/nolaunch /nocommit</code> builds and checks without launching and never commits. <code>/nocommit</code> alone builds and launches without committing. <code>/nolaunch</code> alone still auto-commits.</li>
+</ul>
+<h2 id="git-v">Git [V]</h2>
+<p>Check <code>git status</code> first. No commit without explicit permission. <code>out/</code> (.venv, build, logs) ignored.</p>
+<h2 id="reporting">Reporting</h2>
+<p>Separate automated vs manual verification; state plainly what was not seen; keep reports practical.</p>
+</body></html>

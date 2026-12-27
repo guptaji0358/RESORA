@@ -2,7 +2,10 @@
 // The client runs on its own thread because forwardOpenRequest() blocks; the server needs this thread's loop.
 #include <QCoreApplication>
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QFile>
+#include <QLocalServer>
+#include <QLocalSocket>
 #include <QFileInfo>
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -110,6 +113,81 @@ private slots:
 
         QCOMPARE(result, ForwardResult::Forwarded);
         QCOMPARE(opened.count(), 0);
+    }
+
+    void activateRequestCodecRoundTrip()
+    {
+        const QByteArray line = encodeActivateRequest();
+        QVERIFY(line.endsWith('\n'));
+        QVERIFY(decodeActivateRequest(line));
+        QVERIFY(decodeActivateRequest(line.chopped(1)));
+        // An activate line is never an open request, and an open line is never an activate request.
+        QCOMPARE(decodeOpenRequest(line), QString());
+        QVERIFY(!decodeActivateRequest(encodeOpenRequest(QStringLiteral("C:/a.resora"))));
+        QVERIFY(!decodeActivateRequest(R"({"protocol":"resora-open","version":1,"activate":false})"));
+        QVERIFY(!decodeActivateRequest(R"({"protocol":"other","version":1,"activate":true})"));
+    }
+
+    void activateRequestEmitsActivateNotOpen()
+    {
+        const QString name = uniqueName();
+        InstanceServer server;
+        QVERIFY(server.listen(name));
+        QSignalSpy activated(&server, &InstanceServer::activateRequested);
+        QSignalSpy opened(&server, &InstanceServer::openRequested);
+
+        ForwardResult result = ForwardResult::Failed;
+        std::thread client([&] { result = forwardActivateRequest(name, 3000); });
+        const bool got = activated.wait(5000);
+        client.join();
+
+        QCOMPARE(result, ForwardResult::Forwarded);
+        QVERIFY(got);
+        QCOMPARE(activated.count(), 1);
+        QCOMPARE(opened.count(), 0);
+    }
+
+    void senderIsAcknowledgedEvenWhileReceiverIsBusy()
+    {
+        // The receiver reacts with a long nested event loop (as a modal dialog would). The sender must
+        // still see Forwarded promptly, otherwise it wrongly starts a second window.
+        const QString name = uniqueName();
+        InstanceServer server;
+        QVERIFY(server.listen(name));
+        QSignalSpy activated(&server, &InstanceServer::activateRequested);
+        QObject::connect(&server, &InstanceServer::activateRequested, &server, [] { QTest::qWait(3000); });
+
+        ForwardResult result = ForwardResult::Failed;
+        std::thread client([&] { result = forwardActivateRequest(name, 1000); });
+        // Join before any assertion: returning with a joinable thread still running is undefined.
+        const bool got = activated.wait(5000);
+        client.join();
+        QVERIFY(got);
+        QCOMPARE(result, ForwardResult::Forwarded);
+    }
+
+    void unresponsiveReceiverFallsBackWithinTimeout()
+    {
+        // A server that listens but never reads: the sender must give up within its timeout (no hang).
+        const QString name = uniqueName();
+        InstanceServer server;
+        QVERIFY(server.listen(name));
+        QLocalServer silent;
+        silent.setSocketOptions(QLocalServer::UserAccessOption);
+        // Use a raw server on a second name for the hang: connect to it and never read.
+        const QString hungName = name + QStringLiteral("-hung");
+        QVERIFY(silent.listen(hungName));
+        QElapsedTimer timer;
+        timer.start();
+        ForwardResult result = ForwardResult::Forwarded;
+        std::thread client([&] { result = forwardActivateRequest(hungName, 500); });
+        // Accept but never read or close, so the sender cannot get its disconnect.
+        QTRY_VERIFY_WITH_TIMEOUT(silent.hasPendingConnections(), 3000);
+        QLocalSocket *held = silent.nextPendingConnection();
+        client.join();
+        QVERIFY(timer.elapsed() < 3000);
+        QVERIFY(result != ForwardResult::Forwarded);
+        delete held;
     }
 };
 

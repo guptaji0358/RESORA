@@ -28,6 +28,7 @@ imgan_add_test(ui tst_icons)
 imgan_add_test(ui tst_dialogs)
 imgan_add_test(ui tst_mainwindow)
 imgan_add_test(ui tst_singleinstance)
+imgan_add_test(ui tst_fileassociation)
 
 # features/ - properties, analytics, comparison, insights, duplicates
 imgan_add_test(features tst_properties)
@@ -48,6 +49,7 @@ resora_add_test(resora tst_linkedexport)
 resora_add_test(resora tst_resoraimport)
 resora_add_test(resora tst_resorareliability)
 resora_add_test(resora tst_exportlowdisk)
+resora_add_test(resora tst_exportrealvolume)
 
 # tools/ - developer tool: renders windows/dialogs to PNG on the real platform plugin (not run by ctest).
 qt_add_executable(grab_screens tools/grab_screens.cpp)
