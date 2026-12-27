@@ -365,6 +365,37 @@ private slots:
         QCOMPARE(tmpLeftovers(dir_.path()), QStringList());
     }
 
+    // A source edited after verification but before the final re-check and swap must be REFUSED: the
+    // destination is never created and the temporary file is removed (nothing is published).
+    void sourceEditedBeforeRenameRefusesPublish()
+    {
+        const QByteArray orig = pattern(4096, 33);
+        QByteArray edited = orig;
+        edited[100] = char(edited[100] ^ 0x5A);  // same size, different content
+        QVERIFY(put(p("h1.png"), orig));
+        const QDateTime mtime = QFileInfo(p("h1.png")).lastModified();
+        auto in = base();
+        in.images = {img(p("h1.png"))};
+        bool tampered = false;
+        detail::ExportSeams seams;
+        seams.beforeFinalize = [&](const QString &) {
+            QFile f(p("h1.png"));
+            if (f.open(QIODevice::WriteOnly) && f.write(edited) == edited.size()) {
+                f.flush();
+                f.setFileTime(mtime, QFileDevice::FileModificationTime);
+                f.close();
+                tampered = true;
+            }
+        };
+        const auto r = detail::exportLinkedWith(in, p("pre.resora"), ExportProgressFn{}, seams);
+        QVERIFY(tampered);
+        QCOMPARE(r.error, ExportError::SourceProblem);
+        QCOMPARE(r.issues.size(), 1);
+        QCOMPARE(r.issues[0].kind, SourceIssue::Changed);
+        QVERIFY(!QFile::exists(p("pre.resora")));  // refused: destination untouched
+        QCOMPARE(tmpLeftovers(dir_.path()), QStringList());
+    }
+
     void sourcesUnchangedAndDestinationNotASource()
     {
         const QByteArray d = pattern(400, 8);

@@ -278,6 +278,9 @@ LinkedExportResult exportLinkedWith(const LinkedExportInput &in, const QString &
             return fail(ExportError::VerifyFailed, QStringLiteral("Verification failed: unexpected resource set"));
         }
     }
+    if (seams.beforeFinalize)
+        seams.beforeFinalize(tmp);
+    // ---- 6b. source identity re-check, run immediately before the swap ----
     // Source identity re-check: size + mtime first (cheap), then re-read and rehash EVERY source and compare
     // size + SHA-256 with the step-1 values (catches same-size edits with a restored mtime). Progress is
     // reported by bytes in the Verifying window (never backwards, never 100% before finalization).
