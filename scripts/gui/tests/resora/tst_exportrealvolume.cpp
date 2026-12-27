@@ -106,9 +106,9 @@ private slots:
             QSKIP("Volume has at least 16 MiB free; not a low-disk volume.");
     }
 
-    void requireMode(const char *wanted)
+    bool requireMode(const char *wanted) const
     {
-        if (mode_ != QLatin1String(wanted)) QSKIP(qPrintable(QStringLiteral("Needs RESORA_REALVOL_MODE=%1").arg(wanted)));
+        return mode_ == QLatin1String(wanted);
     }
 
     void init()
@@ -129,7 +129,7 @@ private slots:
     // leave the previous destination and an empty folder behind.
     void bundledRefusedOnRealShortVolume()
     {
-        requireMode("short");
+        if (!requireMode("short")) QSKIP("Needs RESORA_REALVOL_MODE=short");
         QVERIFY(writeFile(src("a.png"), 1 << 20));
         const QString dest = out("keep.resora");
         QVERIFY(writeFile(dest, 7));
@@ -141,7 +141,7 @@ private slots:
 
     void linkedRefusedOnRealShortVolume()
     {
-        requireMode("short");
+        if (!requireMode("short")) QSKIP("Needs RESORA_REALVOL_MODE=short");
         QVERIFY(writeFile(src("a.png"), 1 << 20));
         const QString dest = out("keep-linked.resora");
         QVERIFY(writeFile(dest, 7));
@@ -154,7 +154,7 @@ private slots:
     // Roomy real volume (RESORA_REALVOL_MODE=roomy): a normal export must succeed and leave only the target.
     void bundledSucceedsOnRealVolume()
     {
-        requireMode("roomy");
+        if (!requireMode("roomy")) QSKIP("Needs RESORA_REALVOL_MODE=roomy");
         QVERIFY(writeFile(src("a.png"), 2 << 20));
         const QString dest = out("ok.resora");
         const auto r = exportBundled(bundledInput(src("a.png")), dest);
@@ -165,7 +165,7 @@ private slots:
 
     void linkedSucceedsOnRealVolume()
     {
-        requireMode("roomy");
+        if (!requireMode("roomy")) QSKIP("Needs RESORA_REALVOL_MODE=roomy");
         QVERIFY(writeFile(src("a.png"), 2 << 20));
         const QString dest = out("ok-linked.resora");
         const auto r = exportLinked(linkedInput(src("a.png")), dest);
@@ -197,7 +197,7 @@ private slots:
     // Linked re-export success from 2026-12-23/24); every level is recorded.
     void reExportSpaceSweep()
     {
-        requireMode("sweep");
+        if (!requireMode("sweep")) QSKIP("Needs RESORA_REALVOL_MODE=sweep");
         QVERIFY(writeFile(src("a.png"), 1 << 20));
         const QString lk = out("sweep-linked.resora");
         const QString bd = out("sweep-bundled.resora");
@@ -236,7 +236,7 @@ private slots:
     // keep the previous destination and leave no temp file.
     void bundledMidWriteOutOfSpace()
     {
-        requireMode("midwrite");
+        if (!requireMode("midwrite")) QSKIP("Needs RESORA_REALVOL_MODE=midwrite");
         QVERIFY(writeFile(src("big.png"), 24LL << 20));
         const QString dest = out("keep.resora");
         QVERIFY(writeFile(dest, 7));
