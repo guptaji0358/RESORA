@@ -54,3 +54,5 @@ Observed, not bugs: the "UHD 4K" resolution class for 32x24 and 800x600 images i
 Not done: real-image visual checks, populated analytics renders, 360 px width, display scaling, hover/keyboard behaviour. The user has NOT manually verified any of these areas in this pass.
 
 <!-- 2026-12-23 manual pass: empty-state screens seen for Analyzer, Analytics, Compare, Duplicates; Settings dialog opened. A grey overlay hid page contents. Single-instance: not present on the pre-rebase branch 8349ac1; PR #10 (main 8610ff3) adds it, and it has not been re-tested after the rebase. .resora UI, Comparison Insights, and content of the review milestones: Not Tested. Automated ctest 21/21 passed. -->
+
+- 2026-12-27 `.resora` file association (Phase 7 item): code committed on `Claude/suspicious-wing-9acc0f` (`a93304a`, `a21dda6`, `fcc89f6`); `tst_fileassociation` passed (automated). Real HKCU registration check: NOT DONE (user to run). Phase 7 overall remains IN PROGRESS.

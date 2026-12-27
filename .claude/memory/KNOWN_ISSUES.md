@@ -50,3 +50,5 @@ None confirmed (per docs). Insights redesign unassessed [?].
 - Duplicates at 1180x800: the left-column note under FIND DUPLICATES is clipped at the bottom (the column scrolls). Layout only.
 - Analytics Dashboard and Resolution Analytics were rendered only in the empty state. Populated views are not verified by eye.
 - Comparison Insights redesign: now recorded as committed with tst_insights 10/10 (supersedes the "unverified" note above).
+
+- [V 2026-12-27] File association unregister previously deleted the whole `.resora` tree, including other programs' `OpenWithProgids` entries. Fixed in `fcc89f6`; covered by `tst_fileassociation` (automated only). Real-registry behaviour is unverified.

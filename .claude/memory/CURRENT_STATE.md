@@ -166,3 +166,11 @@ Independent-feature organization implemented (ToolRail, hosted Duplicates/Proper
 ## 2026-12-25 Linked export rename window (uncommitted) [V automated]
 - Gap test added (`tst_linkedexport`, 13 cases) and fixed by post-rename source re-check (detect after publish, see KNOWN_ISSUES and DECISIONS 2026-12-25). Full ctest 22/22 passed (direct Ninja build with Qt bins on PATH, no run.bat). Manual/visual: none.
 - Changed files (uncommitted): `scripts/gui/src/resora/linkedexport.cpp`, `scripts/gui/tests/resora/tst_linkedexport.cpp`, memory files above. No commit, no push.
+
+## 2026-12-27 Per-user .resora file association (committed on Claude/suspicious-wing-9acc0f) [V automated]
+- Code present on this branch (cherry-picked from `lias-stage5-6-and-phase7`): `3bd5461` removes `register_file_types.ps1`; `a93304a` adds the opt-in HKCU association (`fileassoc/` seam + panel in Settings); `271d211` adds the known-gap test.
+- `a21dda6` adds `registerQuotesPathWithSpaces` and `panelIsOptInAndWritesNothingOnOpen`.
+- `fcc89f6` fixes the unregister gap: unregister removes only RESORA's own values and keeps other programs' `OpenWithProgids` entries; keys are deleted only when empty. Seam gained `deleteValue` and `isKeyEmpty`.
+- Automated [V]: `tst_fileassociation` passed under ctest (in-memory registry only; the real registry is never written by tests). Build via direct cmake/Ninja into `out/build-tst` (git-ignored). Full ctest not re-run.
+- Not verified: the real HKCU registration (associate, `regedit` check, double-click, remove). Nothing has been registered on the development machine by this work. Manual check still needed from the user.
+- Nothing pushed.
