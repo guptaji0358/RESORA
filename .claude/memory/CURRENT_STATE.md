@@ -239,3 +239,26 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 - New `reExportSpaceSweep` (RESORA_REALVOL_MODE=sweep): both targets written first, then Linked and Bundled re-exported over them at free-space levels 0 to 24 MiB (ballast). Result: Linked refused (InsufficientStorage) at 0.5, 1, 4, 8, 12, 15 and 16 MiB free, succeeded at 17 MiB and above; Bundled refused up to 17 MiB, succeeded at 24 MiB. No success below the 16 MiB reserve in any run.
 - So the earlier unexplained Linked re-export success did NOT reproduce. The preflight does not count the old target's bytes (`linkedexport.cpp` free-space check uses only container + reserve). The original success is still unexplained; possible causes were free space changing between runs, not verified.
 - Harness: elevated run approved by the user via UAC; VHD created and removed in the same run. Test changes uncommitted.
+
+## 2026-12-27 Verification run + `requireMode()` fix [V]
+- **Code fix (`lias-stage5-6-and-phase7`, uncommitted):** Fixed `requireMode()` in `scripts/gui/tests/resora/tst_exportrealvolume.cpp` from `void` (where `QSKIP` only returned from the helper) to `bool`, moving `QSKIP` to each test slot; rebuilt `tst_exportrealvolume.exe`.
+- **Elevated 128 MiB NTFS VHD (`Z:`, UAC-approved, VHD detached/deleted):**
+  - `lias-stage5-6-and-phase7` (`tst_exportrealvolume.exe`): `roomy` 4 pass/4 skip, `sweep` 3 pass/5 skip, `midwrite` 3 pass/5 skip, `short` 4 pass/4 skip (all exit 0).
+  - `Claude/realvolume-export-tests` (`02ab411`, built in temp worktree): `9 passed, 0 failed, 0 skipped` (exit 0).
+- **Live GUI verification (`lias-stage5-6-and-phase7`, `ImageResolutionAnalyzer.exe` + `grab_screens.exe`):**
+  - Verified live: `Ctrl+O` single/multi/folder import (`TASK-002` partial; OS Explorer drag-and-drop not automated), populated Analytics Dashboard & Detailed View (`TASK-006`), Image Comparison with Sync zoom/pan & Insights (`TASK-007`), Duplicate Finder `1180x800`/`960x640` & live grouped results (`TASK-010`), `.resora` Export/Open dialogs + live Bundled export (`TASK-017`; `TASK-015` `tst_resoraimport.exe` exit 0 & pre-filled Open dialog verified, final `OPEN` click not captured).
+- **Second-launch handoff (`backup/second-launch-fix-847df79`, `baeb84a`, temp worktree):** `tst_mainwindow` & `tst_singleinstance` passed; live 2-process & 3-process `.resora` handoff verified (Instance 2 exited 0 in 233ms, Instance 3 exited 0 in 270ms while modal open; Instance 1 opened `OPEN DASHBOARD` pre-filled).
+- **ProgCheck updated (`rev-20261227-192000`):** 23/29 completed (79.3%), 0 needs_verification, 6 remaining.
+- **Follow-up live verification (`TASK-002` & `TASK-015`):**
+  - `TASK-002` OLE `FileDrop` drag-and-drop onto `SourcePicker` verified live for both a folder (`SOURCE / FOLDER`) and 2 image files (`SOURCE / MULTIPLE IMAGES`).
+  - `TASK-015` `.resora` live restore verified: clicked `OPEN` on `live_export.resora` in `OPEN DASHBOARD`, confirmed restored Analytics view (`6 TOTAL IMAGES`, `213.94 KB`) reading extracted files from `AppData\Local\RESORA\cache\...`.
+
+## 2026-12-27 Progress update for TASK-018..023, TASK-029 [static]
+- Re-checked against code and memory (no tests run). TASK-021 stale cache sweep is implemented (`cachesweep.cpp`, `sweepStaleCache` from `main()`); moved to Needs Verification. TASK-019 file association code exists; registry write still not verified. TASK-020 and TASK-029 remain known defects. TASK-023 has conflicting evidence (2026-12-24 pass vs 2026-12-27 flaky) and stays Remaining. TASK-018 Phase 7 still in progress.
+- Progress: 23 completed, 1 needs verification, 5 remaining of 29. Files updated: `docs/progress/progress.json`, `docs/progress/progress.md`. `progress.html` and `progress-history.json` not regenerated.
+
+## 2026-12-27 /autonoma run: remaining tasks [V]
+- ctest (Qt bin/MinGW on PATH): tst_resorareliability, tst_resoraimport, tst_fileassociation, tst_singleinstance all passed.
+- TASK-021 and TASK-029 completed on automated evidence. TASK-029: unregister fix already in a60d631; the expected-failure test from fc1ab4e is gone.
+- TASK-023 still flaky: tst_singleinstance 1/30 runs failed on unresponsiveReceiverFallsBackWithinTimeout (wall-clock bound). Earlier segfault in senderIsAcknowledgedEvenWhileReceiverIsBusy: test fixed by joining the client thread before asserting (uncommitted).
+- Remaining: TASK-018 (hardware tests), TASK-019 (real registry write needs user permission), TASK-020 (accepted known defect, needs user go-ahead), TASK-023 (flaky).
