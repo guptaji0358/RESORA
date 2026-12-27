@@ -12,8 +12,9 @@ enum class ForwardResult {
 };
 
 // Connects to the running instance's server and sends one open request for `absolutePath`.
-// Bounded by `timeoutMs` for each step; never waits indefinitely. Only blocks the calling thread for
-// at most about `timeoutMs` (the second process, before its own window exists).
+// Each socket step (connect, write, disconnect) waits at most `timeoutMs`, so the call returns within
+// about three times `timeoutMs` and never waits indefinitely. A single shared deadline was tried and
+// rejected: under load it reports Failed, which makes the caller start a second window.
 ForwardResult forwardOpenRequest(const QString &serverName, const QString &absolutePath, int timeoutMs = 1500);
 
 // Asks the running instance to bring its window forward (a launch with nothing to open).

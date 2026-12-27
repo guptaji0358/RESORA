@@ -177,15 +177,22 @@ private slots:
         // Use a raw server on a second name for the hang: connect to it and never read.
         const QString hungName = name + QStringLiteral("-hung");
         QVERIFY(silent.listen(hungName));
-        QElapsedTimer timer;
-        timer.start();
+        // Measure only the sender's own call, inside the client thread. Timing the whole test would also
+        // count this thread's accept-pump wait below, which is not part of the sender's behaviour.
         ForwardResult result = ForwardResult::Forwarded;
-        std::thread client([&] { result = forwardActivateRequest(hungName, 500); });
+        qint64 senderElapsedMs = -1;
+        std::thread client([&] {
+            QElapsedTimer timer;
+            timer.start();
+            result = forwardActivateRequest(hungName, 500);
+            senderElapsedMs = timer.elapsed();
+        });
         // Accept but never read or close, so the sender cannot get its disconnect.
         QTRY_VERIFY_WITH_TIMEOUT(silent.hasPendingConnections(), 3000);
         QLocalSocket *held = silent.nextPendingConnection();
         client.join();
-        QVERIFY(timer.elapsed() < 3000);
+        // Three steps of at most 500 ms each (connect, write, disconnect) give about 1.5 s; 3 s leaves room for load.
+        QVERIFY(senderElapsedMs >= 0 && senderElapsedMs < 3000);
         QVERIFY(result != ForwardResult::Forwarded);
         delete held;
     }

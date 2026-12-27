@@ -108,6 +108,8 @@ void InstanceServer::onReadyRead(QLocalSocket *socket)
     // Close the connection before reacting: the sender waits for it, and the reaction may open a
     // modal dialog that runs a nested event loop for a long time.
     socket->disconnectFromServer();
+    // Do not touch `socket` after this point: a reaction may run a nested event loop (a modal dialog),
+    // which can delete the socket through its queued deleteLater().
     if (decodeActivateRequest(line)) {
         emit activateRequested();
     } else {
@@ -116,7 +118,6 @@ void InstanceServer::onReadyRead(QLocalSocket *socket)
         if (!path.isEmpty() && QFileInfo(path).isFile())
             emit openRequested(path);
     }
-    socket->disconnectFromServer();
 }
 
 }  // namespace singleinstance
