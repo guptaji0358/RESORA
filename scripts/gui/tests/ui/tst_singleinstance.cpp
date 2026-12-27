@@ -159,8 +159,10 @@ private slots:
 
         ForwardResult result = ForwardResult::Failed;
         std::thread client([&] { result = forwardActivateRequest(name, 1000); });
-        QVERIFY(activated.wait(5000));
+        // Join before any assertion: returning with a joinable thread still running is undefined.
+        const bool got = activated.wait(5000);
         client.join();
+        QVERIFY(got);
         QCOMPARE(result, ForwardResult::Forwarded);
     }
 
