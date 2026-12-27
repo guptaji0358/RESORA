@@ -92,6 +92,19 @@ private slots:
         QVERIFY(fileassoc::isRegistered(reg));
     }
 
+    void registerQuotesPathWithSpaces()
+    {
+        // Install folders with spaces must stay one argument: both the icon path and the open command
+        // quote the exe, and the document placeholder is written as a literal, quoted %1.
+        const QString spaced = QStringLiteral("C:\\Program Files\\RESORA App\\ImageResolutionAnalyzer.exe");
+        FakeAssocRegistry reg;
+        QCOMPARE(fileassoc::registerAssociation(reg, spaced, -2).status, fileassoc::Status::Registered);
+        QCOMPARE(reg.defaultValue(kProg + QStringLiteral("\\DefaultIcon")),
+                 QStringLiteral("\"C:\\Program Files\\RESORA App\\ImageResolutionAnalyzer.exe\",-2"));
+        QCOMPARE(reg.defaultValue(kProg + QStringLiteral("\\shell\\open\\command")),
+                 QStringLiteral("\"C:\\Program Files\\RESORA App\\ImageResolutionAnalyzer.exe\" \"%1\""));
+    }
+
     void registerIsIdempotent()
     {
         FakeAssocRegistry reg;
@@ -200,6 +213,17 @@ private slots:
         QVERIFY(!fileassoc::isRegistered(reg));
         QVERIFY(panel.statusText().contains(QStringLiteral("does not")));
         QVERIFY(reg.keys.isEmpty());
+    }
+
+    void panelIsOptInAndWritesNothingOnOpen()
+    {
+        // Opening the Settings panel only reads the registry; nothing is written until the user confirms.
+        FakeAssocRegistry reg;
+        FileAssociationPanel panel(reg, kExe, -2);
+        QCOMPARE(reg.writeCount, 0);
+        QCOMPARE(reg.notifyCount, 0);
+        QVERIFY(reg.keys.isEmpty());
+        QVERIFY(!fileassoc::isRegistered(reg));
     }
 
     void panelShowsRefusalAndWritesNothing()
