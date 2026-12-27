@@ -6,7 +6,7 @@
     "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory"
   },
   "review": {
-    "review_id": "rev-20261227-autonoma-2",
+    "review_id": "rev-20261227-autonoma-3",
     "reviewed_at": "2026-12-27T19:20:00+05:30",
     "history_mode": "preserve",
     "dashboard_complexity": "standard",
@@ -23,18 +23,18 @@
   },
   "calculation": {
     "method": "equal",
-    "verified_completion_pct": 86.2,
+    "verified_completion_pct": 93.1,
     "estimated_progress_pct": null,
-    "needs_verification_pct": 0.0,
-    "remaining_pct": 13.8,
+    "needs_verification_pct": 3.4,
+    "remaining_pct": 3.4,
     "weights_source": "none",
     "notes": "Equal task weighting. Needs-verification tasks are not counted as completed."
   },
   "statistics": {
     "total_tasks": 29,
-    "completed_count": 25,
-    "remaining_count": 4,
-    "needs_verification_count": 0,
+    "completed_count": 27,
+    "remaining_count": 1,
+    "needs_verification_count": 1,
     "categories": [
       {
         "name": "Engine",
@@ -95,18 +95,18 @@
       {
         "name": ".resora",
         "total": 16,
-        "completed": 13,
-        "remaining": 3,
-        "needs_verification": 0,
-        "verified_completion_pct": 81.2
+        "completed": 14,
+        "remaining": 1,
+        "needs_verification": 1,
+        "verified_completion_pct": 87.5
       },
       {
         "name": "App",
         "total": 2,
-        "completed": 1,
-        "remaining": 1,
+        "completed": 2,
+        "remaining": 0,
         "needs_verification": 0,
-        "verified_completion_pct": 50.0
+        "verified_completion_pct": 100.0
       }
     ]
   },
@@ -609,18 +609,18 @@
       "verification": {
         "verified": false,
         "method": "static_inspection",
-        "detail": "Phase 7 in progress. Network shares, removable drives, real full disk and power loss require hardware you must provide; not testable here.",
+        "detail": "Phase 7 in progress. Reliability audit closed in PR #13 (Claude/epic-hermann-f7f088, docs only; CI not checked). Network shares, removable drives, real full disk and power loss need hardware not available here. One unexplained tst_resoraui failure noted in that PR.",
         "what_needs_checking": null
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261227-autonoma-2"
+      "last_updated_review_id": "rev-20261227-autonoma-3"
     },
     {
       "id": "TASK-019",
       "title": "Phase 7 file association registry entry",
       "description": "Register .resora file association.",
-      "status": "remaining",
+      "status": "needs_verification",
       "category": ".resora",
       "branch": "lias-stage5-6-and-phase7",
       "weight": null,
@@ -633,19 +633,19 @@
       ],
       "verification": {
         "verified": false,
-        "method": "static_inspection",
-        "detail": "Per-user HKCU code implemented; tst_fileassociation passes with a fake registry. Real registry write needs your explicit permission (modifies the user's registry); not done.",
+        "method": "automated_test",
+        "detail": "Per-user HKCU code, quoting/opt-in tests (0c4e366) and unregister-only-own-values fix (865145c) are on lias-stage5-6-and-phase7; full ctest 24/24. The real HKCU registration and Explorer check still needs you to run it; not done here.",
         "what_needs_checking": null
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261227-autonoma-2"
+      "last_updated_review_id": "rev-20261227-autonoma-3"
     },
     {
       "id": "TASK-020",
       "title": "Linked export: source edit during rename window",
       "description": "A source edited during rename can still be published.",
-      "status": "remaining",
+      "status": "completed",
       "category": ".resora",
       "branch": "lias-stage5-6-and-phase7",
       "weight": null,
@@ -657,14 +657,14 @@
         }
       ],
       "verification": {
-        "verified": false,
-        "method": "static_inspection",
-        "detail": "Known defect, deliberately recorded rather than fixed (2026-12-24 decision). Fixing it is a product change to linkedexport.cpp; needs your go-ahead.",
+        "verified": true,
+        "method": "automated_test",
+        "detail": "Fixed in 00d2257 (refuse linked publish when a source changes before the swap; regression test in tst_linkedexport). Full ctest 24/24 on the combined branch, 2026-12-27. Real-volume rename timing not tested.",
         "what_needs_checking": null
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261227-autonoma-2"
+      "last_updated_review_id": "rev-20261227-autonoma-3"
     },
     {
       "id": "TASK-021",
@@ -730,7 +730,7 @@
       "id": "TASK-023",
       "title": "Single-instance guard",
       "description": "PR #10 adds it.",
-      "status": "remaining",
+      "status": "completed",
       "category": "App",
       "branch": "lias-stage5-6-and-phase7",
       "weight": null,
@@ -747,14 +747,14 @@
         }
       ],
       "verification": {
-        "verified": false,
-        "method": "static_inspection",
-        "detail": "Forwarding code in scripts/gui/src/singleinstance/. Test fix: senderIsAcknowledged joins the client thread before asserting. Still flaky under load: 1/30 failed on unresponsiveReceiverFallsBackWithinTimeout (wall-clock bound 3000 ms, elapsed over); 1 earlier run segfaulted in the same ack test before the fix. Not resolved.",
+        "verified": true,
+        "method": "automated_test",
+        "detail": "Fixed in d6e88e1: use-after-free in InstanceServer::onReadyRead (socket touched after emit). tst_singleinstance 40/40 passed on the combined branch, 2026-12-27; full ctest 24/24. The earlier flake did not reproduce in these runs.",
         "what_needs_checking": null
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261227-autonoma-2"
+      "last_updated_review_id": "rev-20261227-autonoma-3"
     },
     {
       "id": "TASK-024",

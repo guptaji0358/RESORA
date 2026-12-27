@@ -3,9 +3,9 @@
 - **Review ID:** `rev-20261227-192000`
 - **Reviewed At:** `2026-12-27T19:20:00+05:30`
 - **Scope:** Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory
-- **Verified Completion:** **86.2%** (25/29 completed)
-- **Needs Verification:** 0 (0.0%)
-- **Remaining:** 4 (13.8%)
+- **Verified Completion:** **93.1%** (27/29 completed)
+- **Needs Verification:** 1 (3.4%)
+- **Remaining:** 1 (3.4%)
 
 ## Category Breakdown
 
@@ -18,10 +18,10 @@
 | Comparison | 2 | 2 | 0 | 0 | 100.0% |
 | Duplicates | 2 | 2 | 0 | 0 | 100.0% |
 | UI | 1 | 1 | 0 | 0 | 100.0% |
-| .resora | 16 | 13 | 0 | 3 | 81.2% |
-| App | 2 | 1 | 0 | 1 | 50.0% |
+| .resora | 16 | 14 | 1 | 1 | 87.5% |
+| App | 2 | 2 | 0 | 0 | 100.0% |
 
-## Completed (25)
+## Completed (27)
 
 - [x] **TASK-001** (Engine, `lias-stage5-6-and-phase7`) — Engine scan, classification and CSV/TXT reports
   - python -m unittest discover -s scripts/tests: 128 OK
@@ -57,8 +57,14 @@
   - ctest passed; user approved 2026-11-09.
 - [x] **TASK-017** (.resora, `lias-stage5-6-and-phase7`) — .resora Phase 6: export and import UI
   - Export and Open UI visually verified in running app with real Bundled .resora export.
+- [x] **TASK-020** (.resora, `lias-stage5-6-and-phase7`) — Linked export: source edit during rename window
+  - Fixed in 00d2257 (refuse linked publish when a source changes before the swap; regression test in tst_linkedexport). Full ctest 24/24 on the combined branch, 2026-12-27. Real-volume rename timing not tested.
+- [x] **TASK-021** (.resora, `lias-stage5-6-and-phase7`) — .resora import: stale cache sweep
+  - Automated: tst_resorareliability (sweep cases incl. dead-owner removal, active/recent kept, no link following, open session untouched) passed 4/4 suites in ctest on 2026-12-27; startup sweep called from main.cpp:49. Manual crash-leftover check not done.
 - [x] **TASK-022** (.resora, `lias-stage5-6-and-phase7`) — Real-volume export tests
   - Fixed requireMode() QSKIP helper, rebuilt, and ran all 4 RESORA_REALVOL_MODE modes on an elevated 128 MiB NTFS VHD (exit 0 across all modes).
+- [x] **TASK-023** (App, `lias-stage5-6-and-phase7`) — Single-instance guard
+  - Fixed in d6e88e1: use-after-free in InstanceServer::onReadyRead (socket touched after emit). tst_singleinstance 40/40 passed on the combined branch, 2026-12-27; full ctest 24/24. The earlier flake did not reproduce in these runs.
 - [x] **TASK-024** (.resora, `lias-stage5-6-and-phase7`) — Finalizer lock tests on real file locks (branch Claude/determined-hawking-05f05b)
   - Branch Claude/determined-hawking-05f05b (6e76920) in isolated worktree: ctest -R tst_finalizerlocks 1/1 passed (3.22s); tst_finalizerlocks.exe 7/7 passed (exit 0).
 - [x] **TASK-025** (.resora, `lias-stage5-6-and-phase7`) — Linked rename-window tests (branch Claude/pensive-boyd-be9e59)
@@ -69,26 +75,19 @@
   - Re-ran from elevated PowerShell on 128 MiB NTFS VHD: 9/9 passed, 0 failed.
 - [x] **TASK-028** (App, `lias-stage5-6-and-phase7`) — Second-launch .resora handoff fix (branch backup/second-launch-fix-847df79)
   - Live second-launch and third-launch .resora handoff verified on backup/second-launch-fix-847df79.
-
-- [x] **TASK-021** (.resora, `lias-stage5-6-and-phase7`) — .resora import: stale cache sweep
-  - Automated: tst_resorareliability passed in ctest on 2026-12-27. Manual crash-leftover check not done.
 - [x] **TASK-029** (.resora, `lias-stage5-6-and-phase7`) — Per-user .resora file association unregister
-  - Fixed in a60d631 (only removes the .resora key when it points to our ProgID). tst_fileassociation passed 2026-12-27. Real-registry check not done.
+  - Fixed in a60d631: unregister removes .resora only when its default still points to our ProgID, and never removes other keys. tst_fileassociation (incl. unregisterRemovesOnlyOwnedKeys, unregisterKeepsForeignExtensionButRemovesOwnProgId) passed 2026-12-27. Real-registry check not done.
 
-## Needs Verification (0)
+## Needs Verification (1)
 
+- [ ] **TASK-019** (.resora, `lias-stage5-6-and-phase7`) — Phase 7 file association registry entry
+  - Per-user HKCU code, quoting/opt-in tests (0c4e366) and unregister-only-own-values fix (865145c) are on lias-stage5-6-and-phase7; full ctest 24/24. The real HKCU registration and Explorer check still needs you to run it; not done here.
 
-## Remaining (4)
+## Remaining (1)
 
 - [ ] **TASK-018** (.resora, `lias-stage5-6-and-phase7`) — .resora Phase 7: reliability and compatibility
-  - Phase 7 still in progress; network shares, removable drives, real full disk and power loss need hardware not available here.
-- [ ] **TASK-019** (.resora, `lias-stage5-6-and-phase7`) — Phase 7 file association registry entry
-  - Per-user HKCU code implemented; tests pass with a fake registry. Real registry write needs your explicit permission.
-- [ ] **TASK-020** (.resora, `lias-stage5-6-and-phase7`) — Linked export: source edit during rename window
-  - Known defect, deliberately recorded rather than fixed (2026-12-24 decision). Needs your go-ahead to change `linkedexport.cpp`.
-- [ ] **TASK-023** (App, `lias-stage5-6-and-phase7`) — Single-instance guard
-  - Forwarding code exists. Still flaky under load (1/30 runs failed on `unresponsiveReceiverFallsBackWithinTimeout`, a wall-clock bound); an earlier segfault in the ack test was fixed by joining the client thread before asserting.
+  - Phase 7 in progress. Reliability audit closed in PR #13 (Claude/epic-hermann-f7f088, docs only; CI not checked). Network shares, removable drives, real full disk and power loss need hardware not available here. One unexplained tst_resoraui failure noted in that PR.
 
 ## Limitations
 
-- Remaining 4 tasks: TASK-018 (hardware), TASK-019 (needs permission), TASK-020 (accepted known defect), TASK-023 (flaky). progress.html was not regenerated.
+- Remaining 1 task(s) (see Remaining). progress.html not regenerated.
