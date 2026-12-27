@@ -166,3 +166,7 @@ Independent-feature organization implemented (ToolRail, hosted Duplicates/Proper
 ## 2026-12-25 Linked export rename window (uncommitted) [V automated]
 - Gap test added (`tst_linkedexport`, 13 cases) and fixed by post-rename source re-check (detect after publish, see KNOWN_ISSUES and DECISIONS 2026-12-25). Full ctest 22/22 passed (direct Ninja build with Qt bins on PATH, no run.bat). Manual/visual: none.
 - Changed files (uncommitted): `scripts/gui/src/resora/linkedexport.cpp`, `scripts/gui/tests/resora/tst_linkedexport.cpp`, memory files above. No commit, no push.
+
+## 2026-12-27 Phase 7 closed-item audit (TASK-018) [V]
+- Every Phase 7 scope item checked against existing tests; no product code changed. Closed (automated): version policy, corruption matrix, 20000-resource fixture, injected low-disk and disk-full classification, cancel at each stage, long/Unicode paths, cache sweep and cleanup ownership, linked path security (local logic). Open, needs hardware or OS fault injection: real full disk, network share, removable drive, power loss, antivirus lock; bounded-memory measurement not done.
+- Automated: build exit 0; ctest 21/22 on the full run. `tst_resoraui` failed once with no output (66 s), then passed alone (18/18) and under `ctest -R` twice; cause unknown. Details: implement.md "Closed-item audit (2026-12-27, TASK-018)". Phase 7 stays IN PROGRESS. Nothing committed beyond the memory note.
