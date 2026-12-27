@@ -45,6 +45,29 @@ public:
         return writeString_(relPath, name.toStdWString().c_str(), value);
     }
 
+    bool deleteValue(const QString &relPath, const QString &name) override
+    {
+        HKEY key = nullptr;
+        if (RegOpenKeyExW(HKEY_CURRENT_USER, full_(relPath).c_str(), 0, KEY_SET_VALUE, &key) != ERROR_SUCCESS)
+            return true;  // key missing: nothing to delete
+        const std::wstring wname = name.toStdWString();
+        const LSTATUS rc = RegDeleteValueW(key, name.isEmpty() ? nullptr : wname.c_str());
+        RegCloseKey(key);
+        return rc == ERROR_SUCCESS || rc == ERROR_FILE_NOT_FOUND;
+    }
+
+    bool isKeyEmpty(const QString &relPath) const override
+    {
+        HKEY key = nullptr;
+        if (RegOpenKeyExW(HKEY_CURRENT_USER, full_(relPath).c_str(), 0, KEY_READ, &key) != ERROR_SUCCESS) return true;
+        DWORD subkeys = 0;
+        DWORD values = 0;
+        const LSTATUS rc = RegQueryInfoKeyW(key, nullptr, nullptr, nullptr, &subkeys, nullptr, nullptr, &values,
+                                            nullptr, nullptr, nullptr, nullptr);
+        RegCloseKey(key);
+        return rc == ERROR_SUCCESS && subkeys == 0 && values == 0;
+    }
+
     bool deleteTree(const QString &relPath) override
     {
         const LSTATUS rc = RegDeleteTreeW(HKEY_CURRENT_USER, full_(relPath).c_str());
@@ -87,6 +110,8 @@ public:
     QString defaultValue(const QString &) const override { return {}; }
     bool setDefaultValue(const QString &, const QString &) override { return false; }
     bool setNamedValue(const QString &, const QString &, const QString &) override { return false; }
+    bool deleteValue(const QString &, const QString &) override { return false; }
+    bool isKeyEmpty(const QString &) const override { return false; }
     bool deleteTree(const QString &) override { return false; }
     void notifyAssociationsChanged() override {}
 };

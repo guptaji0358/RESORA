@@ -20,6 +20,10 @@ public:
     virtual bool setDefaultValue(const QString &relPath, const QString &value) = 0;
     // Creates the key and sets a named string value.
     virtual bool setNamedValue(const QString &relPath, const QString &name, const QString &value) = 0;
+    // Deletes one named value (name "" = default value). Missing key or value is success.
+    virtual bool deleteValue(const QString &relPath, const QString &name) = 0;
+    // True when the key has no values and no subkeys, or does not exist.
+    virtual bool isKeyEmpty(const QString &relPath) const = 0;
     // Deletes the key and everything below it. Missing key is success.
     virtual bool deleteTree(const QString &relPath) = 0;
     // Tells the shell that file associations changed so Explorer refreshes icons.
