@@ -6,35 +6,38 @@
     "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory"
   },
   "review": {
-    "review_id": "rev-20261227-autonoma-3",
-    "reviewed_at": "2026-12-27T19:20:00+05:30",
-    "history_mode": "preserve",
+    "review_id": "rev-20261228-201826",
+    "reviewed_at": "2026-12-28T20:18:26+05:30",
+    "history_mode": "latest_only",
     "dashboard_complexity": "standard",
     "theme": "auto",
-    "interaction_mode": "skipped_defaults",
+    "interaction_mode": "asking_window",
     "assumptions": [
-      "Preserved prior progcheck settings: equal weighting, standard complexity, preserve history",
-      "Executed via autonoma + sub-agent-creator across lias-stage5-6-and-phase7, Claude/realvolume-export-tests, and backup/second-launch-fix-847df79",
-      "2026-12-27 targeted update: TASK-018..023,029 re-checked against code and memory; no tests run; progress.html not regenerated"
+      "History: user chose 'Keep only the latest state' (latest_only). The prior progress-history.json was copied to scratchpad/progress-backup before overwrite.",
+      "Calculation: equal task weighting and standard complexity, carried from the previous review (not asked this time).",
+      "TASK-018..029 were re-checked against code, git history and the 2026-12-28 test runs. Other tasks keep their 2026-12-27 evidence; this refresh did not re-run their individual suites beyond the full ctest 24/24 run on 2026-12-28."
     ],
     "limitations": [
-      "Remaining 5 tasks and 1 needs-verification task are unimplemented, unverified or known defects (see Remaining and Needs Verification). Static evidence only in this update; no tests were run."
+      "TASK-023: an intermittent segfault in tst_singleinstance is unresolved (1 in 80 runs).",
+      "TASK-018 needs hardware tests (network share, removable drive, power loss, antivirus lock) not available here.",
+      "TASK-019 real HKCU registration and Explorer check needs the user's permission and a manual run.",
+      "Branch statistics cover the checked-out lias-stage5-6-and-phase7 branch only; other branches are listed without per-task classification."
     ]
   },
   "calculation": {
     "method": "equal",
-    "verified_completion_pct": 93.1,
+    "verified_completion_pct": 89.7,
     "estimated_progress_pct": null,
-    "needs_verification_pct": 3.4,
+    "needs_verification_pct": 6.9,
     "remaining_pct": 3.4,
     "weights_source": "none",
     "notes": "Equal task weighting. Needs-verification tasks are not counted as completed."
   },
   "statistics": {
     "total_tasks": 29,
-    "completed_count": 27,
+    "completed_count": 26,
     "remaining_count": 1,
-    "needs_verification_count": 1,
+    "needs_verification_count": 2,
     "categories": [
       {
         "name": "Engine",
@@ -103,10 +106,10 @@
       {
         "name": "App",
         "total": 2,
-        "completed": 2,
+        "completed": 1,
         "remaining": 0,
-        "needs_verification": 0,
-        "verified_completion_pct": 100.0
+        "needs_verification": 1,
+        "verified_completion_pct": 50.0
       }
     ]
   },
@@ -635,11 +638,11 @@
         "verified": false,
         "method": "automated_test",
         "detail": "Per-user HKCU code, quoting/opt-in tests (0c4e366) and unregister-only-own-values fix (865145c) are on lias-stage5-6-and-phase7; full ctest 24/24. The real HKCU registration and Explorer check still needs you to run it; not done here.",
-        "what_needs_checking": null
+        "what_needs_checking": "Run the Settings opt-in once on the user's machine to write the HKCU association, confirm double-clicking a .resora opens RESORA, then unregister and confirm only RESORA's own values are removed."
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261227-autonoma-3"
+      "last_updated_review_id": "rev-20261228-201826"
     },
     {
       "id": "TASK-020",
@@ -729,8 +732,8 @@
     {
       "id": "TASK-023",
       "title": "Single-instance guard",
-      "description": "PR #10 adds it.",
-      "status": "completed",
+      "description": "Single-instance guard: a second launch forwards its .resora or activate request to the running window.",
+      "status": "needs_verification",
       "category": "App",
       "branch": "lias-stage5-6-and-phase7",
       "weight": null,
@@ -738,23 +741,33 @@
         {
           "type": "code",
           "location": "scripts/gui/src/singleinstance/instanceserver.cpp",
-          "detail": "QLocalServer forwarding"
+          "detail": "Server writes the acknowledgement before disconnecting (commit 29f4cdd)"
         },
         {
-          "type": "doc",
-          "location": ".claude/memory/CURRENT_STATE.md",
-          "detail": "2026-12-24 single-instance handoff"
+          "type": "code",
+          "location": "scripts/gui/src/singleinstance/instanceclient.cpp",
+          "detail": "Client reports Forwarded only after reading the acknowledgement (commit 29f4cdd)"
+        },
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/ui/tst_singleinstance.cpp",
+          "detail": "13/13 passed; new test serverWithoutAcknowledgementIsNotForwarded was red before the fix and green after; full ctest 24/24 on 2026-12-28"
+        },
+        {
+          "type": "runtime",
+          "location": "scratchpad/repro",
+          "detail": "Standalone repro: 4 failures in 1500 handshakes without the acknowledgement; 0 in 4000 with it"
         }
       ],
       "verification": {
-        "verified": true,
-        "method": "automated_test",
-        "detail": "Fixed in d6e88e1: use-after-free in InstanceServer::onReadyRead (socket touched after emit). tst_singleinstance 40/40 passed on the combined branch, 2026-12-27; full ctest 24/24. The earlier flake did not reproduce in these runs.",
-        "what_needs_checking": null
+        "verified": false,
+        "method": "test_run",
+        "detail": "Handshake fix verified by repro and tests. An intermittent segfault remains: 1 in 80 runs of tst_singleinstance on 2026-12-28, and 4 earlier crashes in 150 runs. Root cause not found. The 2026-12-27 record of 40/40 passes did not account for this.",
+        "what_needs_checking": "Find the cause of the intermittent segfault in tst_singleinstance (a test worker thread crashes as it exits, inside Qt locale teardown) and confirm 0 crashes over a long loop run."
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261227-autonoma-3"
+      "last_updated_review_id": "rev-20261228-201826"
     },
     {
       "id": "TASK-024",
@@ -916,7 +929,7 @@
     {
       "name": "lias-stage5-6-and-phase7",
       "ref_type": "local",
-      "commit_sha": "fc60fee",
+      "commit_sha": "3e3765e",
       "is_default": false,
       "synced_refs": [
         "origin/lias-stage5-6-and-phase7"
@@ -929,7 +942,7 @@
         "verified_completion_pct": 0.0
       },
       "tasks": [],
-      "summary": "Checked-out branch. Holds all the reviewed work: tasks 1-23 plus the code tasks."
+      "summary": "Checked-out branch. Holds all the reviewed work: tasks 1-29. 2026-12-28 commits: 29f4cdd (single-instance acknowledgement fix), 3e3765e (memory)."
     },
     {
       "name": "main",
