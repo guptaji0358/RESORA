@@ -166,6 +166,33 @@ private slots:
         QCOMPARE(result, ForwardResult::Forwarded);
     }
 
+    void serverWithoutAcknowledgementIsNotForwarded()
+    {
+        // A server that reads the request and closes without the "ok" acknowledgement must not count as
+        // a handoff: the sender cannot tell whether the request was actually acted on.
+        const QString name = uniqueName();
+        QLocalServer raw;
+        raw.setSocketOptions(QLocalServer::UserAccessOption);
+        QVERIFY(raw.listen(name));
+        ForwardResult result = ForwardResult::Forwarded;
+        std::thread client([&] { result = forwardActivateRequest(name, 2000); });
+        QTRY_VERIFY_WITH_TIMEOUT(raw.hasPendingConnections(), 3000);
+        QLocalSocket *sock = raw.nextPendingConnection();
+        // Read the full request first, so the only missing piece is the acknowledgement.
+        QByteArray got;
+        QElapsedTimer waited;
+        waited.start();
+        while (!got.contains('\n') && waited.elapsed() < 2000) {
+            sock->waitForReadyRead(100);
+            got += sock->readAll();
+        }
+        QVERIFY(got.contains('\n'));
+        sock->disconnectFromServer();  // closes without writing the acknowledgement
+        client.join();
+        QCOMPARE(result, ForwardResult::Failed);
+        delete sock;
+    }
+
     void unresponsiveReceiverFallsBackWithinTimeout()
     {
         // A server that listens but never reads: the sender must give up within its timeout (no hang).

@@ -105,8 +105,11 @@ void InstanceServer::onReadyRead(QLocalSocket *socket)
         return;  // wait for the rest of the line
     const QByteArray line = buffered.left(nl + 1);
     buffers_.remove(socket);
-    // Close the connection before reacting: the sender waits for it, and the reaction may open a
+    // Acknowledge and close the connection before reacting: the sender waits for the acknowledgement, and the reaction may open a
     // modal dialog that runs a nested event loop for a long time.
+    // Acknowledge before closing: the sender reports a handoff only when it reads this line.
+    socket->write(kAcknowledgement, static_cast<qint64>(sizeof(kAcknowledgement) - 1));
+    socket->flush();
     socket->disconnectFromServer();
     // Do not touch `socket` after this point: a reaction may run a nested event loop (a modal dialog),
     // which can delete the socket through its queued deleteLater().
