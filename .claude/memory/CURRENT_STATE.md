@@ -266,3 +266,9 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 ## 2026-12-27 Session fixes integrated [V]
 - Cherry-picked 00d2257 (TASK-020 linked publish source-change refusal), 0c4e366 and 865145c (TASK-019 tests and unregister fix), d6e88e1 (TASK-023 use-after-free fix) onto lias-stage5-6-and-phase7 via verify/integration-2026-12-27, then fast-forwarded the lias branch. Full ctest 24/24; tst_singleinstance 40/40 passed.
 - Not merged: 4f13a88 (restore single-instance, conflicts with existing code) and the TASK-023 branch's older base. TASK-019's real HKCU registration check still needs the user. TASK-018 Phase 7 hardware items remain; PR #13 is docs only.
+
+## 2026-12-28 TASK-023 single-instance handshake fix (uncommitted) [V automated]
+- Cause of the sender-side `Failed` [V]: a standalone Qt repro (scratchpad, no test harness) failed 4 of 1500 handshakes at `waitForBytesWritten` after the server had already read the request. The client treated a server-side disconnect as the success signal, so it raced the pipe close.
+- Fix [V]: the server writes `kAcknowledgement` ("ok\n", `openrequest.h`) after reading the request and before disconnecting; the client returns `Forwarded` only after reading that line. Repro with the acknowledgement: 0 of 4000 failures.
+- Regression test `serverWithoutAcknowledgementIsNotForwarded` was red before the fix (Forwarded) and is green after. Full ctest 24/24 passed. `tst_singleinstance` 40 runs and 80 runs: 1 segfault in 80 (not fixed).
+- NOT fixed: the intermittent segfault (earlier backtrace: a worker thread crashing at thread exit inside Qt locale teardown). A std::thread client was used in the test; a QThread change did not remove it. Root cause open. Nothing committed, no manual verification.
