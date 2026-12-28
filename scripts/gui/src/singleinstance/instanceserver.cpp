@@ -81,7 +81,9 @@ void InstanceServer::onNewConnection()
         connect(socket, &QLocalSocket::readyRead, this, [this, socket] { onReadyRead(socket); });
         connect(socket, &QLocalSocket::disconnected, this, [this, socket] {
             buffers_.remove(socket);
-            socket->deleteLater();
+            // Delete on a later turn, not inside the socket's own signal: the pipe reader may still have a
+            // posted event queued for this socket.
+            QTimer::singleShot(0, this, [socket] { socket->deleteLater(); });
         });
         QTimer::singleShot(kClientTimeoutMs, socket, [socket] {
             if (socket->state() != QLocalSocket::UnconnectedState)
@@ -111,16 +113,19 @@ void InstanceServer::onReadyRead(QLocalSocket *socket)
     socket->write(kAcknowledgement, static_cast<qint64>(sizeof(kAcknowledgement) - 1));
     socket->flush();
     socket->disconnectFromServer();
-    // Do not touch `socket` after this point: a reaction may run a nested event loop (a modal dialog),
-    // which can delete the socket through its queued deleteLater().
-    if (decodeActivateRequest(line)) {
-        emit activateRequested();
-    } else {
-        // Re-check on this side: the file must still exist; a bad request is ignored (never an error dialog).
-        const QString path = decodeOpenRequest(line);
-        if (!path.isEmpty() && QFileInfo(path).isFile())
-            emit openRequested(path);
-    }
+    // Emit the reaction on the next event-loop turn, after onReadyRead() returns to QWindowsPipeReader.
+    // A slot may run a nested event loop (e.g. a modal dialog) that processes socket->deleteLater()
+    // and destroys the pipe reader while QWindowsPipeReader::consumePendingAndEmit() is still on the stack.
+    QTimer::singleShot(0, this, [this, line] {
+        if (decodeActivateRequest(line)) {
+            emit activateRequested();
+        } else {
+            // Re-check on this side: the file must still exist; a bad request is ignored (never an error dialog).
+            const QString path = decodeOpenRequest(line);
+            if (!path.isEmpty() && QFileInfo(path).isFile())
+                emit openRequested(path);
+        }
+    });
 }
 
 }  // namespace singleinstance
