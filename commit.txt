@@ -32,3 +32,13 @@ test(singleinstance): fix a race that made missingFileIsForwardedButIgnored exit
 
 - Keep the server event loop running until the sender thread finishes instead
   of a fixed wait followed by a blocking join.
+
+fix(resora): accurate errors after a lost share and name leftover files
+
+- An unreachable temporary file, source or resource is no longer reported as
+  missing, changed or truncated.
+- Failed exports name the temporary files that are still there.
+- A previous-version backup that cannot be removed is retried, then reported
+  as a warning on the successful export.
+- tests: three cases in tst_bundledexport.
+- docs(memory): record the TASK-018 results and the overwrite kill gap.

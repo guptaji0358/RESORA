@@ -68,3 +68,8 @@ None confirmed (per docs). Insights redesign unassessed [?].
 - A killed open can leave a cache folder with no/empty/truncated marker that the sweep keeps forever (matches the marker rule).
 - With the temp file held under a no-delete share, the message still says the destination is in use.
 - Process kill is not power loss; durability is untested.
+
+## 2026-12-30 Killing the process during an overwrite can leave no file at the destination [V]
+- `ReplaceFileW` with a backup name (`destinationfinalizer.cpp`) is two renames. A kill between them leaves no `<name>.resora`; the old export and the new one both survive as `<name>.resora.<hex8>.tmp` (indistinguishable by name; rename the right one back by hand).
+- Measured: sub-agent 5 of 1600 random kills; own re-run 0 of 800 bundled, 3 of 900 linked. Local disk, Debug build. No data lost.
+- Killed exports also leave `<name>.resora.<hex8>.tmp.<6 letters>` (partial, from QSaveFile). Nothing sweeps these.

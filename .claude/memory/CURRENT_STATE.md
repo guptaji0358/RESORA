@@ -329,3 +329,11 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 - Tip: run a test exe directly with `-o <file>,txt` (or `QT_FORCE_STDERR_LOGGING=1`), else failures print nothing. Other fixed timeouts in this test can still fail under extreme load.
 
 - 2026-12-29: the TASK-018 fixes and the TASK-023 test fix marked "(uncommitted)" above are committed on this branch; not pushed.
+
+## 2026-12-30 TASK-018: localhost share drops, Defender soak, message fixes [V automated] (uncommitted)
+- Run with /autonoma and two test sub-agents; harnesses and logs in `out/tmp/agents/2026-12-29/` (git-ignored, >1.5 GB, safe to delete).
+- Loopback SMB after `3c163b5`: 227/227 checks, incl. forced mapped-drive disconnect mid-export/mid-open (107). Not a real network/NAS drop (no timeouts or reconnects). Earlier 300 s stall not reproduced. `tst_linkedexport::largeCollection` cannot run with TEMP on UNC (UNC sources are now refused by design).
+- Defender soak (Defender only): 4000 exports + 2000 opens, 0 failures, mismatches or leftovers.
+- Fixed [U approved]: unreachable temp/source/resource no longer reported as missing/changed/truncated; leftover temp files (incl. the writer's `.tmp.XXXXXX`) named in failure messages; old-version backup removal retried and reported as a warning on success (shown in the export dialog). Nothing new is deleted.
+- Verified after the fixes: build OK, ctest 25/25 (MSVC Debug, `out/build`); disconnect harness rebuilt and re-run 107/107. The read-error message has no unit test (seen in the disconnect harness). Dialog warning line not visually verified. `run.bat` not run.
+- Open: kill-during-overwrite gap (KNOWN_ISSUES); real power loss, third-party antivirus, real NAS/network drop, USB removal, full volume. TASK-018 stays Partial.
