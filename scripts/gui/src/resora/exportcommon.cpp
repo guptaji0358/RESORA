@@ -1,6 +1,7 @@
 #include "resora/exportcommon.h"
 
 #include <QCryptographicHash>
+#include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonDocument>
@@ -8,12 +9,23 @@
 
 #include "resora/exportseams.h"
 
+#ifdef Q_OS_WIN
+#define NOMINMAX
+#include <windows.h>
+#endif
+
 namespace resora::detail {
 
 bool hasRoomFor(const QString &dir, quint64 needed, const ExportSeams &seams, qint64 *available)
 {
-    const qint64 avail = seams.availableBytes ? seams.availableBytes(dir)
-                                              : (QStorageInfo(dir).isValid() ? QStorageInfo(dir).bytesAvailable() : -1);
+    qint64 avail = seams.availableBytes ? seams.availableBytes(dir)
+                                        : (QStorageInfo(dir).isValid() ? QStorageInfo(dir).bytesAvailable() : -1);
+#ifdef Q_OS_WIN
+    ULARGE_INTEGER n{};  // QStorageInfo reports nothing for UNC folders
+    if (avail < 0 && !seams.availableBytes
+        && GetDiskFreeSpaceExW(QDir::toNativeSeparators(dir).toStdWString().c_str(), &n, nullptr, nullptr))
+        avail = qint64(n.QuadPart);
+#endif
     if (available)
         *available = avail;
     return avail < 0 || quint64(avail) >= needed;
@@ -68,6 +80,24 @@ bool sameSource(const QString &path, const Source &s)
 {
     const QFileInfo fi(path);
     return fi.isFile() && quint64(fi.size()) == s.size && fi.lastModified().toMSecsSinceEpoch() == s.mtimeMs;
+}
+
+bool isSourceContent(const QString &target, const QList<Source> &sources)
+{
+    const QFileInfo ti(target);
+    if (!ti.isFile())
+        return false;
+    bool sizeSeen = false;
+    for (const Source &s : sources)
+        sizeSeen = sizeSeen || s.size == quint64(ti.size());
+    Source t;
+    QString why;
+    if (!sizeSeen || !hashFile(target, &t, &why, [](quint64) { return true; }))
+        return false;
+    for (const Source &s : sources)
+        if (s.size == t.size && s.sha == t.sha)
+            return true;
+    return false;
 }
 
 bool addJsonResource(Writer &w, QJsonArray &inventory, const QString &id, const QJsonObject &o)

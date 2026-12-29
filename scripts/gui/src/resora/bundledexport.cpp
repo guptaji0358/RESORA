@@ -114,6 +114,8 @@ ExportResult exportBundledWith(const BundledExportInput &in, const QString &targ
         res.message = QStringLiteral("%1 source image(s) cannot be packaged").arg(res.issues.size());
         return res;
     }
+    if (detail::isSourceContent(targetPath, srcs))
+        return fail(ExportError::InvalidInput, QStringLiteral("The destination is one of the source images"));
 
     // ---- 2. build the container description ----
     res.documentId = QUuid::createUuid().toString(QUuid::Id128);

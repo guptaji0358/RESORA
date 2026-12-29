@@ -145,7 +145,8 @@ FinalizeResult finalizeWith(const FinalizeOps &ops, const QString &tmp, const QS
             break;
         QThread::msleep(50u * unsigned(attempt));
     }
-    return describe(last, hadPrevious);
+    // Over SMB a locked existing file can fail the move with "access denied" instead of "already exists".
+    return describe(last, hadPrevious || QFileInfo::exists(target));
 }
 
 }  // namespace detail

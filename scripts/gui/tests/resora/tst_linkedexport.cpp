@@ -1,6 +1,8 @@
 // Linked Data Export tests (Phase 3). Temporary data only; links resora_format + QtTest (no widgets).
 #include "resora/linkedexport.h"
+#include "resora/bundledexport.h"
 #include "resora/destinationfinalizer.h"
+#include "resora/exportcommon.h"
 #include "resora/exportinternal.h"
 #include "resora/exportseams.h"
 #include "resora/resorareader.h"
@@ -34,6 +36,18 @@ QJsonObject jsonRes(Reader &r, const QString &id)
 {
     QByteArray b;
     return r.readResource(id, &b).ok() ? QJsonDocument::fromJson(b).object() : QJsonObject();
+}
+// The same local file spelled through the loopback administrative share; empty when not reachable.
+QString uncOf(const QString &local)
+{
+#ifdef Q_OS_WIN
+    const QString abs = QFileInfo(local).absoluteFilePath();
+    const QString unc = QStringLiteral("//localhost/%1$%2").arg(abs.at(0)).arg(abs.mid(2));
+    return QFileInfo::exists(unc) ? unc : QString();
+#else
+    Q_UNUSED(local);
+    return QString();
+#endif
 }
 QStringList tmpLeftovers(const QString &dir) { return QDir(dir).entryList({QStringLiteral("*.tmp")}, QDir::Files); }
 }  // namespace
@@ -122,6 +136,41 @@ private slots:
         QVERIFY(b.open(p("cb.resora")).ok());
         for (const char *id : {"layout", "charts", "analytics", "config"})
             QCOMPARE(a.info(id).sha256, b.info(id).sha256);
+    }
+
+    void destinationWithSourceContentIsRefused()
+    {
+        const QByteArray a = pattern(400, 9);
+        QVERIFY(put(p("same/a.png"), a));
+        QVERIFY(put(p("same/dest.resora"), a));  // stands in for an alias of the source
+        auto in = base();
+        in.images = {img(p("same/a.png"))};
+        QCOMPARE(exportLinked(in, p("same/dest.resora")).error, ExportError::InvalidInput);
+        BundledExportInput bi;
+        ExportImage ei;
+        ei.sourcePath = p("same/a.png");
+        bi.images = {ei};
+        QCOMPARE(exportBundled(bi, p("same/dest.resora")).error, ExportError::InvalidInput);
+        QFile f(p("same/dest.resora"));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QCOMPARE(f.readAll(), a);
+    }
+
+    void networkSourceIsRefusedAndUncFreeSpaceIsKnown()
+    {
+        QVERIFY(put(p("net/a.png"), pattern(300, 4)));
+        const QString unc = uncOf(p("net/a.png"));
+        if (unc.isEmpty())
+            QSKIP("loopback administrative share not reachable");
+        auto in = base();
+        in.images = {img(unc)};
+        const auto r = exportLinked(in, p("net/out.resora"));
+        QCOMPARE(r.error, ExportError::SourceProblem);
+        QVERIFY(r.issues.value(0).message.contains("network"));
+        QVERIFY(!QFile::exists(p("net/out.resora")));
+        qint64 free = -1;
+        QVERIFY(detail::hasRoomFor(QFileInfo(unc).absolutePath(), 1, detail::ExportSeams{}, &free));
+        QVERIFY(free > 0);
     }
 
     void duplicateFilenames()  // 5

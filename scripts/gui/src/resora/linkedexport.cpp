@@ -3,6 +3,7 @@
 #include "resora/destinationfinalizer.h"
 #include "resora/exportinternal.h"
 #include "resora/exportcommon.h"
+#include "resora/importinternal.h"
 #include "resora/resorareader.h"
 #include "resora/resorawriter.h"
 
@@ -118,6 +119,13 @@ LinkedExportResult exportLinkedWith(const LinkedExportInput &in, const QString &
             res.issues.append({i, im.sourcePath, SourceIssue::Unreadable, QStringLiteral("Not a regular file")});
             continue;
         }
+        // Opening refuses network paths, so such a reference is only usable via the document-relative path.
+        if (!detail::isLocalAbsolutePath(abs[i])
+            && !(in.relativeBase == RelativeBase::Document && !relativeInside(base, abs[i]).isEmpty())) {
+            res.issues.append({i, im.sourcePath, SourceIssue::Unreadable,
+                               QStringLiteral("A linked dashboard cannot reference network files; use Bundled export")});
+            continue;
+        }
         srcs[i].mtimeMs = fi.lastModified().toMSecsSinceEpoch();
         QString why;
         bool cancelled = false;
@@ -147,6 +155,8 @@ LinkedExportResult exportLinkedWith(const LinkedExportInput &in, const QString &
         res.message = QStringLiteral("%1 referenced image(s) cannot be exported").arg(res.issues.size());
         return res;
     }
+    if (detail::isSourceContent(targetPath, srcs))
+        return fail(ExportError::InvalidInput, QStringLiteral("The destination is one of the source images"));
 
     // ---- 2. duplicate file names (safe: identity never depends on the name) ----
     QHash<QString, QList<int>> byName;

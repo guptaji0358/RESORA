@@ -3,6 +3,7 @@
 #include <QByteArray>
 #include <QJsonArray>
 #include <QJsonObject>
+#include <QList>
 #include <QString>
 #include <functional>
 
@@ -31,6 +32,10 @@ QJsonObject withSchema(QJsonObject o);        // adds schema_version 1 when miss
 // Streams the file once (read-only, 1 MiB chunks): size + SHA-256. `keepGoing(bytes)` is polled per
 // chunk; returning false aborts with an empty `why`.
 bool hashFile(const QString &path, Source *out, QString *why, const std::function<bool(quint64)> &keepGoing);
+
+// True when an existing destination has the bytes of one of the sources. Catches a source reached through
+// another spelling (UNC alias, mapped drive) that a path comparison misses.
+bool isSourceContent(const QString &target, const QList<Source> &sources);
 
 // True when the path is still a regular file with the recorded size and mtime.
 bool sameSource(const QString &path, const Source &s);
