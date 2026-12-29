@@ -568,6 +568,22 @@
         }
       ],
       "archive_path": null
+    },
+    {
+      "review_id": "rev-20261230-000556",
+      "reviewed_at": "2026-12-30T00:05:56+05:30",
+      "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory",
+      "calculation_method": "equal",
+      "statistics": {
+        "total_tasks": 29,
+        "completed_count": 28,
+        "partial_count": 1,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 96.6
+      },
+      "status_changes": [],
+      "archive_path": null
     }
   ]
 }

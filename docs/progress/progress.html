@@ -354,23 +354,23 @@
     "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory"
   },
   "review": {
-    "review_id": "rev-20261229-220941",
-    "reviewed_at": "2026-12-29T22:09:41+05:30",
+    "review_id": "rev-20261230-000556",
+    "reviewed_at": "2026-12-30T00:05:56+05:30",
     "history_mode": "preserve",
     "dashboard_complexity": "detailed",
     "theme": "auto",
     "interaction_mode": "conversational",
     "assumptions": [
-      "Targeted update of TASK-018, TASK-019 and TASK-023; dashboard settings and history carried over.",
+      "Targeted update of TASK-018; dashboard settings and history carried over.",
       "Equal task weighting carried from the previous review.",
       "Partial tasks are not counted as completed."
     ],
     "limitations": [
-      "TASK-018 needs hardware tests (power loss, antivirus, real remote share, USB, full volume).",
-      "Tests on 2026-12-29: ctest 24/25 in a separate MSVC Debug build; tst_properties lacked backend settings and passed 8/8 with them. run.bat not run.",
-      "Not a full review: the other 26 tasks and the other branches are carried from the previous review.",
+      "TASK-018: real power loss, third-party antivirus, a real NAS or network drop, USB removal and a full volume are not tested.",
+      "Tests for TASK-018: ctest 25/25 (MSVC Debug), disconnect harness 107/107 over localhost. run.bat not run.",
+      "Not a full review: the other 28 tasks and the other branches are carried from the previous review.",
       "TASK-024, TASK-027 and TASK-028 count as completed on other branches not merged into the checked-out branch.",
-      "No manual GUI review."
+      "No manual GUI review; the new export-dialog warning line was not seen on screen."
     ]
   },
   "calculation": {
@@ -985,17 +985,37 @@
           "type": "code",
           "location": "scripts/gui/src/resora",
           "detail": "Four network-path export fixes (commit 3c163b5)."
+        },
+        {
+          "type": "code",
+          "location": "scripts/gui/src/resora",
+          "detail": "Accurate lost-share errors; leftover temp files named; failed backup removal reported (commit 6b9ed3d)."
+        },
+        {
+          "type": "test",
+          "location": "out/build (ctest)",
+          "detail": "25/25 passed after the fixes; three new cases in tst_bundledexport."
+        },
+        {
+          "type": "runtime",
+          "location": "\\\\localhost loopback SMB",
+          "detail": "227/227 checks before the fixes; 107/107 forced mapped-drive disconnect checks re-run after them. Not a real network drop."
+        },
+        {
+          "type": "runtime",
+          "location": "Microsoft Defender soak",
+          "detail": "4000 exports and 2000 opens, 0 failures or leftovers. Defender only."
         }
       ],
       "verification": {
         "verified": false,
         "method": "test_run",
-        "detail": "Loopback SMB found and fixed: unopenable linked export of UNC sources, overwrite of a source through another path spelling, skipped free-space check on UNC, lost 'previous file was kept' text (no test). Known limits: a killed export leaves .tmp files beside the destination.",
-        "what_needs_checking": "Real power loss, real antivirus, a real remote share or network drop, USB removal and a full volume (hardware)."
+        "detail": "Localhost share and disconnect checks and a Defender soak passed. Known limit (accepted): killing RESORA during an overwrite can leave no file at the destination; both versions remain as .tmp files. Killed exports leave temporary files that nothing sweeps.",
+        "what_needs_checking": "Real power loss, third-party antivirus, a real NAS or network drop, USB removal and a full volume (hardware)."
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261229-220941"
+      "last_updated_review_id": "rev-20261230-000556"
     },
     {
       "id": "TASK-019",
@@ -2136,6 +2156,22 @@
           "reason": "Exit-1 reproduced as a test race and fixed (b751633)."
         }
       ],
+      "archive_path": null
+    },
+    {
+      "review_id": "rev-20261230-000556",
+      "reviewed_at": "2026-12-30T00:05:56+05:30",
+      "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory",
+      "calculation_method": "equal",
+      "statistics": {
+        "total_tasks": 29,
+        "completed_count": 28,
+        "partial_count": 1,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 96.6
+      },
+      "status_changes": [],
       "archive_path": null
     }
   ]

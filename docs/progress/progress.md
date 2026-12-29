@@ -2,7 +2,7 @@
 
 **Project:** RESORA  
 **Scope:** Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory  
-**Review:** `rev-20261229-220941` at 2026-12-29T22:09:41+05:30  
+**Review:** `rev-20261230-000556` at 2026-12-30T00:05:56+05:30  
 **Dashboard:** [progress.html](progress.html)
 
 ## Summary
@@ -50,7 +50,7 @@
 
 Partial means some work and evidence exist, but the task is not complete. Do not restart these from scratch; finish the listed remaining step.
 
-- [~] **TASK-018: .resora Phase 7: reliability and compatibility (partial)** — Loopback SMB found and fixed: unopenable linked export of UNC sources, overwrite of a source through another path spelling, skipped free-space check on UNC, lost 'previous file was kept' text (no test). Known limits: a killed export leaves .tmp files beside the destination. Remaining: Real power loss, real antivirus, a real remote share or network drop, USB removal and a full volume (hardware).
+- [~] **TASK-018: .resora Phase 7: reliability and compatibility (partial)** — Localhost share and disconnect checks and a Defender soak passed. Known limit (accepted): killing RESORA during an overwrite can leave no file at the destination; both versions remain as .tmp files. Killed exports leave temporary files that nothing sweeps. Remaining: Real power loss, third-party antivirus, a real NAS or network drop, USB removal and a full volume (hardware).
 
 ## Remaining Tasks
 
@@ -79,6 +79,7 @@ None. Unfinished tasks are listed under Partial.
 
 ## Review History
 
+- `rev-20261230-000556`: 28/29 completed
 - `rev-20261229-220941`: 28/29 completed
 - `rev-20261229-203056`: 26/29 completed
 - `rev-20261229-201107`: 26/29 completed
@@ -93,8 +94,8 @@ None. Unfinished tasks are listed under Partial.
 
 ## Limitations
 
-- TASK-018 needs hardware tests (power loss, antivirus, real remote share, USB, full volume).
-- Tests on 2026-12-29: ctest 24/25 in a separate MSVC Debug build; tst_properties lacked backend settings and passed 8/8 with them. run.bat not run.
-- Not a full review: the other 26 tasks and the other branches are carried from the previous review.
+- TASK-018: real power loss, third-party antivirus, a real NAS or network drop, USB removal and a full volume are not tested.
+- Tests for TASK-018: ctest 25/25 (MSVC Debug), disconnect harness 107/107 over localhost. run.bat not run.
+- Not a full review: the other 28 tasks and the other branches are carried from the previous review.
 - TASK-024, TASK-027 and TASK-028 count as completed on other branches not merged into the checked-out branch.
-- No manual GUI review.
+- No manual GUI review; the new export-dialog warning line was not seen on screen.
