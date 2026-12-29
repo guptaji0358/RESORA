@@ -2,15 +2,15 @@
 
 **Project:** RESORA  
 **Scope:** Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory  
-**Review:** `rev-20261229-203056` at 2026-12-29T20:30:56+05:30  
+**Review:** `rev-20261229-220941` at 2026-12-29T22:09:41+05:30  
 **Dashboard:** [progress.html](progress.html)
 
 ## Summary
 
 | Measure | Value |
 |---|---|
-| Completed (verified) | 26 / 29 (89.7%) |
-| Partial (not completed; finish the listed step, do not restart) | 3 (10.3%) |
+| Completed (verified) | 28 / 29 (96.6%) |
+| Partial (not completed; finish the listed step, do not restart) | 1 (3.4%) |
 | Needs verification | 0 (0.0%) |
 | Remaining | 0 (0.0%) |
 | Calculation method | equal |
@@ -43,14 +43,14 @@
 - [x] **TASK-027: Real-volume export test on a test VHD (branch Claude/realvolume-export-tests)** — Built tst_exportrealvolume.exe from Claude/realvolume-export-tests (02ab411) and ran elevated on 128 MiB (<= 256 MiB) NTFS VHD (Z:\): Totals 9 passed, 0 failed, 0 skipped (14474ms, exit 0); VHD detached and deleted.
 - [x] **TASK-028: Second-launch .resora handoff fix (branch backup/second-launch-fix-847df79)** — Built backup/second-launch-fix-847df79 (baeb84a) in isolated worktree; tst_mainwindow and tst_singleinstance passed.
 - [x] **TASK-029: Per-user .resora file association unregister** — test(resora): record known unregister gap for file association
+- [x] **TASK-019: Phase 7 file association registry entry** — 2026-12-29: Settings 'Remove association' run by UI Automation (agy, user-approved); both RESORA HKCU keys re-queried as absent. agy's before/after export showed no other association change (one Explorer BagMRU reorder).
+- [x] **TASK-023: Single-instance guard** — Cause: test race in missingFileIsForwardedButIgnored (fixed wait, then a blocking join), reproduced on the MSVC build; fixed in b751633; 100/100 repeat runs exit 0. That the old MinGW exit-1 was the same race is inference.
 
 ## Partial
 
 Partial means some work and evidence exist, but the task is not complete. Do not restart these from scratch; finish the listed remaining step.
 
-- [~] **TASK-018: .resora Phase 7: reliability and compatibility (partial)** — ctest 25/25 before commit. tst_resoraui failure from PR #13 not reproduced in 600 runs; cause unknown. Known limits: a killed export leaves .tmp files; a damaged-marker cache folder is never removed. Remaining: Real power loss, real antivirus, SMB/USB drives and a full user volume (hardware).
-- [~] **TASK-019: Phase 7 file association registry entry (partial)** — Automated tests pass. Opt-in and open confirmed on the user's machine 2026-12-29. Unregister check still not done. Remaining: Unregister via Settings ('Remove association') and confirm only RESORA's HKCU keys are removed.
-- [~] **TASK-023: Single-instance guard (partial)** — Fix committed as c6e9fd7 (defers socket deleteLater and reaction emit). Page heap: 0/100 passed before the fix, 100/100 after. Plain runs of the fixed build: 299 of 300 exit 0, 1 exit 1 with no captured output (cause not identified). The 220/220 figure in the earlier 2026-12-28 entry is not reproduced by this record. The QThread test change is committed (85c791e); 380 later runs did not reproduce the exit 1. Remaining: Identify the cause of the one exit-1 run (not reproduced in 380 later runs).
+- [~] **TASK-018: .resora Phase 7: reliability and compatibility (partial)** — Loopback SMB found and fixed: unopenable linked export of UNC sources, overwrite of a source through another path spelling, skipped free-space check on UNC, lost 'previous file was kept' text (no test). Known limits: a killed export leaves .tmp files beside the destination. Remaining: Real power loss, real antivirus, a real remote share or network drop, USB removal and a full volume (hardware).
 
 ## Remaining Tasks
 
@@ -62,7 +62,7 @@ None. Unfinished tasks are listed under Partial.
 
 ## Branch Breakdown
 
-- **lias-stage5-6-and-phase7** (local, 639a13e): Checked-out branch, 11 commits ahead of its origin branch (not pushed). Includes the Phase 7 fixes and the switch to the MSVC Qt kit (42b4564).
+- **lias-stage5-6-and-phase7** (local, 7981a1a): Checked-out branch, 15 commits ahead of its origin branch before this progress commit (not pushed). Includes the network-path export fixes and the single-instance test fix.
 - **main** (local, 0b342d8): Local main is an ancestor of the lias branch. origin/main (90a0193, PR #12) is not in lias; it was not classified.
 - **origin/main** (remote, 9a34de3): Has 4 commits not in lias (PR #12 and #13 merges and memory notes); the file difference is CURRENT_STATE.md and implement.md only.
 - **Claude/* and resora-phase7-docs (about 20 branches)** (local, various): Most are ancestors of the lias branch (subsumed, no unique work). Each subsumed branch is redundant. The remaining ones are listed in tasks 24-29.
@@ -79,6 +79,7 @@ None. Unfinished tasks are listed under Partial.
 
 ## Review History
 
+- `rev-20261229-220941`: 28/29 completed
 - `rev-20261229-203056`: 26/29 completed
 - `rev-20261229-201107`: 26/29 completed
 - `rev-20261228-223111`: 28/29 completed
@@ -92,8 +93,8 @@ None. Unfinished tasks are listed under Partial.
 
 ## Limitations
 
-- TASK-018 needs hardware tests (power loss, antivirus, SMB/USB, full user volume).
-- Tests: engine 128 OK and ctest 25/25 from the clean MSVC run.bat build on 2026-12-29; code is unchanged since (only docs and toolchain files were committed). Not rerun for this review.
-- Completed statuses are carried from earlier reviews; this review checked that evidence files exist and which commits are unmerged, not every code path again.
-- TASK-024, TASK-027 and TASK-028 count as completed on other branches: their evidence files or commits are not merged into the checked-out branch.
-- The app was not launched in this review.
+- TASK-018 needs hardware tests (power loss, antivirus, real remote share, USB, full volume).
+- Tests on 2026-12-29: ctest 24/25 in a separate MSVC Debug build; tst_properties lacked backend settings and passed 8/8 with them. run.bat not run.
+- Not a full review: the other 26 tasks and the other branches are carried from the previous review.
+- TASK-024, TASK-027 and TASK-028 count as completed on other branches not merged into the checked-out branch.
+- No manual GUI review.

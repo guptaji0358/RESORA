@@ -537,6 +537,37 @@
       },
       "status_changes": [],
       "archive_path": null
+    },
+    {
+      "review_id": "rev-20261229-220941",
+      "reviewed_at": "2026-12-29T22:09:41+05:30",
+      "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory",
+      "calculation_method": "equal",
+      "statistics": {
+        "total_tasks": 29,
+        "completed_count": 28,
+        "partial_count": 1,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 96.6
+      },
+      "status_changes": [
+        {
+          "task_id": "TASK-019",
+          "title": "Phase 7 file association registry entry",
+          "from_status": "partial",
+          "to_status": "completed",
+          "reason": "Remove association verified on the real registry."
+        },
+        {
+          "task_id": "TASK-023",
+          "title": "Single-instance guard",
+          "from_status": "partial",
+          "to_status": "completed",
+          "reason": "Exit-1 reproduced as a test race and fixed (b751633)."
+        }
+      ],
+      "archive_path": null
     }
   ]
 }
