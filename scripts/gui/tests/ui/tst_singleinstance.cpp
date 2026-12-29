@@ -9,14 +9,39 @@
 #include <QFileInfo>
 #include <QSignalSpy>
 #include <QTemporaryDir>
+#include <QThread>
 #include <QtTest>
-#include <thread>
+#include <memory>
+#include <utility>
 
 #include "singleinstance/instanceclient.h"
 #include "singleinstance/instanceserver.h"
 #include "singleinstance/openrequest.h"
 
 using namespace singleinstance;
+
+namespace {
+// Runs a client call on a QThread (not std::thread) so Qt's QThreadPrivate::finish() tears down
+// per-thread QThreadStorage/locale state before the OS thread exits, and always waits on scope exit.
+struct ScopedClientThread {
+    std::unique_ptr<QThread> thread;
+
+    template <typename Fn>
+    explicit ScopedClientThread(Fn &&fn)
+        : thread(QThread::create(std::forward<Fn>(fn)))
+    {
+        thread->start();
+    }
+
+    void wait() { thread->wait(); }
+
+    ~ScopedClientThread()
+    {
+        if (thread)
+            thread->wait();
+    }
+};
+}  // namespace
 
 class TstSingleInstance : public QObject
 {
@@ -87,9 +112,9 @@ private slots:
         QSignalSpy opened(&server, &InstanceServer::openRequested);
 
         ForwardResult result = ForwardResult::Failed;
-        std::thread client([&] { result = forwardOpenRequest(name, abs, 3000); });
+        ScopedClientThread client([&] { result = forwardOpenRequest(name, abs, 3000); });
         const bool got = opened.wait(5000);
-        client.join();
+        client.wait();
 
         QCOMPARE(result, ForwardResult::Forwarded);
         QVERIFY(got);
@@ -106,10 +131,10 @@ private slots:
 
         const QString missing = QStringLiteral("C:/definitely/missing/none.resora");
         ForwardResult result = ForwardResult::Failed;
-        std::thread client([&] { result = forwardOpenRequest(name, missing, 3000); });
+        ScopedClientThread client([&] { result = forwardOpenRequest(name, missing, 3000); });
         // Give the server time to read the line; nothing should be emitted for a file that is not there.
         QTest::qWait(500);
-        client.join();
+        client.wait();
 
         QCOMPARE(result, ForwardResult::Forwarded);
         QCOMPARE(opened.count(), 0);
@@ -137,9 +162,9 @@ private slots:
         QSignalSpy opened(&server, &InstanceServer::openRequested);
 
         ForwardResult result = ForwardResult::Failed;
-        std::thread client([&] { result = forwardActivateRequest(name, 3000); });
+        ScopedClientThread client([&] { result = forwardActivateRequest(name, 3000); });
         const bool got = activated.wait(5000);
-        client.join();
+        client.wait();
 
         QCOMPARE(result, ForwardResult::Forwarded);
         QVERIFY(got);
@@ -158,10 +183,10 @@ private slots:
         QObject::connect(&server, &InstanceServer::activateRequested, &server, [] { QTest::qWait(3000); });
 
         ForwardResult result = ForwardResult::Failed;
-        std::thread client([&] { result = forwardActivateRequest(name, 1000); });
-        // Join before any assertion: returning with a joinable thread still running is undefined.
+        ScopedClientThread client([&] { result = forwardActivateRequest(name, 1000); });
+        // Wait before any assertion: returning with a running thread touching stack locals is undefined.
         const bool got = activated.wait(5000);
-        client.join();
+        client.wait();
         QVERIFY(got);
         QCOMPARE(result, ForwardResult::Forwarded);
     }
@@ -175,7 +200,7 @@ private slots:
         raw.setSocketOptions(QLocalServer::UserAccessOption);
         QVERIFY(raw.listen(name));
         ForwardResult result = ForwardResult::Forwarded;
-        std::thread client([&] { result = forwardActivateRequest(name, 2000); });
+        ScopedClientThread client([&] { result = forwardActivateRequest(name, 2000); });
         QTRY_VERIFY_WITH_TIMEOUT(raw.hasPendingConnections(), 3000);
         QLocalSocket *sock = raw.nextPendingConnection();
         // Read the full request first, so the only missing piece is the acknowledgement.
@@ -188,7 +213,7 @@ private slots:
         }
         QVERIFY(got.contains('\n'));
         sock->disconnectFromServer();  // closes without writing the acknowledgement
-        client.join();
+        client.wait();
         QCOMPARE(result, ForwardResult::Failed);
         delete sock;
     }
@@ -208,7 +233,7 @@ private slots:
         // count this thread's accept-pump wait below, which is not part of the sender's behaviour.
         ForwardResult result = ForwardResult::Forwarded;
         qint64 senderElapsedMs = -1;
-        std::thread client([&] {
+        ScopedClientThread client([&] {
             QElapsedTimer timer;
             timer.start();
             result = forwardActivateRequest(hungName, 500);
@@ -217,7 +242,7 @@ private slots:
         // Accept but never read or close, so the sender cannot get its disconnect.
         QTRY_VERIFY_WITH_TIMEOUT(silent.hasPendingConnections(), 3000);
         QLocalSocket *held = silent.nextPendingConnection();
-        client.join();
+        client.wait();
         // Three steps of at most 500 ms each (connect, write, disconnect) give about 1.5 s; 3 s leaves room for load.
         QVERIFY(senderElapsedMs >= 0 && senderElapsedMs < 3000);
         QVERIFY(result != ForwardResult::Forwarded);
