@@ -2,7 +2,7 @@
 
 **Project:** RESORA  
 **Scope:** Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory  
-**Review:** `rev-20261228-201826` at 2026-12-28T20:18:26+05:30  
+**Review:** `rev-20261228-223111` at 2026-12-28T22:31:11+05:30  
 **Dashboard:** [progress.html](progress.html)
 
 ## Summary
@@ -10,7 +10,8 @@
 | Measure | Value |
 |---|---|
 | Completed (verified) | 26 / 29 (89.7%) |
-| Needs verification | 2 (6.9%) |
+| Partial (not completed; finish the listed step, do not restart) | 2 (6.9%) |
+| Needs verification | 0 (0.0%) |
 | Remaining | 1 (3.4%) |
 | Calculation method | equal |
 
@@ -43,16 +44,18 @@
 - [x] **TASK-028: Second-launch .resora handoff fix (branch backup/second-launch-fix-847df79)** — Built backup/second-launch-fix-847df79 (baeb84a) in isolated worktree; tst_mainwindow and tst_singleinstance passed.
 - [x] **TASK-029: Per-user .resora file association unregister** — test(resora): record known unregister gap for file association
 
+## Partial
+
+Partial means some work and evidence exist, but the task is not complete. Do not restart these from scratch; finish the listed remaining step.
+
+- [~] **TASK-019: Phase 7 file association registry entry (partial)** — `tst_fileassociation` 18/18 passed with the separator fix (`QDir::toNativeSeparators`, uncommitted). Done 2026-12-29: opt-in on the user's machine and `.resora` opens RESORA (HKCU keys checked). Remaining: unregister via Settings and confirm only RESORA's keys are removed. Commit the `fileassoc` fix separately after review.
+- [~] **TASK-023: Single-instance guard (partial)** — Segfault fix committed as `c6e9fd7`. Under page heap, 0/100 passed before the fix and 100/100 after. Plain runs of the fixed build: 299/300 exit 0, 1 exit 1 with no captured output; cause not identified. Remaining: identify the exit-1 cause, confirm 0 failures over a long loop, and commit the `tests/ui/tst_singleinstance.cpp` QThread change separately.
+
 ## Remaining Tasks
 
 ### .resora
 
 - [ ] **TASK-018: .resora Phase 7: reliability and compatibility** — Phase 7 in progress. Reliability audit closed in PR #13 (Claude/epic-hermann-f7f088, docs only; CI not checked). Network shares, removable drives, real full disk and power loss need hardware not available here. One unexplained tst_resoraui failure noted in that PR.
-
-## Needs Verification
-
-- [ ] **Needs verification: TASK-019: Phase 7 file association registry entry** — Run the Settings opt-in once on the user's machine to write the HKCU association, confirm double-clicking a .resora opens RESORA, then unregister and confirm only RESORA's own values are removed.
-- [ ] **Needs verification: TASK-023: Single-instance guard** — Find the cause of the intermittent segfault in tst_singleinstance (a test worker thread crashes as it exits, inside Qt locale teardown) and confirm 0 crashes over a long loop run.
 
 ## Task Dependencies
 

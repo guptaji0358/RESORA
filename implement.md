@@ -364,3 +364,7 @@ A phase is complete only when: (1) its scope is implemented and nothing from lat
 - **Phase 7 disk-full and pending-cache tests (existing, re-run in ctest):** `tst_exportlowdisk` covers `isDiskFullError` 112/39 and mapping to `InsufficientStorage`; `tst_dashboardstate` covers CacheCleanupManager retention, retry and ownership cases. No new tests needed for those. Real full-disk, SMB/USB, power-loss and antivirus-lock tests: NOT performed.
 - **Open for the user (not decided here):** (1) pending cache lost when a Session is destroyed (listed as accepted gap; now largely covered by the shared CacheCleanupManager, decision pending); (2) source-growth limit after the free-space check.
 - **2026-12-23 update:** the user chose to remove `scripts/Assets/app/register_file_types.ps1` (the duplicate HKCU writer); the in-app opt-in is now the only registration path. Earlier mentions of the script in this section are historical.
+
+## Phase 7 - Locked files, interrupted export, job race (2026-12-29) [IN PROGRESS]
+- **Tests:** `tst_resorainterrupt` (software simulation only). **Fixes:** flush-open retry, leftover temp named in the error, `JobBase::launch` busy-flag race (no reproducing test).
+- **Automated:** full ctest 25/25; `run.bat` not run; no manual check. Real power loss, antivirus, SMB/USB and full user volume remain untested.

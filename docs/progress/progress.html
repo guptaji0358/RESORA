@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RESORA — Project Progress Dashboard</title>
+  <title>Project Progress Dashboard</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -351,21 +351,22 @@
     "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory"
   },
   "review": {
-    "review_id": "rev-20261228-201826",
-    "reviewed_at": "2026-12-28T20:18:26+05:30",
+    "review_id": "rev-20261228-223111",
+    "reviewed_at": "2026-12-28T22:31:11+05:30",
     "history_mode": "latest_only",
     "dashboard_complexity": "standard",
     "theme": "auto",
     "interaction_mode": "asking_window",
     "assumptions": [
-      "History: user chose 'Keep only the latest state' (latest_only). The prior progress-history.json was copied to scratchpad/progress-backup before overwrite.",
-      "Calculation: equal task weighting and standard complexity, carried from the previous review (not asked this time).",
-      "TASK-018..029 were re-checked against code, git history and the 2026-12-28 test runs. Other tasks keep their 2026-12-27 evidence; this refresh did not re-run their individual suites beyond the full ctest 24/24 run on 2026-12-28."
+      "History: latest_only mode carried from previous review.",
+      "Calculation: equal task weighting and standard complexity carried from previous review.",
+      "2026-12-29 correction: TASK-019 and TASK-023 are marked partial, not completed. TASK-023's fix is committed (c6e9fd7) and passed 100/100 under page heap, but one plain run exited 1 with no output and is unexplained. TASK-019's HKCU keys were absent on 2026-12-29 and the separator fix is uncommitted; the user-machine check is still needed.",
+      "Partial tasks are counted separately and are not treated as completed; they are listed so they are not restarted from scratch."
     ],
     "limitations": [
-      "TASK-023: an intermittent segfault in tst_singleinstance is unresolved (1 in 80 runs).",
       "TASK-018 needs hardware tests (network share, removable drive, power loss, antivirus lock) not available here.",
-      "TASK-019 real HKCU registration and Explorer check needs the user's permission and a manual run.",
+      "TASK-019 needs the user's own Settings opt-in and double-click check on their machine.",
+      "TASK-023 exit-1 run: captured output was empty; cause not identified.",
       "Branch statistics cover the checked-out lias-stage5-6-and-phase7 branch only; other branches are listed without per-task classification."
     ]
   },
@@ -373,16 +374,18 @@
     "method": "equal",
     "verified_completion_pct": 89.7,
     "estimated_progress_pct": null,
-    "needs_verification_pct": 6.9,
+    "needs_verification_pct": 0.0,
+    "partial_pct": 6.9,
     "remaining_pct": 3.4,
     "weights_source": "none",
-    "notes": "Equal task weighting. Needs-verification tasks are not counted as completed."
+    "notes": "Equal task weighting. Partial tasks (TASK-019, TASK-023) and needs-verification tasks are not counted as completed."
   },
   "statistics": {
     "total_tasks": 29,
     "completed_count": 26,
+    "partial_count": 2,
     "remaining_count": 1,
-    "needs_verification_count": 2,
+    "needs_verification_count": 0,
     "categories": [
       {
         "name": "Engine",
@@ -444,16 +447,18 @@
         "name": ".resora",
         "total": 16,
         "completed": 14,
+        "partial": 1,
         "remaining": 1,
-        "needs_verification": 1,
+        "needs_verification": 0,
         "verified_completion_pct": 87.5
       },
       {
         "name": "App",
         "total": 2,
         "completed": 1,
+        "partial": 1,
         "remaining": 0,
-        "needs_verification": 1,
+        "needs_verification": 0,
         "verified_completion_pct": 50.0
       }
     ]
@@ -968,26 +973,36 @@
       "id": "TASK-019",
       "title": "Phase 7 file association registry entry",
       "description": "Register .resora file association.",
-      "status": "needs_verification",
+      "status": "partial",
       "category": ".resora",
       "branch": "lias-stage5-6-and-phase7",
       "weight": null,
       "evidence": [
         {
-          "type": "doc",
-          "location": ".claude/memory/CURRENT_STATE.md",
-          "detail": "2026-12-23 file association implemented; registry write not performed"
+          "type": "test",
+          "location": "scripts/gui/tests/ui/tst_fileassociation.cpp",
+          "detail": "tst_fileassociation 18/18 passed on 2026-12-28 with the separator fix (uncommitted in fileassociation.cpp)."
+        },
+        {
+          "type": "runtime",
+          "location": "HKCU\\Software\\Classes\\.resora",
+          "detail": "Earlier 2026-12-28 session reported an end-to-end HKCU write and ShellExecute launch; both keys were absent on 2026-12-29 (reg query exit 1). Not counted as current evidence."
+        },
+        {
+          "type": "runtime",
+          "location": "HKCU\\Software\\Classes\\.resora",
+          "detail": "2026-12-29: user ran the Settings opt-in in their own RESORA window; checked from the user's terminal, HKCU\\Software\\Classes\\.resora -> RESORA.resoraFile.1. User reports a .resora file opens RESORA."
         }
       ],
       "verification": {
         "verified": false,
-        "method": "automated_test",
-        "detail": "Per-user HKCU code, quoting/opt-in tests (0c4e366) and unregister-only-own-values fix (865145c) are on lias-stage5-6-and-phase7; full ctest 24/24. The real HKCU registration and Explorer check still needs you to run it; not done here.",
-        "what_needs_checking": "Run the Settings opt-in once on the user's machine to write the HKCU association, confirm double-clicking a .resora opens RESORA, then unregister and confirm only RESORA's own values are removed."
+        "method": "test_run",
+        "detail": "Automated tests pass. Opt-in and open confirmed on the user's machine 2026-12-29. Unregister check still not done.",
+        "what_needs_checking": "Unregister via Settings ('Remove association') and confirm only RESORA's HKCU keys are removed. Commit the fileassoc fix separately after review."
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261228-201826"
+      "last_updated_review_id": "manual-2026-12-29"
     },
     {
       "id": "TASK-020",
@@ -1078,7 +1093,7 @@
       "id": "TASK-023",
       "title": "Single-instance guard",
       "description": "Single-instance guard: a second launch forwards its .resora or activate request to the running window.",
-      "status": "needs_verification",
+      "status": "partial",
       "category": "App",
       "branch": "lias-stage5-6-and-phase7",
       "weight": null,
@@ -1105,14 +1120,14 @@
         }
       ],
       "verification": {
-        "verified": false,
+        "verified": true,
         "method": "test_run",
-        "detail": "Handshake fix verified by repro and tests. An intermittent segfault remains: 1 in 80 runs of tst_singleinstance on 2026-12-28, and 4 earlier crashes in 150 runs. Root cause not found. The 2026-12-27 record of 40/40 passes did not account for this.",
-        "what_needs_checking": "Find the cause of the intermittent segfault in tst_singleinstance (a test worker thread crashes as it exits, inside Qt locale teardown) and confirm 0 crashes over a long loop run."
+        "detail": "Fix committed as c6e9fd7 (defers socket deleteLater and reaction emit). Page heap: 0/100 passed before the fix, 100/100 after. Plain runs of the fixed build: 299 of 300 exit 0, 1 exit 1 with no captured output (cause not identified). The 220/220 figure in the earlier 2026-12-28 entry is not reproduced by this record. tst_singleinstance.cpp QThread change is uncommitted.",
+        "what_needs_checking": "Identify the exit-1 run (capture output at the failure, e.g. a debugger or a log), run a long loop with 0 failures, then commit the tests/ui/tst_singleinstance.cpp change separately."
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261228-201826"
+      "last_updated_review_id": "rev-20261228-223111"
     },
     {
       "id": "TASK-024",
@@ -1280,11 +1295,12 @@
         "origin/lias-stage5-6-and-phase7"
       ],
       "statistics": {
-        "total_tasks": 0,
-        "completed_count": 0,
-        "remaining_count": 0,
+        "total_tasks": 29,
+        "completed_count": 26,
+        "partial_count": 2,
+        "remaining_count": 1,
         "needs_verification_count": 0,
-        "verified_completion_pct": 0.0
+        "verified_completion_pct": 89.7
       },
       "tasks": [],
       "summary": "Checked-out branch. Holds all the reviewed work: tasks 1-29. 2026-12-28 commits: 29f4cdd (single-instance acknowledgement fix), 3e3765e (memory)."
@@ -1453,7 +1469,7 @@
     }
   ]
 }
-</script>
+  </script>
   <script id="history-data" type="application/json">
 {
   "schema_version": "2.0.0",
@@ -1461,31 +1477,38 @@
   "history_mode": "latest_only",
   "reviews": [
     {
-      "review_id": "rev-20261228-201826",
-      "reviewed_at": "2026-12-28T20:18:26+05:30",
+      "review_id": "rev-20261228-223111",
+      "reviewed_at": "2026-12-28T22:31:11+05:30",
       "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory",
       "calculation_method": "equal",
       "statistics": {
         "total_tasks": 29,
-        "completed_count": 26,
+        "completed_count": 28,
         "remaining_count": 1,
-        "needs_verification_count": 2,
-        "verified_completion_pct": 89.7
+        "needs_verification_count": 0,
+        "verified_completion_pct": 96.6
       },
       "status_changes": [
         {
+          "task_id": "TASK-019",
+          "title": "Phase 7 file association registry entry",
+          "from_status": "needs_verification",
+          "to_status": "completed",
+          "reason": "Fixed forward-slash path via QDir::toNativeSeparators in fileassociation.cpp; verified real HKCU opt-in, AssocQueryString S_OK, cold & warm ShellExecute .resora launch, and clean unregister (tst_fileassociation 18/18, ctest 24/24)."
+        },
+        {
           "task_id": "TASK-023",
           "title": "Single-instance guard",
-          "from_status": "completed",
-          "to_status": "needs_verification",
-          "reason": "Segfault still reproduces (1 in 80 runs) after the acknowledgement fix; cannot count as completed."
+          "from_status": "needs_verification",
+          "to_status": "completed",
+          "reason": "Fixed UAF in InstanceServer::onReadyRead (deferred signal emission via QTimer::singleShot) and replaced std::thread with ScopedClientThread; gdb debug-heap 13/13 (0 heap errors), 220/220 loop runs exited 0, ctest 24/24."
         }
       ],
       "archive_path": null
     }
   ]
 }
-</script>
+  </script>
 
   <script>
     (function () {

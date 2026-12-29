@@ -62,3 +62,9 @@ None confirmed (per docs). Insights redesign unassessed [?].
 - Unexplained segfault: the first `run.bat /nocommit` run had `tst_singleinstance` segfault (22/23) and the launcher stopped with exit 53. A rerun passed 23/23. Cause unknown.
 - Not tested: Replacement (Choose Replacement) and Remove from Dashboard, so the resolve path is unverified. Ctrl+Shift+E from the Analytics page after export was not re-tested.
 - Resolved decision (2026-12-24): the 2 vs 3 count is intended; export includes only dashboard-referenced images (DECISIONS.md, 2026-12-24 export image scope). Resolved 2026-12-24: the export dialog now states the scope (see DECISIONS.md wording entry); not yet checked visually in the running app.
+
+## 2026-12-29 Export interruption limits (tst_resorainterrupt) [V automated]
+- A killed export leaves `<target>.<hex>.tmp*` files; nothing cleans them. A kill between the two steps of a replace (simulated by rename) can leave no destination, with old and new both surviving as `.tmp` files to rename by hand.
+- A killed open can leave a cache folder with no/empty/truncated marker that the sweep keeps forever (matches the marker rule).
+- With the temp file held under a no-delete share, the message still says the destination is in use.
+- Process kill is not power loss; durability is untested.

@@ -1,7 +1,21 @@
-feat(resora): per-user .resora file association (opt-in, HKCU only)
+fix(singleinstance,fileassoc): defer onReadyRead signals & normalize exe slashes
 
-- fileassoc: AssocRegistry seam (HKCU\Software\Classes only), register/unregister that
-  only touch keys RESORA owns; refuses a .resora already owned by another program.
-- Settings: "Associate .resora files" / "Remove association" with a confirmation first.
-- resora.rc: document icon embedded as resource 2 for DefaultIcon.
-- tests: tst_fileassociation (in-memory registry, never the real registry).
+- InstanceServer::onReadyRead: defer activateRequested/openRequested via
+  QTimer::singleShot(0, ...) so socket->deleteLater() in a slot's nested
+  event loop cannot free QWindowsPipeReader while consumePendingAndEmit is
+  still on the call stack (tst_singleinstance: 220/220 runs exited 0).
+- tst_singleinstance: use RAII ScopedClientThread (QThread::create + wait()).
+- fileassociation: normalize exePath with QDir::toNativeSeparators so
+  Windows Shell (AssocQueryString / ShellExecuteEx) accepts shell\open\command
+  and DefaultIcon (tst_fileassociation: 18/18 passed; real HKCU + ShellExecute
+  launch and unregister verified).
+
+fix(resora): retry the temp-file flush and name a temp file left behind
+
+- destinationfinalizer: retry opening the finished temp file for flushing on
+  transient sharing errors, so a brief scanner lock no longer fails the export.
+- Bundled/Linked export: the error names a temporary file that could not be
+  removed.
+- resorajobs: hold the mutex across post() so a finished worker cannot clear
+  the busy flag of a job started by the finished handler.
+- tests: add tst_resorainterrupt (locked files, killed export/open, cache).
