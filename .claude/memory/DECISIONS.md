@@ -112,3 +112,6 @@ Reasons behind some earlier choices (e.g. why phase rail structure) were presuma
 - [U] Chosen from three options (hold source handles / detect after publish / document as accepted). Implemented: post-rename re-hash of every source in `exportLinked`; a change returns `SourceProblem` and keeps the destination.
 - Why: a check before the rename cannot close the window; holding source handles would block users from editing images during an export (rejected for now); deleting the published file was rejected because the previous destination cannot be restored safely.
 - Trade-off: a file reported as failed is still on disk. Callers must treat `SourceProblem` from Linked export as untrusted output. How the dashboard UI shows this is not yet verified.
+
+## 2026-12-29 Toolchain: MSVC instead of MinGW [U]
+- Reason: `D:\Library\Qt6` (MinGW kit and tools) was deleted; only an MSVC Qt 6.12.0 kit is available, on removable drive E:. Builds need E: plugged in.

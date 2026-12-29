@@ -32,7 +32,7 @@ None confirmed (per docs). Insights redesign unassessed [?].
 - `.resora` reliability verified on Windows 11 / local NTFS only; network shares, removable drives, FAT, cloud-synced folders, antivirus interference, full disk and power loss are untested. Finalization never deletes the only valid copy but is not power-fail atomic. A stale cache folder may stay up to ~1 h (7 days for pre-Phase-7 markers) or while its pid is reused.
 
 ## 2026-11-12 Test environment [V]
-- Qt test binaries exit 0xc0000135 under plain ctest unless `D:\Library\Qt6\6.12.1\mingw_64\bin` and `D:\Library\Qt6\Tools\mingw1510_64\bin` are on PATH. Run ctest with those on PATH (run.bat is not used).
+- Qt test binaries exit 0xc0000135 under plain ctest unless the Qt kit's `bin` is on PATH (since 2026-12-29: `E:\sdktest\Qt6\6.12.0\msvc2022_64\bin`). Run ctest with those on PATH (run.bat is not used).
 
 ## 2026-11-12 Low-disk limits [V]
 - The free-space check is a snapshot: concurrent source growth is detected (Bundled budget capped at the estimate -> `SourceProblem`; Linked final rehash), not prevented. The 16 MiB reserve is a margin, not a guarantee. Real ENOSPC: superseded 2026-12-23 — the Writer now maps OS codes 112 (ERROR_DISK_FULL) and 39 (ERROR_HANDLE_DISK_FULL) to `OutOfSpace` -> `InsufficientStorage`. Caveat: Qt hides the native code, so it is read via `GetLastError()` right after the failed call (best effort, `storageerror.cpp`). Partly verified 2026-12-24 by the user on a 16 MiB test VHD (Bundled and Linked return `InsufficientStorage`; 112 inferred, observed on a raw fill); one unexplained Linked success on re-export is not reproduced. A full disk on a real user volume, network/removable drives and power loss remain untested.

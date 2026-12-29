@@ -8,7 +8,7 @@ rem   Switches may be combined in any order, e.g. /nolaunch /nocommit = build an
 rem   /push     = push the current branch to its upstream (Git only; no build, no launch, never stages or commits)
 rem   (commit step) after build + launch, commit everything (git add -A) using the LAST message block of commit.txt
 rem               (exit 67-69, see :gitcommit). Never pushes. Only runs after build, tests and launch succeeded.
-rem Overrides (env): QT_DIR, QT_TOOLS
+rem Overrides (env): QT_DIR (MSVC Qt kit), VS_DIR (Visual Studio install with C++ tools, CMake and Ninja)
 rem Every stage prints PENDING/RUNNING/DONE/FAILED/SKIPPED. Long commands run through scripts\launcher\runstage.ps1, which
 rem streams their real output to the console and to logs\run.log line by line (see :runstage).
 setlocal EnableExtensions
@@ -21,8 +21,10 @@ set "BUILD=out\build"
 set "LOGDIR=out\logs"
 set "LOG=%LOGDIR%\run.log"
 set "RUNNER=scripts\launcher\runstage.ps1"
-if not defined QT_DIR set "QT_DIR=D:\Library\Qt6\6.12.1\mingw_64"
-if not defined QT_TOOLS set "QT_TOOLS=D:\Library\Qt6\Tools"
+rem E: is a removable drive and must be plugged in.
+if not defined QT_DIR set "QT_DIR=E:\sdktest\Qt6\6.12.0\msvc2022_64"
+set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
+if not defined VS_DIR for /f "usebackq delims=" %%i in (`"%VSWHERE%" -latest -products * -property installationPath`) do set "VS_DIR=%%i"
 set "NOLAUNCH=0"
 set "DOCOMMIT=1"
 set "DOPUSH=0"
@@ -111,8 +113,12 @@ if errorlevel 1 call :stagefail 5 41 "Backend tests failed"& exit /b 41
 call :done 5
 
 rem 6-8. Build Qt GUI (configure once, incremental build afterwards).
-set "PATH=%QT_TOOLS%\mingw1510_64\bin;%QT_TOOLS%\CMake_64\bin;%QT_TOOLS%\Ninja;%QT_DIR%\bin;%PATH%"
-if not exist "%QT_DIR%\lib\cmake\Qt6\Qt6Config.cmake" call :stagefail 6 50 "Qt not found at %QT_DIR% (set QT_DIR)"& exit /b 50
+if not exist "%QT_DIR%\lib\cmake\Qt6\Qt6Config.cmake" call :stagefail 6 50 "Qt not found at %QT_DIR% (plug in E: or set QT_DIR)"& exit /b 50
+if not exist "%VS_DIR%\VC\Auxiliary\Build\vcvars64.bat" call :stagefail 6 50 "Visual Studio C++ tools not found (set VS_DIR)"& exit /b 50
+call "%VS_DIR%\VC\Auxiliary\Build\vcvars64.bat" >nul
+if errorlevel 1 call :stagefail 6 50 "vcvars64.bat failed"& exit /b 50
+cd /d "%~dp0"
+set "PATH=%VS_DIR%\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin;%VS_DIR%\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja;%QT_DIR%\bin;%PATH%"
 call :begin 6
 if not exist "%BUILD%\CMakeCache.txt" (
     set "RS_CMD=cmake -S scripts/gui -B "%BUILD%" -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH="%QT_DIR%""

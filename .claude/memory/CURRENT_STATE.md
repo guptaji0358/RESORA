@@ -303,3 +303,12 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 - Full ctest 25/25 (direct cmake/ninja). `run.bat` not run; no manual/GUI check.
 - `tst_resoraui` failure from PR #13: not reproduced in 600 runs (120 serial, 240 x4, 240 x12); cause unknown.
 - Phase 7 still IN PROGRESS: real power loss, real antivirus, SMB/USB and a full user volume need hardware/user.
+
+## 2026-12-29 Qt moved again; MSVC trial build [V automated]
+- `D:\Library\Qt6` was deleted (Qt 6.12.1 MinGW, MinGW 15.1, CMake, Ninja). Only replacement found: `E:\sdktest\Qt6\6.12.0\msvc2022_64` (E: is removable); see `.claude/rules/qt-path.md`. `run.bat`, CLAUDE.md and WORKFLOW.md still point to the old D: MinGW paths, so `run.bat` cannot build.
+- Trial: MSVC (vcvars64 from Visual Studio 2026) + VS's CMake/Ninja, separate `out/build-msvc`, no project files changed: build OK, ctest 25/25. App not launched; `run.bat` not used.
+- Open, user decision: switch the project to MSVC, or reinstall a MinGW kit.
+
+## 2026-12-29 Project switched to MSVC [U decision / V automated]
+- User chose MSVC (supersedes the "open, user decision" line above). `run.bat` now defaults to `E:\sdktest\Qt6\6.12.0\msvc2022_64`, finds Visual Studio with `vswhere` (`VS_DIR` override) and calls `vcvars64.bat`; `QT_TOOLS` is gone. CLAUDE.md, WORKFLOW.md, KNOWN_ISSUES.md updated.
+- Verified: old `out/build` removed, `run.bat /nolaunch /nocommit` exit 0, engine 128 OK, ctest 25/25 (Debug, MSVC 19.52). `windeployqt` run once by hand so the exe starts without Qt on PATH (not part of run.bat). App not launched; double-click association not rechecked. Uncommitted.
