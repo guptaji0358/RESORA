@@ -19,3 +19,16 @@ fix(resora): retry the temp-file flush and name a temp file left behind
 - resorajobs: hold the mutex across post() so a finished worker cannot clear
   the busy flag of a job started by the finished handler.
 - tests: add tst_resorainterrupt (locked files, killed export/open, cache).
+
+fix(resora): refuse unopenable or source-overwriting exports on network paths
+
+- Linked export refuses UNC sources that opening would reject.
+- Both exporters refuse a destination with the same bytes as a source.
+- Free-space pre-check works on UNC destinations.
+- A locked existing destination over SMB reports that it was kept.
+- tests: two cases in tst_linkedexport.
+
+test(singleinstance): fix a race that made missingFileIsForwardedButIgnored exit 1
+
+- Keep the server event loop running until the sender thread finishes instead
+  of a fixed wait followed by a blocking join.

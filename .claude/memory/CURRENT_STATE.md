@@ -312,3 +312,20 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 ## 2026-12-29 Project switched to MSVC [U decision / V automated]
 - User chose MSVC (supersedes the "open, user decision" line above). `run.bat` now defaults to `E:\sdktest\Qt6\6.12.0\msvc2022_64`, finds Visual Studio with `vswhere` (`VS_DIR` override) and calls `vcvars64.bat`; `QT_TOOLS` is gone. CLAUDE.md, WORKFLOW.md, KNOWN_ISSUES.md updated.
 - Verified: old `out/build` removed, `run.bat /nolaunch /nocommit` exit 0, engine 128 OK, ctest 25/25 (Debug, MSVC 19.52). `windeployqt` run once by hand so the exe starts without Qt on PATH (not part of run.bat). App not launched; double-click association not rechecked. Uncommitted.
+
+## 2026-12-29 TASK-019 "Remove association" verified [V]
+- Run by Gemini `agy` (user-approved) via UI Automation on the real HKCU: Settings > Remove association > Remove; no error box; status text changed to not associated. Claude re-queried afterwards: `.resora` and `RESORA.resoraFile.1` absent. agy's before/after export of `HKCU\Software\Classes` differed only in those keys plus an Explorer BagMRU `MRUListEx` reorder (Claude did not re-diff). Closes TASK-019's remaining item. Association is currently NOT registered. Exports in `out/tmp/agy/` (git-ignored).
+- The earlier "Could not remove the RESORA file type" appeared only inside agy's sandbox.
+
+## 2026-12-29 TASK-018 loopback SMB testing and fixes [V automated] (uncommitted)
+- Sub-agent harness over `\\localhost\C$`: 101 checks, 95 passed, 6 real failures before the fixes (not re-run after them). Bundled export/open/overwrite/cancel/kill/lock worked.
+- Fixed: (1) linked export of UNC sources succeeded but could not be opened; now refused at export unless the document-relative path covers it; (2) destination reached by another spelling (UNC alias) could overwrite a source image; now refused by content; (3) free-space pre-check was skipped on UNC; (4) locked destination over SMB lost the "previous file was kept" text (no test).
+- Verified: separate MSVC Debug build (scratchpad); ctest 24/25, the one failure (`tst_properties`) was missing IMGAN_PYTHON/IMGAN_BACKEND_DIR and passed 8/8 with them. `tst_linkedexport` 16/16 with 2 new cases. `run.bat` not run; no GUI check.
+- Still untested: real network drop or NAS, SMB credentials, USB removal, power loss, real antivirus, full volume, mapped drives. Killed exports leave `*.tmp` beside the destination; nothing sweeps them. One unexplained 300 s stall of `tst_linkedexport::largeCollection` with TEMP on UNC (passed on rerun). TASK-018 stays Partial.
+
+## 2026-12-29 TASK-023 exit-1 cause found and fixed [V automated] (uncommitted)
+- Cause [V, sub-agent]: test race in `tst_singleinstance::missingFileIsForwardedButIgnored` (fixed 500 ms `qWait`, then `client.wait()` blocked the server thread); a slow client timed out. Reproduced on MSVC under load and forced with an 800 ms delay. Not a product defect. Link to the old MinGW exit-1 is inference.
+- Fix: the test waits for the client thread while the event loop runs. ctest 24/25 (only `tst_properties`, missing backend env in the scratch build); 100/100 repeat runs of `tst_singleinstance` exit 0.
+- Tip: run a test exe directly with `-o <file>,txt` (or `QT_FORCE_STDERR_LOGGING=1`), else failures print nothing. Other fixed timeouts in this test can still fail under extreme load.
+
+- 2026-12-29: the TASK-018 fixes and the TASK-023 test fix marked "(uncommitted)" above are committed on this branch; not pushed.
