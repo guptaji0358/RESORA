@@ -34,7 +34,7 @@ enum class FinalizeStatus {
 struct FinalizeResult
 {
     FinalizeStatus status = FinalizeStatus::Ok;
-    QString message;            // user-presentable when status != Ok
+    QString message;            // user-presentable; on Ok only a warning (leftover file)
     unsigned long osError = 0;  // GetLastError()/errno of the last attempt, 0 when Ok
     bool keepTemp = false;      // true => the caller MUST NOT delete the temporary file (it may be the only valid copy)
     bool ok() const { return status == FinalizeStatus::Ok; }

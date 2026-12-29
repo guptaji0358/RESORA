@@ -199,7 +199,7 @@ ExportResult exportBundledWith(const BundledExportInput &in, const QString &targ
             }
             return fail(ExportError::InsufficientStorage, wr.message);
         }
-        return fail(ExportError::WriteFailed, wr.message);
+        return fail(ExportError::WriteFailed, wr.message + detail::leftoverNote(tmp));
     }
     if (seams.afterWrite)
         seams.afterWrite(tmp);
@@ -215,7 +215,8 @@ ExportResult exportBundledWith(const BundledExportInput &in, const QString &targ
         if (!o.ok()) {
             rd.close();
             cleanup();
-            return fail(ExportError::VerifyFailed, QStringLiteral("Verification failed: ") + o.message);
+            return fail(ExportError::VerifyFailed,
+                        QStringLiteral("Verification failed: ") + o.message + detail::leftoverNote(tmp));
         }
         const int expected = 6 + in.images.size() + [&] { int n = 0; for (const ExportImage &im : in.images) n += im.thumbnail.isEmpty() ? 0 : 1; return n; }();
         bool good = rd.resources().size() == expected;
@@ -241,9 +242,13 @@ ExportResult exportBundledWith(const BundledExportInput &in, const QString &targ
     for (int i = 0; i < in.images.size(); ++i)
         if (!sameSource(in.images[i].sourcePath, srcs[i])) {
             cleanup();
-            res.issues.append({i, in.images[i].sourcePath, SourceIssue::Changed, QStringLiteral("Source changed while exporting")});
+            const bool gone = !QFileInfo(in.images[i].sourcePath).isFile();
+            res.issues.append({i, in.images[i].sourcePath, gone ? SourceIssue::Missing : SourceIssue::Changed,
+                               gone ? QStringLiteral("Source can no longer be reached (moved, deleted or disconnected)")
+                                    : QStringLiteral("Source changed while exporting")});
             res.error = ExportError::SourceProblem;
-            res.message = QStringLiteral("A source image changed during the export");
+            res.message = gone ? QStringLiteral("A source image could not be reached during the export")
+                               : QStringLiteral("A source image changed during the export");
             return res;
         }
 
@@ -255,12 +260,12 @@ ExportResult exportBundledWith(const BundledExportInput &in, const QString &targ
         QString message = fin.message;
         if (!fin.keepTemp) {  // uncertain state: the temp may be the only valid copy, never delete it
             cleanup();
-            if (QFile::exists(tmp))  // still held by another program: name it so it can be removed by hand
-                message += QStringLiteral(". A temporary file could not be removed: ") + QDir::toNativeSeparators(tmp);
+            message += detail::leftoverNote(tmp);  // still held or unreachable: name it so it can be removed by hand
         }
         return fail(ExportError::FinalizeFailed, message);
     }
     res.fileBytes = quint64(QFileInfo(targetPath).size());
+    res.message = fin.message;  // warning only
     report(ExportProgress::Done, 0, 0, -1);  // 100% only now that the file is in place
     return res;
 }

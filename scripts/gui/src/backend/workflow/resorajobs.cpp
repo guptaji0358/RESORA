@@ -71,7 +71,7 @@ bool ExportJob::start(const dashboard::State &state, Mode mode, const QString &d
                 r = dashboard::exportLinked(state, dest, appVersion, resora::RelativeBase::None, QString(), cb);
             o.ok = r.ok();
             o.cancelled = r.error == resora::ExportError::Cancelled;
-            o.message = o.ok ? QString() : (o.cancelled ? tr("Export cancelled. No file was written.") : describe(r));
+            o.message = o.ok ? r.message : (o.cancelled ? tr("Export cancelled. No file was written.") : describe(r));
             o.images = r.imageCount;
             o.fileBytes = r.fileBytes;
             result_ = o;

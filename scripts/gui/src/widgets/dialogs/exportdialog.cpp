@@ -238,6 +238,8 @@ void ExportDialog::onFinished(const resoraui::ExportOutcome &o)
                              .arg(QDir::toNativeSeparators(o.path), QLocale().formattedDataSize(qint64(o.fileBytes)))
                              .arg(o.images)
                              .arg(mode_ == Mode::Bundled ? tr("included") : tr("linked")));
+        if (!o.message.isEmpty())  // warning: a leftover file the user may want to remove
+            status_->setText(status_->text() + QLatin1Char('\n') + o.message);
     } else {
         status_->setStyleSheet(QStringLiteral("color:%1;")
                                    .arg(o.cancelled ? Theme::accentColor() : Theme::dangerColor()));

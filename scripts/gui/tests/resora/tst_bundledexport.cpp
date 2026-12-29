@@ -1,4 +1,5 @@
 // Bundled Export tests (Phase 2). Temporary data only; links resora_format + QtTest (no widgets).
+#include "resora/exportcommon.h"
 #include "resora/bundledexport.h"
 #include "resora/destinationfinalizer.h"
 #include "resora/resorareader.h"
@@ -577,6 +578,43 @@ private slots:
         QVERIFY(QDir(dir_.path()).mkpath("adir"));
         QCOMPARE(finalizeDestination(p("fd.tmp"), p("adir")).status, FinalizeStatus::DestinationInvalid);
         QVERIFY(QFile::exists(p("fd.tmp")));
+    }
+
+    void leftoverBackupIsReportedOnSuccess()
+    {
+        QVERIFY(put(p("lb.tmp"), "NEW"));
+        QVERIFY(put(p("lb.resora"), "OLD"));
+        QString backup;  // a directory under the backup name cannot be removed by QFile::remove
+        const auto r = detail::finalizeWith(
+            fakeOps([&backup](const QString &d, const QString &t, const QString &b) {
+                backup = b;
+                QDir().mkpath(b); QFile::remove(d); QFile::rename(t, d); return 0ul; }),
+            p("lb.tmp"), p("lb.resora"));
+        QVERIFY(r.ok());
+        QVERIFY2(r.message.contains(QDir::toNativeSeparators(backup)), qPrintable(r.message));
+    }
+
+    void leftoverNoteNamesWhatRemains()
+    {
+        QVERIFY(detail::leftoverNote(p("ln.tmp")).isEmpty());
+        QVERIFY(put(p("ln.tmp.AbCdEf"), "partial"));  // the writer's own temporary of ln.tmp
+        QVERIFY(detail::leftoverNote(p("ln.tmp")).contains(QStringLiteral("ln.tmp.AbCdEf")));
+        QVERIFY(QFile::exists(p("ln.tmp.AbCdEf")));  // reporting never deletes
+        QVERIFY(detail::leftoverNote(p("gone/ln.tmp")).contains(QStringLiteral("can no longer be reached")));
+    }
+
+    void sourceLostDuringExportIsMissingNotChanged()
+    {
+        QVERIFY(put(p("lost.png"), "not really a png"));
+        auto in = base();
+        in.images = {img(p("lost.png"))};
+        const auto r = exportBundled(in, p("lost.resora"), [&](const ExportProgress &pr) {
+            if (pr.stage == ExportProgress::Verifying)
+                QFile::remove(p("lost.png"));
+            return true;
+        });
+        QCOMPARE(r.error, ExportError::SourceProblem);
+        QCOMPARE(r.issues.value(0).kind, SourceIssue::Missing);
     }
 };
 

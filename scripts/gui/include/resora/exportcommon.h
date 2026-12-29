@@ -40,6 +40,10 @@ bool isSourceContent(const QString &target, const QList<Source> &sources);
 // True when the path is still a regular file with the recorded size and mtime.
 bool sameSource(const QString &path, const Source &s);
 
+// Call after trying to remove `tmp`: a sentence naming what is still there (`tmp` or the writer's
+// `tmp.XXXXXX`), or saying the folder is unreachable. Empty when nothing is left. Deletes nothing.
+QString leftoverNote(const QString &tmp);
+
 // Adds a JSON resource and records it in the manifest inventory. False => writer refused the id.
 bool addJsonResource(Writer &w, QJsonArray &inventory, const QString &id, const QJsonObject &o);
 

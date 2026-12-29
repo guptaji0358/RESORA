@@ -257,7 +257,7 @@ LinkedExportResult exportLinkedWith(const LinkedExportInput &in, const QString &
             return fail(ExportError::Cancelled, QStringLiteral("Export cancelled"));
         if (wr.error == Error::OutOfSpace)
             return fail(ExportError::InsufficientStorage, wr.message);
-        return fail(ExportError::WriteFailed, wr.message);
+        return fail(ExportError::WriteFailed, wr.message + detail::leftoverNote(tmp));
     }
     if (seams.afterWrite)
         seams.afterWrite(tmp);
@@ -273,7 +273,8 @@ LinkedExportResult exportLinkedWith(const LinkedExportInput &in, const QString &
         if (!o.ok()) {
             rd.close();
             cleanup();
-            return fail(ExportError::VerifyFailed, QStringLiteral("Verification failed: ") + o.message);
+            return fail(ExportError::VerifyFailed,
+                        QStringLiteral("Verification failed: ") + o.message + detail::leftoverNote(tmp));
         }
         int thumbs = 0;
         for (const LinkedImage &im : in.images)
@@ -301,9 +302,18 @@ LinkedExportResult exportLinkedWith(const LinkedExportInput &in, const QString &
         res.message = QStringLiteral("A referenced image changed during the export");
         return res;
     };
+    const auto unreachable = [&](int i, const QString &why) {
+        changed(i, why);
+        res.issues.last().kind = QFileInfo(in.images[i].sourcePath).isFile() ? SourceIssue::Unreadable : SourceIssue::Missing;
+        res.message = QStringLiteral("A referenced image could not be read during the export");
+        return res;
+    };
     for (int i = 0; i < in.images.size(); ++i)
-        if (!detail::sameSource(in.images[i].sourcePath, srcs[i]))
+        if (!detail::sameSource(in.images[i].sourcePath, srcs[i])) {
+            if (!QFileInfo(in.images[i].sourcePath).isFile())
+                return unreachable(i, QStringLiteral("Source can no longer be reached (moved, deleted or disconnected)"));
             return changed(i, QStringLiteral("Source changed while exporting"));
+        }
     quint64 reDone = 0;
     for (int i = 0; i < in.images.size(); ++i) {
         detail::Source again;
@@ -322,7 +332,7 @@ LinkedExportResult exportLinkedWith(const LinkedExportInput &in, const QString &
             return fail(ExportError::Cancelled, QStringLiteral("Export cancelled"));
         }
         if (!ok)
-            return changed(i, QStringLiteral("Source can no longer be read: ") + why);
+            return unreachable(i, QStringLiteral("Source can no longer be read: ") + why);
         if (again.size != srcs[i].size || again.sha != srcs[i].sha)
             return changed(i, QStringLiteral("Content changed while exporting"));
     }
@@ -334,8 +344,7 @@ LinkedExportResult exportLinkedWith(const LinkedExportInput &in, const QString &
         QString message = fin.message;
         if (!fin.keepTemp) {  // uncertain state: the temp may be the only valid copy, never delete it
             cleanup();
-            if (QFile::exists(tmp))  // still held by another program: name it so it can be removed by hand
-                message += QStringLiteral(". A temporary file could not be removed: ") + QDir::toNativeSeparators(tmp);
+            message += detail::leftoverNote(tmp);  // still held or unreachable: name it so it can be removed by hand
         }
         return fail(ExportError::FinalizeFailed, message);
     }
@@ -343,6 +352,7 @@ LinkedExportResult exportLinkedWith(const LinkedExportInput &in, const QString &
     // The destination is already in place and is deliberately NOT removed (the previous file cannot be
     // restored safely), so it is reported as a failure and must not be trusted.
     res.fileBytes = quint64(QFileInfo(targetPath).size());
+    res.message = fin.message;  // warning only
     for (int i = 0; i < in.images.size(); ++i) {
         detail::Source after;
         QString why;

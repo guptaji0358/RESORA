@@ -82,6 +82,21 @@ bool sameSource(const QString &path, const Source &s)
     return fi.isFile() && quint64(fi.size()) == s.size && fi.lastModified().toMSecsSinceEpoch() == s.mtimeMs;
 }
 
+QString leftoverNote(const QString &tmp)
+{
+    const QFileInfo fi(tmp);
+    const QDir dir = fi.absoluteDir();
+    if (!dir.exists())
+        return QStringLiteral(". The destination folder can no longer be reached, so a temporary file may remain there: ")
+               + QDir::toNativeSeparators(tmp);
+    QStringList left;
+    for (const QString &name : dir.entryList(QDir::Files | QDir::Hidden))
+        if (name.startsWith(fi.fileName(), kPathCase))
+            left << QDir::toNativeSeparators(dir.filePath(name));
+    return left.isEmpty() ? QString()
+                          : QStringLiteral(". A temporary file could not be removed: ") + left.join(QStringLiteral("; "));
+}
+
 bool isSourceContent(const QString &target, const QList<Source> &sources)
 {
     const QFileInfo ti(target);
