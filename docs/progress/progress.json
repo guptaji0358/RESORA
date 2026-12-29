@@ -6,21 +6,24 @@
     "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory"
   },
   "review": {
-    "review_id": "rev-20261229-201107",
-    "reviewed_at": "2026-12-29T20:11:07+05:30",
-    "history_mode": "latest_only",
-    "dashboard_complexity": "standard",
+    "review_id": "rev-20261229-203056",
+    "reviewed_at": "2026-12-29T20:30:56+05:30",
+    "history_mode": "preserve",
+    "dashboard_complexity": "detailed",
     "theme": "auto",
-    "interaction_mode": "asking_window",
+    "interaction_mode": "conversational",
     "assumptions": [
-      "History latest_only, equal weighting and standard complexity carried from the previous review.",
-      "Targeted update of TASK-018, 019 and 023 after commits 34e6b30, 85c791e, 749e0af and 14f898e; other tasks and branch entries carried forward.",
-      "Partial tasks are not treated as completed; they are listed so they are not restarted from scratch."
+      "User asked for a detailed dashboard; 'no latests' was read as: do not use latest_only, preserve history.",
+      "Equal task weighting carried from the previous review.",
+      "Earlier history entries removed by latest_only runs were recovered from git versions of progress-history.json.",
+      "Partial tasks are not counted as completed."
     ],
     "limitations": [
       "TASK-018 needs hardware tests (power loss, antivirus, SMB/USB, full user volume).",
-      "Engine tests rerun in this update: 128 OK. GUI ctest 25/25 is from earlier on 2026-12-29, before the commits; it could not be rerun because D:\\Library\\Qt6 is now missing.",
-      "Branch analysis other than the checked-out branch and origin/main was not redone."
+      "Tests: engine 128 OK and ctest 25/25 from the clean MSVC run.bat build on 2026-12-29; code is unchanged since (only docs and toolchain files were committed). Not rerun for this review.",
+      "Completed statuses are carried from earlier reviews; this review checked that evidence files exist and which commits are unmerged, not every code path again.",
+      "TASK-024, TASK-027 and TASK-028 count as completed on other branches: their evidence files or commits are not merged into the checked-out branch.",
+      "The app was not launched in this review."
     ]
   },
   "calculation": {
@@ -820,12 +823,12 @@
       "verification": {
         "verified": true,
         "method": "test_run",
-        "detail": "Branch Claude/determined-hawking-05f05b (6e76920) in isolated worktree: ctest -R tst_finalizerlocks 1/1 passed (3.22s); tst_finalizerlocks.exe 7/7 passed (exit 0).",
+        "detail": "Branch Claude/determined-hawking-05f05b (6e76920) in isolated worktree: ctest -R tst_finalizerlocks 1/1 passed (3.22s); tst_finalizerlocks.exe 7/7 passed (exit 0). Not merged into lias-stage5-6-and-phase7 (checked 2026-12-29).",
         "what_needs_checking": null
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261227-175850"
+      "last_updated_review_id": "rev-20261229-203056"
     },
     {
       "id": "TASK-025",
@@ -895,12 +898,12 @@
       "verification": {
         "verified": true,
         "method": "test_run",
-        "detail": "Re-ran from elevated PowerShell on 128 MiB NTFS VHD: 9/9 passed, 0 failed.",
+        "detail": "Re-ran from elevated PowerShell on 128 MiB NTFS VHD: 9/9 passed, 0 failed. Not merged into lias-stage5-6-and-phase7 (checked 2026-12-29).",
         "what_needs_checking": null
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261227-192000"
+      "last_updated_review_id": "rev-20261229-203056"
     },
     {
       "id": "TASK-028",
@@ -925,12 +928,12 @@
       "verification": {
         "verified": true,
         "method": "runtime_observation",
-        "detail": "Live second-launch and third-launch .resora handoff verified on backup/second-launch-fix-847df79.",
+        "detail": "Live second-launch and third-launch .resora handoff verified on backup/second-launch-fix-847df79. Not merged into lias-stage5-6-and-phase7 (checked 2026-12-29).",
         "what_needs_checking": null
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261227-192000"
+      "last_updated_review_id": "rev-20261229-203056"
     },
     {
       "id": "TASK-029",
@@ -962,7 +965,7 @@
     {
       "name": "lias-stage5-6-and-phase7",
       "ref_type": "local",
-      "commit_sha": "14f898e",
+      "commit_sha": "639a13e",
       "is_default": false,
       "synced_refs": [
         "origin/lias-stage5-6-and-phase7"
@@ -976,7 +979,7 @@
         "verified_completion_pct": 89.7
       },
       "tasks": [],
-      "summary": "Checked-out branch. Holds tasks 1-29. 2026-12-29 commits 34e6b30, 85c791e, 749e0af, 14f898e are not pushed (9 commits ahead of origin)."
+      "summary": "Checked-out branch, 11 commits ahead of its origin branch (not pushed). Includes the Phase 7 fixes and the switch to the MSVC Qt kit (42b4564)."
     },
     {
       "name": "main",
@@ -1139,6 +1142,54 @@
       },
       "tasks": [],
       "summary": "Docs-only commits not in lias (memory/status notes). No code changes."
+    },
+    {
+      "name": "Claude/inspiring-herschel-83c8e5",
+      "ref_type": "local",
+      "commit_sha": "8a8c6fa",
+      "is_default": false,
+      "synced_refs": [],
+      "statistics": {
+        "total_tasks": 0,
+        "completed_count": 0,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 0.0
+      },
+      "tasks": [],
+      "summary": "4f13a88 (restore single-instance) has no equivalent commit here; it conflicts with existing code and was not merged."
+    },
+    {
+      "name": "Claude/suspicious-wing-9acc0f",
+      "ref_type": "local",
+      "commit_sha": "af2cf91",
+      "is_default": false,
+      "synced_refs": [],
+      "statistics": {
+        "total_tasks": 0,
+        "completed_count": 0,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 0.0
+      },
+      "tasks": [],
+      "summary": "Some commits are already applied here; the rest have no patch-equivalent and were not re-reviewed."
+    },
+    {
+      "name": "Claude/confident-davinci-f651e7",
+      "ref_type": "local",
+      "commit_sha": "30a9838",
+      "is_default": false,
+      "synced_refs": [],
+      "statistics": {
+        "total_tasks": 0,
+        "completed_count": 0,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 0.0
+      },
+      "tasks": [],
+      "summary": "Its one commit is already applied here (patch-equivalent)."
     }
   ]
 }

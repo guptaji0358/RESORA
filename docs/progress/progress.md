@@ -2,7 +2,7 @@
 
 **Project:** RESORA  
 **Scope:** Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory  
-**Review:** `rev-20261229-201107` at 2026-12-29T20:11:07+05:30  
+**Review:** `rev-20261229-203056` at 2026-12-29T20:30:56+05:30  
 **Dashboard:** [progress.html](progress.html)
 
 ## Summary
@@ -62,7 +62,7 @@ None. Unfinished tasks are listed under Partial.
 
 ## Branch Breakdown
 
-- **lias-stage5-6-and-phase7** (local, 14f898e): Checked-out branch. Holds tasks 1-29. 2026-12-29 commits 34e6b30, 85c791e, 749e0af, 14f898e are not pushed (9 commits ahead of origin).
+- **lias-stage5-6-and-phase7** (local, 639a13e): Checked-out branch, 11 commits ahead of its origin branch (not pushed). Includes the Phase 7 fixes and the switch to the MSVC Qt kit (42b4564).
 - **main** (local, 0b342d8): Local main is an ancestor of the lias branch. origin/main (90a0193, PR #12) is not in lias; it was not classified.
 - **origin/main** (remote, 9a34de3): Has 4 commits not in lias (PR #12 and #13 merges and memory notes); the file difference is CURRENT_STATE.md and implement.md only.
 - **Claude/* and resora-phase7-docs (about 20 branches)** (local, various): Most are ancestors of the lias branch (subsumed, no unique work). Each subsumed branch is redundant. The remaining ones are listed in tasks 24-29.
@@ -73,3 +73,27 @@ None. Unfinished tasks are listed under Partial.
 - **backup/second-launch-fix-847df79** (local, baeb84a): 2 commits not in lias: second-launch handoff fix (code, not run).
 - **fileassoc-manual-verification** (local, 2edc1d8): 2 commits not in lias: file association unregister gap test (manual check pending).
 - **Claude/confident-bose-b119e4, heuristic-bose-da274e, infallible-mendel-d21e7d, kind-meninsky-1de22c, optimistic-murdock-ad3b79, priceless-einstein-c6de06, upbeat-curie-df13ea, docs/sync-merged-state** (local, various): Docs-only commits not in lias (memory/status notes). No code changes.
+- **Claude/inspiring-herschel-83c8e5** (local, 8a8c6fa): 4f13a88 (restore single-instance) has no equivalent commit here; it conflicts with existing code and was not merged.
+- **Claude/suspicious-wing-9acc0f** (local, af2cf91): Some commits are already applied here; the rest have no patch-equivalent and were not re-reviewed.
+- **Claude/confident-davinci-f651e7** (local, 30a9838): Its one commit is already applied here (patch-equivalent).
+
+## Review History
+
+- `rev-20261229-203056`: 26/29 completed
+- `rev-20261229-201107`: 26/29 completed
+- `rev-20261228-223111`: 28/29 completed
+- `rev-20261228-201826`: 26/29 completed
+- `rev-20261227-192000`: 23/29 completed
+- `rev-20261227-185000`: 21/29 completed
+- `rev-20261227-175850`: 14/29 completed
+- `rev-20261227-162209`: 8/29 completed
+- `rev-20261227-161655`: 8/23 completed
+- `rev-20261227-autonoma-3`: 27/29 completed
+
+## Limitations
+
+- TASK-018 needs hardware tests (power loss, antivirus, SMB/USB, full user volume).
+- Tests: engine 128 OK and ctest 25/25 from the clean MSVC run.bat build on 2026-12-29; code is unchanged since (only docs and toolchain files were committed). Not rerun for this review.
+- Completed statuses are carried from earlier reviews; this review checked that evidence files exist and which commits are unmerged, not every code path again.
+- TASK-024, TASK-027 and TASK-028 count as completed on other branches: their evidence files or commits are not merged into the checked-out branch.
+- The app was not launched in this review.
