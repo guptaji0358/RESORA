@@ -110,6 +110,16 @@ private slots:
         QVERIFY(fileassoc::isRegistered(reg));
     }
 
+    void registerNormalizesForwardSlashes()
+    {
+        const QString slashExe = QStringLiteral("D:/Apps/RESORA/ImageResolutionAnalyzer.exe");
+        FakeAssocRegistry reg;
+        QCOMPARE(fileassoc::registerAssociation(reg, slashExe, -2).status, fileassoc::Status::Registered);
+        QCOMPARE(reg.defaultValue(kProg + QStringLiteral("\\DefaultIcon")), QStringLiteral("\"%1\",-2").arg(kExe));
+        QCOMPARE(reg.defaultValue(kProg + QStringLiteral("\\shell\\open\\command")),
+                 QStringLiteral("\"%1\" \"%2\"").arg(kExe, QStringLiteral("%1")));
+    }
+
     void registerQuotesPathWithSpaces()
     {
         // Install folders with spaces must stay one argument: both the icon path and the open command
