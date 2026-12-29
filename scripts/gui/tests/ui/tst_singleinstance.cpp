@@ -132,9 +132,12 @@ private slots:
         const QString missing = QStringLiteral("C:/definitely/missing/none.resora");
         ForwardResult result = ForwardResult::Failed;
         ScopedClientThread client([&] { result = forwardOpenRequest(name, missing, 3000); });
-        // Give the server time to read the line; nothing should be emitted for a file that is not there.
-        QTest::qWait(500);
+        // Keep this thread's loop (the server) running until the sender returns: a fixed sleep followed by
+        // client.wait() starves the server when the client thread is slow to start.
+        QTRY_VERIFY_WITH_TIMEOUT(client.thread->isFinished(), 15000);
         client.wait();
+        // The server reacts one loop turn after acknowledging; give it that turn before counting.
+        QTest::qWait(200);
 
         QCOMPARE(result, ForwardResult::Forwarded);
         QCOMPARE(opened.count(), 0);
