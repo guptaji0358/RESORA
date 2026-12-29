@@ -321,9 +321,13 @@ LinkedExportResult exportLinkedWith(const LinkedExportInput &in, const QString &
     report(ExportProgress::Finalizing, 0, 0, -1);
     const FinalizeResult fin = seams.finalize ? seams.finalize(tmp, targetPath) : finalizeDestination(tmp, targetPath);
     if (!fin.ok()) {
-        if (!fin.keepTemp)
+        QString message = fin.message;
+        if (!fin.keepTemp) {  // uncertain state: the temp may be the only valid copy, never delete it
             cleanup();
-        return fail(ExportError::FinalizeFailed, fin.message);
+            if (QFile::exists(tmp))  // still held by another program: name it so it can be removed by hand
+                message += QStringLiteral(". A temporary file could not be removed: ") + QDir::toNativeSeparators(tmp);
+        }
+        return fail(ExportError::FinalizeFailed, message);
     }
     // Post-publish re-check: a source edited after the final rehash but before the rename is caught here.
     // The destination is already in place and is deliberately NOT removed (the previous file cannot be

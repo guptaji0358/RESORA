@@ -250,9 +250,13 @@ ExportResult exportBundledWith(const BundledExportInput &in, const QString &targ
     const FinalizeResult fin = seams.finalize ? seams.finalize(tmp, targetPath)
                                               : finalizeDestination(tmp, targetPath);  // see destinationfinalizer.h
     if (!fin.ok()) {
-        if (!fin.keepTemp)  // uncertain state: the temp may be the only valid copy, never delete it
+        QString message = fin.message;
+        if (!fin.keepTemp) {  // uncertain state: the temp may be the only valid copy, never delete it
             cleanup();
-        return fail(ExportError::FinalizeFailed, fin.message);
+            if (QFile::exists(tmp))  // still held by another program: name it so it can be removed by hand
+                message += QStringLiteral(". A temporary file could not be removed: ") + QDir::toNativeSeparators(tmp);
+        }
+        return fail(ExportError::FinalizeFailed, message);
     }
     res.fileBytes = quint64(QFileInfo(targetPath).size());
     report(ExportProgress::Done, 0, 0, -1);  // 100% only now that the file is in place

@@ -27,11 +27,13 @@ bool JobBase::launch(std::function<void()> work, std::function<void()> deliver)
     }
     QThreadPool::globalInstance()->start([this, work = std::move(work), deliver = std::move(deliver)]() mutable {
         work();
+        // Held across post(): a job started by the finished handler blocks in launch() until this
+        // worker has cleared the flag, so it cannot overwrite the new job's workerBusy_.
+        QMutexLocker lock(&mutex_);
         post([this, deliver = std::move(deliver)] {
             running_ = false;  // GUI thread: a new job may start from inside the finished handler
             deliver();
         });
-        QMutexLocker lock(&mutex_);
         workerBusy_ = false;
         idle_.wakeAll();
     });

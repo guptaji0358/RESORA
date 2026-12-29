@@ -108,7 +108,12 @@ namespace detail {
 FinalizeResult finalizeWith(const FinalizeOps &ops, const QString &tmp, const QString &target)
 {
     if (ops.flush) {  // nothing has moved yet: failure keeps the previous destination and the temp file
-        const FlushResult f = ops.flush(tmp);
+        FlushResult f = ops.flush(tmp);
+        // A scanner or indexer may briefly hold the new file: retry the open like the move below.
+        for (int attempt = 1; f.openFailed && isTransient(f.error) && attempt < ops.attempts; ++attempt) {
+            QThread::msleep(50u * unsigned(attempt));
+            f = ops.flush(tmp);
+        }
         if (f.error != 0)
             return failure(FinalizeStatus::Failed,
                            (f.openFailed ? QStringLiteral("Could not open the new file to flush it to disk (Windows error %1); the previous file was kept")
