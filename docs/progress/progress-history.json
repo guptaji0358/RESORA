@@ -4,31 +4,25 @@
   "history_mode": "latest_only",
   "reviews": [
     {
-      "review_id": "rev-20261228-223111",
-      "reviewed_at": "2026-12-28T22:31:11+05:30",
+      "review_id": "rev-20261229-201107",
+      "reviewed_at": "2026-12-29T20:11:07+05:30",
       "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory",
       "calculation_method": "equal",
       "statistics": {
         "total_tasks": 29,
-        "completed_count": 28,
-        "remaining_count": 1,
+        "completed_count": 26,
+        "partial_count": 3,
+        "remaining_count": 0,
         "needs_verification_count": 0,
-        "verified_completion_pct": 96.6
+        "verified_completion_pct": 89.7
       },
       "status_changes": [
         {
-          "task_id": "TASK-019",
-          "title": "Phase 7 file association registry entry",
-          "from_status": "needs_verification",
-          "to_status": "completed",
-          "reason": "Fixed forward-slash path via QDir::toNativeSeparators in fileassociation.cpp; verified real HKCU opt-in, AssocQueryString S_OK, cold & warm ShellExecute .resora launch, and clean unregister (tst_fileassociation 18/18, ctest 24/24)."
-        },
-        {
-          "task_id": "TASK-023",
-          "title": "Single-instance guard",
-          "from_status": "needs_verification",
-          "to_status": "completed",
-          "reason": "Fixed UAF in InstanceServer::onReadyRead (deferred signal emission via QTimer::singleShot) and replaced std::thread with ScopedClientThread; gdb debug-heap 13/13 (0 heap errors), 220/220 loop runs exited 0, ctest 24/24."
+          "task_id": "TASK-018",
+          "title": ".resora Phase 7: reliability and compatibility",
+          "from_status": "remaining",
+          "to_status": "partial",
+          "reason": "Lock, killed-export and cache tests and fixes committed (34e6b30); hardware tests remain."
         }
       ],
       "archive_path": null

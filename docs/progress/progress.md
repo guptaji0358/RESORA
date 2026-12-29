@@ -2,7 +2,7 @@
 
 **Project:** RESORA  
 **Scope:** Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory  
-**Review:** `rev-20261228-223111` at 2026-12-28T22:31:11+05:30  
+**Review:** `rev-20261229-201107` at 2026-12-29T20:11:07+05:30  
 **Dashboard:** [progress.html](progress.html)
 
 ## Summary
@@ -10,9 +10,9 @@
 | Measure | Value |
 |---|---|
 | Completed (verified) | 26 / 29 (89.7%) |
-| Partial (not completed; finish the listed step, do not restart) | 2 (6.9%) |
+| Partial (not completed; finish the listed step, do not restart) | 3 (10.3%) |
 | Needs verification | 0 (0.0%) |
-| Remaining | 1 (3.4%) |
+| Remaining | 0 (0.0%) |
 | Calculation method | equal |
 
 ## Completed
@@ -48,14 +48,13 @@
 
 Partial means some work and evidence exist, but the task is not complete. Do not restart these from scratch; finish the listed remaining step.
 
-- [~] **TASK-019: Phase 7 file association registry entry (partial)** — `tst_fileassociation` 18/18 passed with the separator fix (`QDir::toNativeSeparators`, uncommitted). Done 2026-12-29: opt-in on the user's machine and `.resora` opens RESORA (HKCU keys checked). Remaining: unregister via Settings and confirm only RESORA's keys are removed. Commit the `fileassoc` fix separately after review.
-- [~] **TASK-023: Single-instance guard (partial)** — Segfault fix committed as `c6e9fd7`. Under page heap, 0/100 passed before the fix and 100/100 after. Plain runs of the fixed build: 299/300 exit 0, 1 exit 1 with no captured output; cause not identified. Remaining: identify the exit-1 cause, confirm 0 failures over a long loop, and commit the `tests/ui/tst_singleinstance.cpp` QThread change separately.
+- [~] **TASK-018: .resora Phase 7: reliability and compatibility (partial)** — ctest 25/25 before commit. tst_resoraui failure from PR #13 not reproduced in 600 runs; cause unknown. Known limits: a killed export leaves .tmp files; a damaged-marker cache folder is never removed. Remaining: Real power loss, real antivirus, SMB/USB drives and a full user volume (hardware).
+- [~] **TASK-019: Phase 7 file association registry entry (partial)** — Automated tests pass. Opt-in and open confirmed on the user's machine 2026-12-29. Unregister check still not done. Remaining: Unregister via Settings ('Remove association') and confirm only RESORA's HKCU keys are removed.
+- [~] **TASK-023: Single-instance guard (partial)** — Fix committed as c6e9fd7 (defers socket deleteLater and reaction emit). Page heap: 0/100 passed before the fix, 100/100 after. Plain runs of the fixed build: 299 of 300 exit 0, 1 exit 1 with no captured output (cause not identified). The 220/220 figure in the earlier 2026-12-28 entry is not reproduced by this record. The QThread test change is committed (85c791e); 380 later runs did not reproduce the exit 1. Remaining: Identify the cause of the one exit-1 run (not reproduced in 380 later runs).
 
 ## Remaining Tasks
 
-### .resora
-
-- [ ] **TASK-018: .resora Phase 7: reliability and compatibility** — Phase 7 in progress. Reliability audit closed in PR #13 (Claude/epic-hermann-f7f088, docs only; CI not checked). Network shares, removable drives, real full disk and power loss need hardware not available here. One unexplained tst_resoraui failure noted in that PR.
+None. Unfinished tasks are listed under Partial.
 
 ## Task Dependencies
 
@@ -63,9 +62,9 @@ Partial means some work and evidence exist, but the task is not complete. Do not
 
 ## Branch Breakdown
 
-- **lias-stage5-6-and-phase7** (local, 3e3765e): Checked-out branch. Holds all the reviewed work: tasks 1-29. 2026-12-28 commits: 29f4cdd (single-instance acknowledgement fix), 3e3765e (memory).
+- **lias-stage5-6-and-phase7** (local, 14f898e): Checked-out branch. Holds tasks 1-29. 2026-12-29 commits 34e6b30, 85c791e, 749e0af, 14f898e are not pushed (9 commits ahead of origin).
 - **main** (local, 0b342d8): Local main is an ancestor of the lias branch. origin/main (90a0193, PR #12) is not in lias; it was not classified.
-- **origin/main** (remote, 90a0193): Has one commit not in lias (PR #12). Not classified beyond that.
+- **origin/main** (remote, 9a34de3): Has 4 commits not in lias (PR #12 and #13 merges and memory notes); the file difference is CURRENT_STATE.md and implement.md only.
 - **Claude/* and resora-phase7-docs (about 20 branches)** (local, various): Most are ancestors of the lias branch (subsumed, no unique work). Each subsumed branch is redundant. The remaining ones are listed in tasks 24-29.
 - **Claude/determined-hawking-05f05b** (local, 6e76920): 2 commits not in lias: finalizer lock tests (code, not run).
 - **Claude/pensive-boyd-be9e59** (local, 77fb0db): 2 commits not in lias: Linked rename-window tests (code, not run).

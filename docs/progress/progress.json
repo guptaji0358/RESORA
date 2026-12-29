@@ -6,23 +6,21 @@
     "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory"
   },
   "review": {
-    "review_id": "rev-20261228-223111",
-    "reviewed_at": "2026-12-28T22:31:11+05:30",
+    "review_id": "rev-20261229-201107",
+    "reviewed_at": "2026-12-29T20:11:07+05:30",
     "history_mode": "latest_only",
     "dashboard_complexity": "standard",
     "theme": "auto",
     "interaction_mode": "asking_window",
     "assumptions": [
-      "History: latest_only mode carried from previous review.",
-      "Calculation: equal task weighting and standard complexity carried from previous review.",
-      "2026-12-29 correction: TASK-019 and TASK-023 are marked partial, not completed. TASK-023's fix is committed (c6e9fd7) and passed 100/100 under page heap, but one plain run exited 1 with no output and is unexplained. TASK-019's HKCU keys were absent on 2026-12-29 and the separator fix is uncommitted; the user-machine check is still needed.",
-      "Partial tasks are counted separately and are not treated as completed; they are listed so they are not restarted from scratch."
+      "History latest_only, equal weighting and standard complexity carried from the previous review.",
+      "Targeted update of TASK-018, 019 and 023 after commits 34e6b30, 85c791e, 749e0af and 14f898e; other tasks and branch entries carried forward.",
+      "Partial tasks are not treated as completed; they are listed so they are not restarted from scratch."
     ],
     "limitations": [
-      "TASK-018 needs hardware tests (network share, removable drive, power loss, antivirus lock) not available here.",
-      "TASK-019 needs the user's own Settings opt-in and double-click check on their machine.",
-      "TASK-023 exit-1 run: captured output was empty; cause not identified.",
-      "Branch statistics cover the checked-out lias-stage5-6-and-phase7 branch only; other branches are listed without per-task classification."
+      "TASK-018 needs hardware tests (power loss, antivirus, SMB/USB, full user volume).",
+      "Engine tests rerun in this update: 128 OK. GUI ctest 25/25 is from earlier on 2026-12-29, before the commits; it could not be rerun because D:\\Library\\Qt6 is now missing.",
+      "Branch analysis other than the checked-out branch and origin/main was not redone."
     ]
   },
   "calculation": {
@@ -30,16 +28,16 @@
     "verified_completion_pct": 89.7,
     "estimated_progress_pct": null,
     "needs_verification_pct": 0.0,
-    "partial_pct": 6.9,
-    "remaining_pct": 3.4,
+    "partial_pct": 10.3,
+    "remaining_pct": 0.0,
     "weights_source": "none",
-    "notes": "Equal task weighting. Partial tasks (TASK-019, TASK-023) and needs-verification tasks are not counted as completed."
+    "notes": "Equal task weighting. Partial (TASK-018, TASK-019, TASK-023) and needs-verification tasks are not counted as completed."
   },
   "statistics": {
     "total_tasks": 29,
     "completed_count": 26,
-    "partial_count": 2,
-    "remaining_count": 1,
+    "partial_count": 3,
+    "remaining_count": 0,
     "needs_verification_count": 0,
     "categories": [
       {
@@ -102,8 +100,8 @@
         "name": ".resora",
         "total": 16,
         "completed": 14,
-        "partial": 1,
-        "remaining": 1,
+        "partial": 2,
+        "remaining": 0,
         "needs_verification": 0,
         "verified_completion_pct": 87.5
       },
@@ -603,7 +601,7 @@
       "id": "TASK-018",
       "title": ".resora Phase 7: reliability and compatibility",
       "description": "Low-disk, cache and reliability work.",
-      "status": "remaining",
+      "status": "partial",
       "category": ".resora",
       "branch": "lias-stage5-6-and-phase7",
       "weight": null,
@@ -612,17 +610,27 @@
           "type": "doc",
           "location": ".claude/memory/CURRENT_STATE.md",
           "detail": "2026-11-12 Phase 7 entries; 2026-12-23 'Phase 7 still IN PROGRESS'"
+        },
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/resora/tst_resorainterrupt.cpp",
+          "detail": "Locked files, killed export/open and cache sweep (software simulation): 51 passed, 20 further runs clean (commit 34e6b30)."
+        },
+        {
+          "type": "code",
+          "location": "scripts/gui/src/resora/destinationfinalizer.cpp",
+          "detail": "Flush open retried on transient locks; leftover temp file named in the error; JobBase busy-flag race fixed (commit 34e6b30)."
         }
       ],
       "verification": {
         "verified": false,
-        "method": "static_inspection",
-        "detail": "Phase 7 in progress. Reliability audit closed in PR #13 (Claude/epic-hermann-f7f088, docs only; CI not checked). Network shares, removable drives, real full disk and power loss need hardware not available here. One unexplained tst_resoraui failure noted in that PR.",
-        "what_needs_checking": null
+        "method": "test_run",
+        "detail": "ctest 25/25 before commit. tst_resoraui failure from PR #13 not reproduced in 600 runs; cause unknown. Known limits: a killed export leaves .tmp files; a damaged-marker cache folder is never removed.",
+        "what_needs_checking": "Real power loss, real antivirus, SMB/USB drives and a full user volume (hardware)."
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261227-autonoma-3"
+      "last_updated_review_id": "rev-20261229-201107"
     },
     {
       "id": "TASK-019",
@@ -636,7 +644,7 @@
         {
           "type": "test",
           "location": "scripts/gui/tests/ui/tst_fileassociation.cpp",
-          "detail": "tst_fileassociation 18/18 passed on 2026-12-28 with the separator fix (uncommitted in fileassociation.cpp)."
+          "detail": "tst_fileassociation 18/18 passed on 2026-12-28 with the separator fix (committed later as 749e0af)."
         },
         {
           "type": "runtime",
@@ -647,17 +655,22 @@
           "type": "runtime",
           "location": "HKCU\\Software\\Classes\\.resora",
           "detail": "2026-12-29: user ran the Settings opt-in in their own RESORA window; checked from the user's terminal, HKCU\\Software\\Classes\\.resora -> RESORA.resoraFile.1. User reports a .resora file opens RESORA."
+        },
+        {
+          "type": "code",
+          "location": "scripts/gui/src/fileassoc/fileassociation.cpp",
+          "detail": "Native-separator fix committed as 749e0af."
         }
       ],
       "verification": {
         "verified": false,
         "method": "test_run",
         "detail": "Automated tests pass. Opt-in and open confirmed on the user's machine 2026-12-29. Unregister check still not done.",
-        "what_needs_checking": "Unregister via Settings ('Remove association') and confirm only RESORA's HKCU keys are removed. Commit the fileassoc fix separately after review."
+        "what_needs_checking": "Unregister via Settings ('Remove association') and confirm only RESORA's HKCU keys are removed."
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "manual-2026-12-29"
+      "last_updated_review_id": "rev-20261229-201107"
     },
     {
       "id": "TASK-020",
@@ -772,17 +785,22 @@
           "type": "runtime",
           "location": "scratchpad/repro",
           "detail": "Standalone repro: 4 failures in 1500 handshakes without the acknowledgement; 0 in 4000 with it"
+        },
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/ui/tst_singleinstance.cpp",
+          "detail": "QThread client change committed as 85c791e. 2026-12-29: 380 further plain runs, 0 failures."
         }
       ],
       "verification": {
-        "verified": true,
+        "verified": false,
         "method": "test_run",
-        "detail": "Fix committed as c6e9fd7 (defers socket deleteLater and reaction emit). Page heap: 0/100 passed before the fix, 100/100 after. Plain runs of the fixed build: 299 of 300 exit 0, 1 exit 1 with no captured output (cause not identified). The 220/220 figure in the earlier 2026-12-28 entry is not reproduced by this record. tst_singleinstance.cpp QThread change is uncommitted.",
-        "what_needs_checking": "Identify the exit-1 run (capture output at the failure, e.g. a debugger or a log), run a long loop with 0 failures, then commit the tests/ui/tst_singleinstance.cpp change separately."
+        "detail": "Fix committed as c6e9fd7 (defers socket deleteLater and reaction emit). Page heap: 0/100 passed before the fix, 100/100 after. Plain runs of the fixed build: 299 of 300 exit 0, 1 exit 1 with no captured output (cause not identified). The 220/220 figure in the earlier 2026-12-28 entry is not reproduced by this record. The QThread test change is committed (85c791e); 380 later runs did not reproduce the exit 1.",
+        "what_needs_checking": "Identify the cause of the one exit-1 run (not reproduced in 380 later runs)."
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261228-223111"
+      "last_updated_review_id": "rev-20261229-201107"
     },
     {
       "id": "TASK-024",
@@ -944,7 +962,7 @@
     {
       "name": "lias-stage5-6-and-phase7",
       "ref_type": "local",
-      "commit_sha": "3e3765e",
+      "commit_sha": "14f898e",
       "is_default": false,
       "synced_refs": [
         "origin/lias-stage5-6-and-phase7"
@@ -952,13 +970,13 @@
       "statistics": {
         "total_tasks": 29,
         "completed_count": 26,
-        "partial_count": 2,
-        "remaining_count": 1,
+        "partial_count": 3,
+        "remaining_count": 0,
         "needs_verification_count": 0,
         "verified_completion_pct": 89.7
       },
       "tasks": [],
-      "summary": "Checked-out branch. Holds all the reviewed work: tasks 1-29. 2026-12-28 commits: 29f4cdd (single-instance acknowledgement fix), 3e3765e (memory)."
+      "summary": "Checked-out branch. Holds tasks 1-29. 2026-12-29 commits 34e6b30, 85c791e, 749e0af, 14f898e are not pushed (9 commits ahead of origin)."
     },
     {
       "name": "main",
@@ -979,7 +997,7 @@
     {
       "name": "origin/main",
       "ref_type": "remote",
-      "commit_sha": "90a0193",
+      "commit_sha": "9a34de3",
       "is_default": false,
       "synced_refs": [
         "main"
@@ -992,7 +1010,7 @@
         "verified_completion_pct": 0.0
       },
       "tasks": [],
-      "summary": "Has one commit not in lias (PR #12). Not classified beyond that."
+      "summary": "Has 4 commits not in lias (PR #12 and #13 merges and memory notes); the file difference is CURRENT_STATE.md and implement.md only."
     },
     {
       "name": "Claude/* and resora-phase7-docs (about 20 branches)",
