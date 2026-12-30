@@ -9,10 +9,11 @@ void ProtocolParser::feed(const QByteArray &chunk)
 {
     if (failed_)
         return;
+    qsizetype unsearched = buffer_.size();  // the kept tail is known to hold no newline
     buffer_.append(chunk);
-    int start = 0;
-    int nl;
-    while (!failed_ && (nl = buffer_.indexOf('\n', start)) >= 0) {
+    qsizetype start = 0;
+    qsizetype nl;
+    while (!failed_ && (nl = buffer_.indexOf('\n', qMax(start, unsearched))) >= 0) {
         handleLine(buffer_.mid(start, nl - start));
         start = nl + 1;
     }
