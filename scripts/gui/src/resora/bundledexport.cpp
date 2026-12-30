@@ -44,8 +44,10 @@ ExportResult exportBundled(const BundledExportInput &in, const QString &targetPa
 
 namespace detail {
 
-ExportResult exportBundledWith(const BundledExportInput &in, const QString &targetPath, const ExportProgressFn &progress,
-                               const ExportSeams &seams)
+namespace {
+
+ExportResult runBundled(const BundledExportInput &in, const QString &targetPath, const ExportProgressFn &progress,
+                        const ExportSeams &seams)
 {
     if (targetPath.isEmpty())
         return fail(ExportError::InvalidInput, QStringLiteral("No destination path"));
@@ -267,6 +269,20 @@ ExportResult exportBundledWith(const BundledExportInput &in, const QString &targ
     res.fileBytes = quint64(QFileInfo(targetPath).size());
     res.message = fin.message;  // warning only
     report(ExportProgress::Done, 0, 0, -1);  // 100% only now that the file is in place
+    return res;
+}
+
+}  // namespace
+
+ExportResult exportBundledWith(const BundledExportInput &in, const QString &targetPath, const ExportProgressFn &progress,
+                               const ExportSeams &seams)
+{
+    // Listed before anything is written, so this export's own files are never reported.
+    const QStringList earlier = exportLeftovers(targetPath);
+    ExportResult res = runBundled(in, targetPath, progress, seams);
+    const QString note = earlierLeftoverNote(targetPath, earlier);
+    if (!note.isEmpty())
+        res.message += (res.message.isEmpty() ? QString() : QStringLiteral("\n")) + note;
     return res;
 }
 

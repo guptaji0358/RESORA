@@ -55,8 +55,10 @@ LinkedExportResult exportLinked(const LinkedExportInput &in, const QString &targ
 
 namespace detail {
 
-LinkedExportResult exportLinkedWith(const LinkedExportInput &in, const QString &targetPath, const ExportProgressFn &progress,
-                                    const ExportSeams &seams)
+namespace {
+
+LinkedExportResult runLinked(const LinkedExportInput &in, const QString &targetPath, const ExportProgressFn &progress,
+                             const ExportSeams &seams)
 {
     if (targetPath.isEmpty())
         return fail(ExportError::InvalidInput, QStringLiteral("No destination path"));
@@ -367,6 +369,20 @@ LinkedExportResult exportLinkedWith(const LinkedExportInput &in, const QString &
         return res;
     }
     report(ExportProgress::Done, 0, 0, -1);
+    return res;
+}
+
+}  // namespace
+
+LinkedExportResult exportLinkedWith(const LinkedExportInput &in, const QString &targetPath, const ExportProgressFn &progress,
+                                    const ExportSeams &seams)
+{
+    // Listed before anything is written, so this export's own files are never reported.
+    const QStringList earlier = exportLeftovers(targetPath);
+    LinkedExportResult res = runLinked(in, targetPath, progress, seams);
+    const QString note = earlierLeftoverNote(targetPath, earlier);
+    if (!note.isEmpty())
+        res.message += (res.message.isEmpty() ? QString() : QStringLiteral("\n")) + note;
     return res;
 }
 

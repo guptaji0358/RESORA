@@ -5,6 +5,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonDocument>
+#include <QRegularExpression>
 #include <QStorageInfo>
 
 #include "resora/exportseams.h"
@@ -88,13 +89,51 @@ QString leftoverNote(const QString &tmp)
     const QDir dir = fi.absoluteDir();
     if (!dir.exists())
         return QStringLiteral(". The destination folder can no longer be reached, so a temporary file may remain there: ")
-               + QDir::toNativeSeparators(tmp);
+               + QDir::toNativeSeparators(tmp)
+               + QStringLiteral(" (its name may have extra letters after \".tmp\")");
     QStringList left;
     for (const QString &name : dir.entryList(QDir::Files | QDir::Hidden))
         if (name.startsWith(fi.fileName(), kPathCase))
             left << QDir::toNativeSeparators(dir.filePath(name));
     return left.isEmpty() ? QString()
                           : QStringLiteral(". A temporary file could not be removed: ") + left.join(QStringLiteral("; "));
+}
+
+QStringList exportLeftovers(const QString &target)
+{
+    const QFileInfo ti(target);
+    const QString base = ti.fileName();
+    if (base.isEmpty())
+        return {};
+    static const QRegularExpression suffix(QStringLiteral("\\A\\.[0-9a-f]{8}\\.tmp(\\.[A-Za-z]{6})?\\z"));
+    QStringList complete, partial;
+    for (const QString &name : ti.absoluteDir().entryList(QDir::Files | QDir::Hidden, QDir::Name)) {
+        if (!name.startsWith(base, kPathCase))
+            continue;
+        const QRegularExpressionMatch m = suffix.match(name.mid(base.size()));
+        if (m.hasMatch())
+            (m.capturedLength(1) > 0 ? partial : complete) << name;
+    }
+    return complete + partial;
+}
+
+QString earlierLeftoverNote(const QString &target, const QStringList &names)
+{
+    constexpr int kShown = 5;
+    const QDir dir = QFileInfo(target).absoluteDir();
+    QStringList left;
+    for (const QString &name : names)
+        if (QFileInfo::exists(dir.filePath(name)))
+            left << name;
+    if (left.isEmpty())
+        return QString();
+    QString list = left.mid(0, kShown).join(QStringLiteral("; "));
+    if (left.size() > kShown)
+        list += QStringLiteral("; and %1 more").arg(left.size() - kShown);
+    return QStringLiteral("Files left by an earlier interrupted export are in %1: %2. A file ending in \".tmp\" may be a "
+                          "complete export, possibly the only copy; one with letters after \".tmp\" may be incomplete. "
+                          "They were not changed.")
+        .arg(QDir::toNativeSeparators(dir.absolutePath()), list);
 }
 
 bool isSourceContent(const QString &target, const QList<Source> &sources)

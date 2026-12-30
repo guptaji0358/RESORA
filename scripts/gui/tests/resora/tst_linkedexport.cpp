@@ -458,6 +458,22 @@ private slots:
         f.close();
         QCOMPARE(exportLinked(in, p("u.png")).error, ExportError::InvalidInput);
     }
+
+    void earlierLeftoversAreReportedAndUntouched()
+    {
+        QVERIFY(put(p("lo/src.png"), pattern(64, 5)));
+        auto in = base();
+        in.images = {img(p("lo/src.png"))};
+        QVERIFY(put(p("lo/out.resora.1234abcd.tmp"), "old export"));
+        QVERIFY(put(p("lo/other.resora.1234abcd.tmp"), "another destination"));
+        const auto r = exportLinked(in, p("lo/out.resora"));
+        QVERIFY2(r.ok(), qPrintable(r.message));
+        QVERIFY2(r.message.contains("out.resora.1234abcd.tmp"), qPrintable(r.message));
+        QVERIFY(!r.message.contains("other.resora"));
+        QFile f(p("lo/out.resora.1234abcd.tmp"));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QCOMPARE(f.readAll(), QByteArray("old export"));
+    }
 };
 
 QTEST_APPLESS_MAIN(TstLinkedExport)

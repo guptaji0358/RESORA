@@ -2,6 +2,7 @@
 #include "resora/exportcommon.h"
 #include "resora/bundledexport.h"
 #include "resora/destinationfinalizer.h"
+#include "resora/exportinternal.h"
 #include "resora/resorareader.h"
 
 #include <QThread>
@@ -12,6 +13,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QFile>
+#include <QSaveFile>
 #include <QJsonDocument>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -615,6 +617,104 @@ private slots:
         });
         QCOMPARE(r.error, ExportError::SourceProblem);
         QCOMPARE(r.issues.value(0).kind, SourceIssue::Missing);
+    }
+
+    void leftoversMatchOnlyThisDestination()
+    {
+        QVERIFY(QDir(dir_.path()).mkpath("lm/dir.resora.0123abcd.tmp"));  // a folder is never a leftover
+        const QString t = p("lm/dir.resora");
+        QVERIFY(detail::exportLeftovers(t).isEmpty());
+        const QStringList other{"dir.resora", "dir.resora.tmp", "dir.resora.0123abc.tmp", "dir.resora.0123abcde.tmp",
+                                "dir.resora.0123abcg.tmp", "dir.resora.0123abcd.tmp.AbCde", "dir.resora.0123abcd.tmp.AbCdEfg",
+                                "dir.resora.0123abcd.tmp.Ab1dEf", "dir.resora.0123abcd.tmpx", "dir.resora.0123abcd.bak",
+                                "xdir.resora.0123abcd.tmp", "dir2.resora.0123abcd.tmp", "dir.resora.0123abcd.tmp.txt"};
+        for (const QString &n : other)
+            QVERIFY(put(p("lm/" + n), "x"));
+        QCOMPARE(detail::exportLeftovers(t), QStringList());
+        QVERIFY(put(p("lm/dir.resora.00000000.tmp.AbCdEf"), "partial"));
+        QVERIFY(put(p("lm/dir.resora.ffffffff.tmp"), "complete"));
+        QCOMPARE(detail::exportLeftovers(t),  // complete exports first
+                 (QStringList{"dir.resora.ffffffff.tmp", "dir.resora.00000000.tmp.AbCdEf"}));
+    }
+
+    void leftoverPatternMatchesTheRealWriterNames()  // pins tempSiblingName + QSaveFile naming
+    {
+        QVERIFY(QDir(dir_.path()).mkpath("rn"));
+        const QString t = p("rn/real.resora");
+        const QString tmp = tempSiblingName(t);
+        QSaveFile partial(tmp);
+        QVERIFY(partial.open(QIODevice::WriteOnly));
+        QVERIFY(partial.write("abc") == 3 && partial.flush());
+        const QStringList seen = detail::exportLeftovers(t);
+        QCOMPARE(seen.size(), 1);
+        QVERIFY2(seen[0].startsWith(QFileInfo(tmp).fileName() + "."), qPrintable(seen[0]));
+        partial.cancelWriting();
+    }
+
+    void leftoverNoteIsBoundedAndSkipsVanishedFiles()
+    {
+        QVERIFY(QDir(dir_.path()).mkpath("bn"));
+        const QString t = p("bn/b.resora");
+        for (int i = 0; i < 8; ++i)
+            QVERIFY(put(p(QStringLiteral("bn/b.resora.0000000%1.tmp").arg(i)), "x"));
+        const QStringList names = detail::exportLeftovers(t);
+        QString note = detail::earlierLeftoverNote(t, names);
+        QVERIFY2(note.contains("b.resora.00000004.tmp; and 3 more."), qPrintable(note));
+        QVERIFY(!note.contains("b.resora.00000005.tmp"));
+        QVERIFY(note.contains(QDir::toNativeSeparators(p("bn"))));
+        for (const QString &n : names)
+            QVERIFY(QFile::remove(p("bn/" + n)));
+        QVERIFY(detail::earlierLeftoverNote(t, names).isEmpty());
+    }
+
+    void exportReportsEarlierLeftoversAndLeavesThemAlone()
+    {
+        QVERIFY(QDir(dir_.path()).mkpath("er"));
+        QVERIFY(put(p("er/src.png"), "not really a png"));
+        auto in = base();
+        in.images = {img(p("er/src.png"))};
+        const QString complete = p("er/out.resora.1234abcd.tmp"), partial = p("er/out.resora.89abcdef.tmp.QwErTy");
+        QVERIFY(put(complete, "old export") && put(partial, "half"));
+        const QDateTime stamp = QFileInfo(complete).lastModified();
+        QVERIFY(put(p("er/else.resora.1234abcd.tmp"), "another destination"));
+
+        const auto r = exportBundled(in, p("er/out.resora"));
+        QVERIFY2(r.ok(), qPrintable(r.message));
+        QVERIFY2(r.message.contains("out.resora.1234abcd.tmp;") && r.message.contains("out.resora.89abcdef.tmp.QwErTy"),
+                 qPrintable(r.message));
+        QVERIFY(!r.message.contains("else.resora"));
+        QCOMPARE(slurp(complete), QByteArray("old export"));
+        QCOMPARE(slurp(partial), QByteArray("half"));
+        QCOMPARE(QFileInfo(complete).lastModified(), stamp);
+        QCOMPARE(tmpLeftovers(p("er")).size(), 2);  // else.resora's and ours; nothing removed
+
+        const auto clean = exportBundled(in, p("er/fresh.resora"));
+        QVERIFY(clean.ok());
+        QVERIFY2(clean.message.isEmpty(), qPrintable(clean.message));
+    }
+
+    void failedExportNamesEarlierLeftoversButNotItsOwnFiles()
+    {
+        QVERIFY(QDir(dir_.path()).mkpath("fl"));
+        QVERIFY(put(p("fl/src.png"), "not really a png"));
+        auto in = base();
+        in.images = {img(p("fl/src.png"))};
+        QVERIFY(put(p("fl/out.resora.1234abcd.tmp"), "old export"));
+        detail::ExportSeams seams;
+        QString own;
+        seams.finalize = [&own](const QString &tmp, const QString &) {
+            own = QFileInfo(tmp).fileName();
+            FinalizeResult r;
+            r.status = FinalizeStatus::NeedsAttention;
+            r.message = QStringLiteral("uncertain");
+            r.keepTemp = true;
+            return r;
+        };
+        const auto r = detail::exportBundledWith(in, p("fl/out.resora"), {}, seams);
+        QCOMPARE(r.error, ExportError::FinalizeFailed);
+        QVERIFY(QFile::exists(p("fl/" + own)));
+        QVERIFY2(r.message.startsWith("uncertain\n") && r.message.contains("out.resora.1234abcd.tmp"), qPrintable(r.message));
+        QVERIFY2(!r.message.contains(own), qPrintable(r.message));
     }
 };
 
