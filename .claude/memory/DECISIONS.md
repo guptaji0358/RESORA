@@ -121,3 +121,8 @@ Reasons behind some earlier choices (e.g. why phase rail structure) were presuma
 
 ## 2026-12-30 Qt kit moved to 6.12.1 MSVC [U]
 - `E:\sdktest\Qt6` no longer exists; the user approved switching to `E:\Tools\Frameworks\Qt\6.12.1\msvc2022_64`.
+
+## 2026-12-30 Visual duplicate verification [U]
+- User chose all four match types (pixel-identical, visually the same, rotated/mirrored, cropped/edited), checked during the scan, with a difference view in both Compare and Duplicate Finder.
+- Implementation choice (mine): verdicts are against the group's first image; comparison logic stays in the engine; limits mean <= 6 and worst of 32x32 tiles <= 24 (0..255) at <= 1024 px, calibrated on synthetic images only.
+- 2026-12-30 [U] Approved adding OpenCV + NumPy dependencies for cropped/edited matching.

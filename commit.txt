@@ -82,3 +82,11 @@ hand-off uses the scanned source, and Compare follows the subfolder toggle.
 
 
 fix(gui): reload metadata when an image is chosen again during cancel
+
+
+feat(duplicates): verify look-alikes pixel by pixel
+
+Similar images are now judged pixel-identical, visually the same or similar
+only; rotated, mirrored, cropped and edited copies are found (adds OpenCV and
+NumPy), and a Differences view marks the changed areas from the Duplicate
+Finder and Compare.

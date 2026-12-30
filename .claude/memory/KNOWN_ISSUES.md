@@ -95,3 +95,7 @@ None confirmed (per docs). Insights redesign unassessed [?].
 
 ## 2026-12-30 Folder walks on the GUI thread (hunt pass 3) [V code reading]
 - Compare "From collection" and relink "search folder" list the tree on the UI thread with no cancel; a very large or slow folder freezes the window until done.
+
+## 2026-12-30 Visual verification limits [V]
+- "Visually the same" can miss very small changes (small text on a 3000x2000 synthetic image passed). Limits not measured on real photos.
+- Crop/edit matching (ORB): mirrored crops are not found; very small or low-detail crops may be missed (large collections use an approximate index); tested on synthetic images only. Scan ~0.25 s per image on synthetic 1600x1200 files. Two groups related only by a crop are not merged. Brightness/colour edits are not matched on purpose.
