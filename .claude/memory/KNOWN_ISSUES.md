@@ -76,3 +76,22 @@ None confirmed (per docs). Insights redesign unassessed [?].
 
 ## 2026-12-30 Leftover temp files are reported, not removed [V]
 - Amends "Nothing sweeps these" above: still nothing deletes them, but the next export to the same destination names them. Cancelled exports do not show the note; a temp file of another export still running would be listed too.
+
+## 2026-12-30 Engine bug hunt (/hacker-bug-fix, report only) [V reproduced on scratch fixtures, NOT fixed]
+- High: recursive discovery follows Windows junctions (`imaging/discovery.py`; `is_dir(follow_symlinks=False)` is true for a junction). One self-junction: 1 real image reported as 64; two: still running after 30 s. Affects scan, analytics, duplicates. Code reading: discovery emits no progress, so the GUI's 60 s stall timeout would end it (GUI not run).
+- Medium: `duplicates/perceptual.py` decodes pixels with Pillow's pixel limit off. A 48 KB 20000x20000 PNG peaked at 1166 MB.
+- Low-Medium: a filename with an unpaired surrogate fails the whole scan when CSV or TXT is requested (`internal` UnicodeEncodeError) and the duplicates job when a cache is used (`invalid_input`).
+- Low: the engine writes a report over a scanned image if given its path (GUI asks only the generic "Replace it?").
+
+## 2026-12-30 Engine bug hunt: all four fixed [V automated] (uncommitted; supersedes "NOT fixed" above)
+- Junctions are followed, but each directory is listed once, real folders first, and a junction to an ancestor of the root is ignored.
+- Duplicates does not decode above 178,956,970 pixels (after JPEG draft); the file is skipped as `too_large` (exact matching still applies).
+- CSV/TXT write unpaired surrogates as `\udcXX`; the fingerprint cache keys such paths as bytes.
+- `scan` refuses (`invalid_input`) a report path that is one of the scanned files. An image outside the scanned set is not protected.
+- Still open: discovery emits no progress, so a very slow folder listing could hit the GUI's 60 s stall timeout (code reading, not run).
+
+## 2026-12-30 Large collections (hunt pass 2) [V]
+- 15,000 duplicate files gave a 4.7 MB result line (limit was 4 MiB): fixed. Grouping 20,000 random fingerprints at threshold 75 still takes about 60 s (now with progress). The Duplicates page renders at most 100 groups x 100 rows and queues one thumbnail job per row (not measured in the GUI).
+
+## 2026-12-30 Folder walks on the GUI thread (hunt pass 3) [V code reading]
+- Compare "From collection" and relink "search folder" list the tree on the UI thread with no cancel; a very large or slow folder freezes the window until done.

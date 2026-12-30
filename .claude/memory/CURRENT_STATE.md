@@ -350,3 +350,25 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 
 ## 2026-12-30 TASK-018 closed, hardware cases waived [U]
 - The user chose not to run the real-hardware cases (cannot provide the hardware as a solo developer); they are out of scope and remain UNTESTED. Checklist kept in .claude/memory/manual-tests/phase7-hardware-checklist.md. TASK-018 / Phase 7 marked COMPLETED on the automated and simulation tests; not manually verified. The app needs none of that hardware. Supersedes earlier 'Phase 7 IN PROGRESS' and 'TASK-018 stays Partial' lines.
+
+## 2026-12-30 /hacker-bug-fix pass [V]
+- Skill copied from PrismView to `.claude/skills/hacker-bug-fix/` (untracked). Report only, no product code changed. Findings: KNOWN_ISSUES.md (2026-12-30 engine bug hunt).
+- Baseline: engine 128 OK, ctest 25/25 (existing `out/build`, not rebuilt). No GUI launch. C++ not deeply reviewed.
+- Later 2026-12-30 [U]: fix all four, with regression tests, no commit/push. Done: engine 133 OK (the 5 new tests fail on the old code), ctest 25/25 (existing `out/build`). No GUI launch, no manual check.
+
+## 2026-12-30 /hacker-bug-fix loop, pass 2 [V] (uncommitted)
+- Fixed: duplicate results over 4 MiB failed as `protocol_error` (limit now 128 MiB, parser no longer rescans); low-threshold grouping was silent and slow (direct comparison + progress); infinite DPI made invalid JSON; thumbnail/preview workers tested `QPointer` off the GUI thread (code reading, not reproduced).
+- Verified: engine 135 OK, MSVC build of `out/build`, ctest 25/25. App not launched; no manual check; `run.bat` not used.
+- Not yet reviewed: `mainwindow.cpp`, `.resora` reader/export code (only tests run), locations UI, dashboard serialize/restore.
+
+## 2026-12-30 /hacker-bug-fix loop, pass 3 [V] (uncommitted)
+- Reviewed `.resora` reader/parser/extractor, dashboard serialize/restore, `mainwindow.cpp`: no defect found in the first two.
+- Fixed: Compare "From collection" and relink folder search followed junctions (new `backend/workflow/folderwalk.h`; test failed 4 vs 2 before); "Open in Analytics" showed the current import beside an older scan's numbers, and Compare ignored a changed subfolder toggle (both from code reading, no test).
+- Verified: MSVC build, ctest 25/25. App not launched.
+- Not yet reviewed: other widgets (source picker, properties, duplicates setup, saved locations, settings), export/finalizer internals.
+
+## 2026-12-30 /hacker-bug-fix loop, pass 4 and stop [V] (uncommitted)
+- Fixed: Compare kept "Cancelled." as an image's metadata when it was reselected while its job was cancelling (test added, failed before). Import, properties dialog, report selector and saved-locations code showed no other defect.
+- Verified: MSVC build, ctest 25/25. App not launched in any of the loop's passes; no manual check.
+- Loop stopped. Not reviewed in depth: settings dialog, export/finalizer internals (tests only).
+- Open observation, not changed: single-file import accepts fewer extensions than folder scans (`importselection.cpp` vs Pillow's list).

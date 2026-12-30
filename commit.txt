@@ -59,3 +59,26 @@ docs(progress): close TASK-018 with hardware cases waived
 
 The user will not run the real-hardware cases; the checklist is kept as a
 record and they remain untested.
+
+
+fix(engine): stop junction loops and guard duplicate decode and reports
+
+Recursive scans no longer loop through junctions. Duplicates skips images too
+large to decode. Unpaired surrogates in file names no longer fail reports or
+the fingerprint cache. A report can no longer overwrite a scanned file.
+
+
+fix(gui,engine): handle large duplicate results and non-finite DPI
+
+Raise the backend line limit so big duplicate scans are not rejected, report
+progress while grouping and compare directly at low thresholds, drop infinite
+DPI values, and test QPointer only on the GUI thread.
+
+
+fix(gui): stop folder walks looping through junctions
+
+The Compare collection and relink search list each folder once. The Analytics
+hand-off uses the scanned source, and Compare follows the subfolder toggle.
+
+
+fix(gui): reload metadata when an image is chosen again during cancel
