@@ -354,40 +354,40 @@
     "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory"
   },
   "review": {
-    "review_id": "rev-20261230-192648",
-    "reviewed_at": "2026-12-30T19:26:48+05:30",
+    "review_id": "rev-20261230-234208",
+    "reviewed_at": "2026-12-30T23:42:08+05:30",
     "history_mode": "preserve",
     "dashboard_complexity": "detailed",
     "theme": "auto",
-    "interaction_mode": "conversational",
+    "interaction_mode": "skipped_defaults",
     "assumptions": [
-      "Targeted update of TASK-018; other tasks, settings and history carried over.",
-      "TASK-018 counts as completed on its software tests; the user removed the real-hardware cases from its scope."
+      "Targeted update for the visual duplicate work; settings (equal, detailed, preserve) reused from the previous review.",
+      "Other tasks are carried over unchanged."
     ],
     "limitations": [
-      "TASK-018: real power loss, third-party antivirus, a real NAS or network drop, a real USB pull and a full real drive are not tested (not to be run, user decision).",
-      "Virtual-disk detach tests ran before the two message fixes and were not repeated; a detach is not a real USB pull or power cut.",
-      "Not a full review: the other 28 tasks and the other branches are carried from the previous review.",
-      "TASK-024, TASK-027 and TASK-028 count as completed on other branches not merged into the checked-out branch.",
-      "No manual GUI review; the export-dialog warning line was not seen on screen."
+      "TASK-031: app not launched; visual matching not tried on real photos.",
+      "Visually-the-same can miss very small changes; very small or plain crops and mirrored crops can be missed.",
+      "Not a full review: the other 29 tasks and other branches are carried from earlier reviews.",
+      "TASK-018 real-hardware cases remain untested (user decision).",
+      "TASK-024, TASK-027 and TASK-028 count as completed on other branches not merged into the checked-out branch."
     ]
   },
   "calculation": {
     "method": "equal",
-    "verified_completion_pct": 100.0,
+    "verified_completion_pct": 96.8,
     "estimated_progress_pct": null,
-    "needs_verification_pct": 0.0,
+    "needs_verification_pct": 3.2,
     "partial_pct": 0.0,
     "remaining_pct": 0.0,
     "weights_source": "none",
-    "notes": "Equal task weighting. TASK-018 closed with hardware cases waived and untested."
+    "notes": "Equal task weighting. TASK-031 awaits a manual check."
   },
   "statistics": {
-    "total_tasks": 29,
-    "completed_count": 29,
+    "total_tasks": 31,
+    "completed_count": 30,
     "partial_count": 0,
     "remaining_count": 0,
-    "needs_verification_count": 0,
+    "needs_verification_count": 1,
     "categories": [
       {
         "name": "Engine",
@@ -431,11 +431,11 @@
       },
       {
         "name": "Duplicates",
-        "total": 2,
-        "completed": 2,
+        "total": 4,
+        "completed": 3,
         "remaining": 0,
-        "needs_verification": 0,
-        "verified_completion_pct": 100.0
+        "needs_verification": 1,
+        "verified_completion_pct": 75.0
       },
       {
         "name": "UI",
@@ -1370,27 +1370,97 @@
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
       "last_updated_review_id": "rev-20261227-autonoma-2"
+    },
+    {
+      "id": "TASK-030",
+      "title": "Visual duplicate verification engine",
+      "description": "Pixel check of look-alikes (pixel-identical, visually the same, similar only); rotated, mirrored, cropped and edited copies; `difference` command.",
+      "status": "completed",
+      "category": "Duplicates",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "code",
+          "location": "scripts/engine/duplicates/verify.py, features.py, cropped.py",
+          "detail": "committed in 95c026b"
+        },
+        {
+          "type": "test",
+          "location": "scripts/tests/test_visual_verify.py, test_cropped.py",
+          "detail": "147 engine tests passed on the committed code"
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "method": "test_run",
+        "detail": "147 engine tests OK. Tested on generated images only.",
+        "what_needs_checking": null
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261230-234208",
+      "last_updated_review_id": "rev-20261230-234208"
+    },
+    {
+      "id": "TASK-031",
+      "title": "Match verdicts and difference view on screen",
+      "description": "Verdict labels in Duplicate Finder, Differences button there and in Compare; match quality on real photos.",
+      "status": "needs_verification",
+      "category": "Duplicates",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "code",
+          "location": "scripts/gui/src/widgets/comparison/differenceview.cpp",
+          "detail": "committed in 437bd7e"
+        },
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/features/tst_duplicates.cpp",
+          "detail": "ctest 25/25 passed"
+        },
+        {
+          "type": "runtime",
+          "location": "grab_screens renders",
+          "detail": "Duplicates list, Compare button and difference view inspected on generated images"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "method": "build_check",
+        "detail": "Build and ctest passed; renders inspected.",
+        "what_needs_checking": "Launch the app (run.bat /nocommit), scan real photos, open Differences from both screens, and check the verdicts for false matches and misses."
+      },
+      "dependencies": [
+        {
+          "task_id": "TASK-030",
+          "reason": "Shows the engine's verdicts"
+        }
+      ],
+      "first_seen_review_id": "rev-20261230-234208",
+      "last_updated_review_id": "rev-20261230-234208"
     }
   ],
   "branches": [
     {
       "name": "lias-stage5-6-and-phase7",
       "ref_type": "local",
-      "commit_sha": "7576506",
+      "commit_sha": "d03c96a",
       "is_default": false,
       "synced_refs": [
         "origin/lias-stage5-6-and-phase7"
       ],
       "statistics": {
-        "total_tasks": 29,
-        "completed_count": 28,
-        "partial_count": 1,
+        "total_tasks": 31,
+        "completed_count": 30,
+        "partial_count": 0,
         "remaining_count": 0,
-        "needs_verification_count": 0,
-        "verified_completion_pct": 96.6
+        "needs_verification_count": 1,
+        "verified_completion_pct": 96.8
       },
       "tasks": [],
-      "summary": "Checked-out branch, 23 commits ahead of its origin branch (not pushed). Includes the network-path export fixes, the single-instance test fix and the leftover temp file report."
+      "summary": "Checked-out branch, 38 commits ahead of its origin branch (not pushed). Includes visual duplicate verification."
     },
     {
       "name": "main",
@@ -2232,6 +2302,37 @@
         }
       ],
       "archive_path": null
+    },
+    {
+      "review_id": "rev-20261230-234208",
+      "reviewed_at": "2026-12-30",
+      "scope": "Targeted update: visual duplicate verification",
+      "calculation_method": "equal",
+      "statistics": {
+        "total_tasks": 31,
+        "completed_count": 30,
+        "partial_count": 0,
+        "remaining_count": 0,
+        "needs_verification_count": 1,
+        "verified_completion_pct": 96.8
+      },
+      "archive_path": null,
+      "status_changes": [
+        {
+          "task_id": "TASK-030",
+          "title": "Visual duplicate verification engine",
+          "from_status": null,
+          "to_status": "completed",
+          "reason": "147 engine tests OK. Tested on generated images only."
+        },
+        {
+          "task_id": "TASK-031",
+          "title": "Match verdicts and difference view on screen",
+          "from_status": null,
+          "to_status": "needs_verification",
+          "reason": "Build and ctest passed; renders inspected."
+        }
+      ]
     }
   ]
 }

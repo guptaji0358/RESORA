@@ -624,6 +624,37 @@
         }
       ],
       "archive_path": null
+    },
+    {
+      "review_id": "rev-20261230-234208",
+      "reviewed_at": "2026-12-30",
+      "scope": "Targeted update: visual duplicate verification",
+      "calculation_method": "equal",
+      "statistics": {
+        "total_tasks": 31,
+        "completed_count": 30,
+        "partial_count": 0,
+        "remaining_count": 0,
+        "needs_verification_count": 1,
+        "verified_completion_pct": 96.8
+      },
+      "archive_path": null,
+      "status_changes": [
+        {
+          "task_id": "TASK-030",
+          "title": "Visual duplicate verification engine",
+          "from_status": null,
+          "to_status": "completed",
+          "reason": "147 engine tests OK. Tested on generated images only."
+        },
+        {
+          "task_id": "TASK-031",
+          "title": "Match verdicts and difference view on screen",
+          "from_status": null,
+          "to_status": "needs_verification",
+          "reason": "Build and ctest passed; renders inspected."
+        }
+      ]
     }
   ]
 }

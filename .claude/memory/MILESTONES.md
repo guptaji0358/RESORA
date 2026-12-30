@@ -55,3 +55,5 @@ Not done: real-image visual checks, populated analytics renders, 360 px width, d
 
 <!-- 2026-12-23 manual pass: empty-state screens seen for Analyzer, Analytics, Compare, Duplicates; Settings dialog opened. A grey overlay hid page contents. Single-instance: not present on the pre-rebase branch 8349ac1; PR #10 (main 8610ff3) adds it, and it has not been re-tested after the rebase. .resora UI, Comparison Insights, and content of the review milestones: Not Tested. Automated ctest 21/21 passed. -->
 - 2026-12-23: Phase 7 file association implemented (automated tests only; registry not written; manual check pending). Phase 7 remains IN PROGRESS. Details: implement.md "Phase 7 - File association implementation".
+
+| Visual duplicate verification (2026-12-30) | NOT FINISHED (awaiting user check) | engine 147 tests, ctest 25/25 on 95c026b/437bd7e | Not done; real photos untried |

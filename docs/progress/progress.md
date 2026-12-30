@@ -2,16 +2,16 @@
 
 **Project:** RESORA  
 **Scope:** Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory  
-**Review:** `rev-20261230-192648` at 2026-12-30T19:26:48+05:30  
+**Review:** `rev-20261230-234208` at 2026-12-30T23:42:08+05:30  
 **Dashboard:** [progress.html](progress.html)
 
 ## Summary
 
 | Measure | Value |
 |---|---|
-| Completed (verified) | 29 / 29 (100.0%) |
+| Completed (verified) | 30 / 31 (96.8%) |
 | Partial (not completed; finish the listed step, do not restart) | 0 (0.0%) |
-| Needs verification | 0 (0.0%) |
+| Needs verification | 1 (3.2%) |
 | Remaining | 0 (0.0%) |
 | Calculation method | equal |
 
@@ -46,6 +46,11 @@
 - [x] **TASK-029: Per-user .resora file association unregister** — test(resora): record known unregister gap for file association
 - [x] **TASK-019: Phase 7 file association registry entry** — 2026-12-29: Settings 'Remove association' run by UI Automation (agy, user-approved); both RESORA HKCU keys re-queried as absent. agy's before/after export showed no other association change (one Explorer BagMRU reorder).
 - [x] **TASK-023: Single-instance guard** — Cause: test race in missingFileIsForwardedButIgnored (fixed wait, then a blocking join), reproduced on the MSVC build; fixed in b751633; 100/100 repeat runs exit 0. That the old MinGW exit-1 was the same race is inference.
+- [x] **TASK-030: Visual duplicate verification engine** — 147 engine tests OK. Tested on generated images only.
+
+## Needs Verification
+
+- [ ] **Needs verification: TASK-031: Match verdicts and difference view on screen** — Launch the app (run.bat /nocommit), scan real photos, open Differences from both screens, and check the verdicts for false matches and misses.
 
 ## Partial
 
@@ -63,7 +68,7 @@ None.
 
 ## Branch Breakdown
 
-- **lias-stage5-6-and-phase7** (local, 7576506): Checked-out branch, 23 commits ahead of its origin branch (not pushed). Includes the network-path export fixes, the single-instance test fix and the leftover temp file report.
+- **lias-stage5-6-and-phase7** (local, d03c96a): Checked-out branch, 38 commits ahead of its origin branch (not pushed). Includes visual duplicate verification.
 - **main** (local, 0b342d8): Local main is an ancestor of the lias branch. origin/main (90a0193, PR #12) is not in lias; it was not classified.
 - **origin/main** (remote, 9a34de3): Has 4 commits not in lias (PR #12 and #13 merges and memory notes); the file difference is CURRENT_STATE.md and implement.md only.
 - **Claude/* and resora-phase7-docs (about 20 branches)** (local, various): Most are ancestors of the lias branch (subsumed, no unique work). Each subsumed branch is redundant. The remaining ones are listed in tasks 24-29.
@@ -80,6 +85,7 @@ None.
 
 ## Review History
 
+- `rev-20261230-234208`: 30/31 completed
 - `rev-20261230-192648`: 29/29 completed
 - `rev-20261230-000556`: 28/29 completed
 - `rev-20261229-220941`: 28/29 completed
@@ -96,8 +102,8 @@ None.
 
 ## Limitations
 
-- TASK-018: real power loss, third-party antivirus, a real NAS or network drop, a real USB pull and a full real drive are not tested (not to be run, user decision).
-- Virtual-disk detach tests ran before the two message fixes and were not repeated; a detach is not a real USB pull or power cut.
-- Not a full review: the other 28 tasks and the other branches are carried from the previous review.
+- TASK-031: app not launched; visual matching not tried on real photos.
+- Visually-the-same can miss very small changes; very small or plain crops and mirrored crops can be missed.
+- Not a full review: the other 29 tasks and other branches are carried from earlier reviews.
+- TASK-018 real-hardware cases remain untested (user decision).
 - TASK-024, TASK-027 and TASK-028 count as completed on other branches not merged into the checked-out branch.
-- No manual GUI review; the export-dialog warning line was not seen on screen.
