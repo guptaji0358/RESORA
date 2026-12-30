@@ -28,8 +28,13 @@ class FingerprintCache:
                 self.warning = f"cache disabled: {exc}"
 
     @staticmethod
-    def key(path: Path) -> str:
-        return os.path.normcase(str(path))
+    def key(path: Path) -> str | bytes:
+        text = os.path.normcase(str(path))
+        try:
+            text.encode("utf-8")
+        except UnicodeEncodeError:  # unpaired surrogate: SQLite cannot bind it as text
+            return text.encode("utf-8", "surrogatepass")
+        return text
 
     def get(self, path: Path, size: int, mtime: int) -> dict | None:
         """{"sha", "dhash" (int|None), "dstatus"} or None when absent/stale."""

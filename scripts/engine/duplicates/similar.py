@@ -46,31 +46,39 @@ def _aspect_ok(a: float, b: float) -> bool:
     return abs(a - b) / max(a, b) <= ASPECT_TOLERANCE
 
 
-def cluster(items: list[Item], min_similarity: float, check=lambda: None) -> list[list[Match]]:
+def cluster(items: list[Item], min_similarity: float, check=lambda: None,
+            progress=lambda done, total: None) -> list[list[Match]]:
     """Groups of >= 2 items, anchor first, then by ascending distance."""
     limit = max_distance(min_similarity)
     slices = min(limit + 1, HASH_BITS)
     width = -(-HASH_BITS // slices)
     mask = (1 << width) - 1
+    # At low thresholds the slices are so narrow that the buckets would name each item
+    # several times over; comparing with every later item directly is then far cheaper.
+    bucketed = slices < (1 << width) // 2
     buckets: dict[tuple[int, int], list[int]] = {}
-    for position, item in enumerate(items):
+    for position, item in enumerate(items if bucketed else []):
         for s in range(slices):
             buckets.setdefault((s, (item.bits >> (s * width)) & mask), []).append(position)
     taken = [False] * len(items)
     groups: list[list[Match]] = []
     for position, anchor in enumerate(items):
+        if position % 64 == 0:
+            check()
+            progress(position, len(items))
         if taken[position]:
             continue
-        if position % 256 == 0:
-            check()
         near: dict[int, int] = {}
-        for s in range(slices):
-            for other in buckets[(s, (anchor.bits >> (s * width)) & mask)]:
-                if other == position or taken[other] or other in near:
-                    continue
-                d = distance(anchor.bits, items[other].bits)
-                if d <= limit and _aspect_ok(anchor.aspect, items[other].aspect):
-                    near[other] = d
+        if bucketed:
+            candidates = (o for s in range(slices) for o in buckets[(s, (anchor.bits >> (s * width)) & mask)])
+        else:  # an earlier unmatched item cannot match this one either
+            candidates = range(position + 1, len(items))
+        for other in candidates:
+            if other == position or taken[other] or other in near:
+                continue
+            d = distance(anchor.bits, items[other].bits)
+            if d <= limit and _aspect_ok(anchor.aspect, items[other].aspect):
+                near[other] = d
         if not near:
             continue
         taken[position] = True

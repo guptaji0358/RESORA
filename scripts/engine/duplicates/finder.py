@@ -172,7 +172,7 @@ def _similar(stats, exact, sizes, cache, threshold, meta, skipped, check, progre
         items.append(Item(index - 1, bits, info["width"] / info["height"]))  # key = position in `representatives`
     groups = []
     for number, matches in enumerate(sorted(
-            cluster(items, threshold, check), key=lambda g: -sum(representatives[m.key].size for m in g)), start=1):
+            cluster(items, threshold, check, lambda done, total: progress(done, total, "grouping")), key=lambda g: -sum(representatives[m.key].size for m in g)), start=1):
         files, lowest = [], 100.0
         for m in matches:
             f = representatives[m.key]

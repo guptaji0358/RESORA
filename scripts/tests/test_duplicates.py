@@ -7,13 +7,14 @@ import os
 import random
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
 from scripts.engine.command import Context
 from scripts.engine.commands import duplicates as cmd
-from scripts.engine.duplicates import savings
+from scripts.engine.duplicates import perceptual, savings
 from scripts.engine.duplicates.cache import FingerprintCache
 from scripts.engine.duplicates.exact import FileStat, find_exact
 from scripts.engine.duplicates.finder import Settings, find_duplicates, validate_threshold
@@ -267,6 +268,29 @@ class Scale(Base):
         del base
 
 
+class LowThresholdClustering(unittest.TestCase):
+    def test_direct_comparison_matches_brute_force_grouping_and_reports_progress(self):
+        rng = random.Random(7)
+        base = [rng.getrandbits(128) for _ in range(40)]
+        bits = [b ^ sum(1 << rng.randrange(128) for _ in range(rng.randrange(40))) for b in base for _ in range(5)]
+        items = [Item(i, b, 1.5) for i, b in enumerate(bits)]
+        for threshold in (50.0, 75.0, 90.0):
+            limit, taken, expected = max_distance(threshold), set(), []
+            for i, a in enumerate(items):
+                if i in taken:
+                    continue
+                near = sorted((distance(a.bits, b.bits), j) for j, b in enumerate(items)
+                              if j != i and j not in taken and distance(a.bits, b.bits) <= limit)
+                if near:
+                    taken.update({i, *(j for _, j in near)})
+                    expected.append([i] + [j for _, j in near])
+            seen = []
+            groups = cluster(items, threshold, progress=lambda done, total: seen.append((done, total)))
+            self.assertEqual([[m.key for m in g] for g in groups], expected, threshold)
+            self.assertEqual(seen[0], (0, 200))
+            self.assertGreater(len(seen), 1)
+
+
 class CancelAndCommand(Base):
     def test_cancel_during_scan(self):
         for i in range(5):
@@ -301,6 +325,25 @@ class CancelAndCommand(Base):
         for params in ({}, {"folders": [str(self.root)], "threshold": 5}):
             with self.assertRaises(BackendError):
                 self.run_cmd(params)
+
+    def test_oversized_image_is_skipped_not_decoded(self):
+        self.save(picture(1), "big.png")
+        self.save(picture(2, (100, 80)), "small.png")
+        with mock.patch.object(perceptual, "MAX_DECODE_PIXELS", 100 * 80), \
+                mock.patch.object(perceptual.ImageOps, "exif_transpose",
+                                  wraps=perceptual.ImageOps.exif_transpose) as decode:
+            r = self.scan()
+        self.assertEqual([(Path(s["path"]).name, s["status"]) for s in r["skipped"]], [("big.png", "too_large")])
+        self.assertEqual(decode.call_count, 1)
+
+    def test_surrogate_filename_works_with_cache(self):
+        a = self.save(picture(1), "a.png")
+        (self.root / "bad\udc80.png").write_bytes(a.read_bytes())
+        cache = str(self.root / "fp.db")
+        first, second = self.scan(cache=cache), self.scan(cache=cache)
+        self.assertEqual(first["stats"]["exact_groups"], 1)
+        self.assertIsNone(second["cache_warning"])
+        self.assertEqual(second["stats"]["hashed"], 0)
 
     def test_originals_never_modified(self):
         a = self.save(picture(1), "a.png")
