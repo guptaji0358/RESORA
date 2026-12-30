@@ -337,3 +337,13 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 - Fixed [U approved]: unreachable temp/source/resource no longer reported as missing/changed/truncated; leftover temp files (incl. the writer's `.tmp.XXXXXX`) named in failure messages; old-version backup removal retried and reported as a warning on success (shown in the export dialog). Nothing new is deleted.
 - Verified after the fixes: build OK, ctest 25/25 (MSVC Debug, `out/build`); disconnect harness rebuilt and re-run 107/107. The read-error message has no unit test (seen in the disconnect harness). Dialog warning line not visually verified. `run.bat` not run.
 - Open: kill-during-overwrite gap (KNOWN_ISSUES); real power loss, third-party antivirus, real NAS/network drop, USB removal, full volume. TASK-018 stays Partial.
+
+## 2026-12-30 TASK-018: leftover temp report, virtual-disk removal tests [V] (uncommitted)
+- /autonoma with two sub-agents; user chose to keep the hardware tests open [U]. Checklist: `manual-tests/phase7-hardware-checklist.md` (not run).
+- The next export to the same destination now names leftover `.tmp` files (never deletes them). Two message fixes: double period after a write error; unreachable-folder note says the temp name may have extra letters.
+- Sub-agent run on 256 MiB VHDs (NTFS and exFAT, `tst_exportrealvolume`, new `detach` mode): old modes pass; force-detach during export/open: 14/14 per file system, previous export unchanged, no false success/crash/hang; temp files up to about 50 MB stay on the media. Not a real USB pull or power cut. Not re-run after the two message fixes.
+- Verified on the merged code: MSVC Debug build in `out/build-qt6121`, ctest 25/25 (real-volume cases skip without a VHD), engine 128 OK. `run.bat` not run; no GUI check.
+- **Qt moved:** `E:\sdktest\Qt6` no longer exists; `E:\Tools\Frameworks\Qt\6.12.1\msvc2022_64` works. `run.bat`, CLAUDE.md and `.claude/rules/qt-path.md` still point to the missing kit (user decision open).
+
+## 2026-12-30 Qt path updated [U]
+- `run.bat`, CLAUDE.md, WORKFLOW.md, KNOWN_ISSUES.md and `rules/qt-path.md` now point to `E:\Tools\Frameworks\Qt\6.12.1\msvc2022_64` (supersedes the "user decision open" line above).

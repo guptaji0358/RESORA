@@ -42,3 +42,14 @@ fix(resora): accurate errors after a lost share and name leftover files
   as a warning on the successful export.
 - tests: three cases in tst_bundledexport.
 - docs(memory): record the TASK-018 results and the overwrite kill gap.
+
+
+fix(resora): report temp files left by an interrupted export
+
+The next export to the same destination names leftover .tmp files without
+touching them. Tidy two write-failure messages and add force-detach cases to
+the real-volume tests.
+
+build: point Qt at the 6.12.1 MSVC kit
+
+The 6.12.0 kit under E:\sdktest was removed.

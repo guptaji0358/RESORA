@@ -118,3 +118,6 @@ Reasons behind some earlier choices (e.g. why phase rail structure) were presuma
 
 ## 2026-12-30 TASK-018 overwrite gap: record only [U]
 - The kill-during-overwrite gap (KNOWN_ISSUES) is accepted as a known limit: no change to the replace method, no recovery journal, no automatic cleanup beside user destinations. Rejected for now: `MoveFileExW(REPLACE_EXISTING)` (loses file metadata), app-data export journal.
+
+## 2026-12-30 Qt kit moved to 6.12.1 MSVC [U]
+- `E:\sdktest\Qt6` no longer exists; the user approved switching to `E:\Tools\Frameworks\Qt\6.12.1\msvc2022_64`.
