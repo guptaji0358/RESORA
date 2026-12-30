@@ -6,18 +6,18 @@
     "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory"
   },
   "review": {
-    "review_id": "rev-20261230-191417",
-    "reviewed_at": "2026-12-30T19:14:17+05:30",
+    "review_id": "rev-20261230-192648",
+    "reviewed_at": "2026-12-30T19:26:48+05:30",
     "history_mode": "preserve",
     "dashboard_complexity": "detailed",
     "theme": "auto",
     "interaction_mode": "conversational",
     "assumptions": [
-      "Targeted update of TASK-018; dashboard settings, calculation method and history carried over.",
-      "Partial tasks are not counted as completed."
+      "Targeted update of TASK-018; other tasks, settings and history carried over.",
+      "TASK-018 counts as completed on its software tests; the user removed the real-hardware cases from its scope."
     ],
     "limitations": [
-      "TASK-018: real power loss, third-party antivirus, a real NAS or network drop, a real USB pull and a full real drive are not tested.",
+      "TASK-018: real power loss, third-party antivirus, a real NAS or network drop, a real USB pull and a full real drive are not tested (not to be run, user decision).",
       "Virtual-disk detach tests ran before the two message fixes and were not repeated; a detach is not a real USB pull or power cut.",
       "Not a full review: the other 28 tasks and the other branches are carried from the previous review.",
       "TASK-024, TASK-027 and TASK-028 count as completed on other branches not merged into the checked-out branch.",
@@ -26,18 +26,18 @@
   },
   "calculation": {
     "method": "equal",
-    "verified_completion_pct": 96.6,
+    "verified_completion_pct": 100.0,
     "estimated_progress_pct": null,
     "needs_verification_pct": 0.0,
-    "partial_pct": 3.4,
+    "partial_pct": 0.0,
     "remaining_pct": 0.0,
     "weights_source": "none",
-    "notes": "Equal task weighting. Partial (TASK-018) is not counted as completed."
+    "notes": "Equal task weighting. TASK-018 closed with hardware cases waived and untested."
   },
   "statistics": {
     "total_tasks": 29,
-    "completed_count": 28,
-    "partial_count": 1,
+    "completed_count": 29,
+    "partial_count": 0,
     "remaining_count": 0,
     "needs_verification_count": 0,
     "categories": [
@@ -100,11 +100,11 @@
       {
         "name": ".resora",
         "total": 16,
-        "completed": 15,
-        "partial": 1,
+        "completed": 16,
+        "partial": 0,
         "remaining": 0,
         "needs_verification": 0,
-        "verified_completion_pct": 93.8
+        "verified_completion_pct": 100.0
       },
       {
         "name": "App",
@@ -602,7 +602,7 @@
       "id": "TASK-018",
       "title": ".resora Phase 7: reliability and compatibility",
       "description": "Low-disk, cache and reliability work.",
-      "status": "partial",
+      "status": "completed",
       "category": ".resora",
       "branch": "lias-stage5-6-and-phase7",
       "weight": null,
@@ -679,14 +679,14 @@
         }
       ],
       "verification": {
-        "verified": false,
+        "verified": true,
         "method": "test_run",
-        "detail": "Localhost share and disconnect checks, a Defender soak and virtual-disk full-volume and force-detach tests passed. Known limit (accepted): killing RESORA during an overwrite can leave no file at the destination; both versions remain as .tmp files. Leftover temp files are reported at the next export to the same destination, never removed.",
-        "what_needs_checking": "Real power loss, third-party antivirus, a real NAS or network drop, a real USB pull and a full real drive (hardware checklist)."
+        "detail": "Localhost share and disconnect checks, a Defender soak and virtual-disk full-volume and force-detach tests passed. Known limit (accepted): killing RESORA during an overwrite can leave no file at the destination; both versions remain as .tmp files. Leftover temp files are reported at the next export to the same destination, never removed. Closed by user decision: The user chose not to run the real-hardware cases (cannot provide the hardware as a solo developer); they are out of scope and remain UNTESTED. Checklist kept in .claude/memory/manual-tests/phase7-hardware-checklist.md.",
+        "what_needs_checking": ""
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261230-191417"
+      "last_updated_review_id": "rev-20261230-192648"
     },
     {
       "id": "TASK-019",

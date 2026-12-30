@@ -2,21 +2,22 @@
 
 **Project:** RESORA  
 **Scope:** Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory  
-**Review:** `rev-20261230-191417` at 2026-12-30T19:14:17+05:30  
+**Review:** `rev-20261230-192648` at 2026-12-30T19:26:48+05:30  
 **Dashboard:** [progress.html](progress.html)
 
 ## Summary
 
 | Measure | Value |
 |---|---|
-| Completed (verified) | 28 / 29 (96.6%) |
-| Partial (not completed; finish the listed step, do not restart) | 1 (3.4%) |
+| Completed (verified) | 29 / 29 (100.0%) |
+| Partial (not completed; finish the listed step, do not restart) | 0 (0.0%) |
 | Needs verification | 0 (0.0%) |
 | Remaining | 0 (0.0%) |
 | Calculation method | equal |
 
 ## Completed
 
+- [x] **TASK-018: .resora Phase 7: reliability and compatibility** — Localhost share and disconnect checks, a Defender soak and virtual-disk full-volume and force-detach tests passed. Known limit (accepted): killing RESORA during an overwrite can leave no file at the destination; both versions remain as .tmp files. Leftover temp files are reported at the next export to the same destination, never removed. Closed by user decision: The user chose not to run the real-hardware cases (cannot provide the hardware as a solo developer); they are out of scope and remain UNTESTED. Checklist kept in .claude/memory/manual-tests/phase7-hardware-checklist.md.
 - [x] **TASK-001: Engine scan, classification and CSV/TXT reports** — 128 unittest tests OK in this review
 - [x] **TASK-002: Import: folder, single, multiple images, drag-drop** — tst_mainwindow 7 passed in ctest
 - [x] **TASK-003: Saved Locations with path suggestions** — tst_dialogs 19, tst_widgets 21 passed in ctest
@@ -50,11 +51,11 @@
 
 Partial means some work and evidence exist, but the task is not complete. Do not restart these from scratch; finish the listed remaining step.
 
-- [~] **TASK-018: .resora Phase 7: reliability and compatibility (partial)** — Localhost share and disconnect checks, a Defender soak and virtual-disk full-volume and force-detach tests passed. Known limit (accepted): killing RESORA during an overwrite can leave no file at the destination; both versions remain as .tmp files. Leftover temp files are reported at the next export to the same destination, never removed. Remaining: Real power loss, third-party antivirus, a real NAS or network drop, a real USB pull and a full real drive (hardware checklist).
+- None.
 
 ## Remaining Tasks
 
-None. Unfinished tasks are listed under Partial.
+None.
 
 ## Task Dependencies
 
@@ -79,6 +80,7 @@ None. Unfinished tasks are listed under Partial.
 
 ## Review History
 
+- `rev-20261230-192648`: 29/29 completed
 - `rev-20261230-000556`: 28/29 completed
 - `rev-20261229-220941`: 28/29 completed
 - `rev-20261229-203056`: 26/29 completed
@@ -94,7 +96,7 @@ None. Unfinished tasks are listed under Partial.
 
 ## Limitations
 
-- TASK-018: real power loss, third-party antivirus, a real NAS or network drop, a real USB pull and a full real drive are not tested.
+- TASK-018: real power loss, third-party antivirus, a real NAS or network drop, a real USB pull and a full real drive are not tested (not to be run, user decision).
 - Virtual-disk detach tests ran before the two message fixes and were not repeated; a detach is not a real USB pull or power cut.
 - Not a full review: the other 28 tasks and the other branches are carried from the previous review.
 - TASK-024, TASK-027 and TASK-028 count as completed on other branches not merged into the checked-out branch.

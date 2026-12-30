@@ -53,3 +53,9 @@ the real-volume tests.
 build: point Qt at the 6.12.1 MSVC kit
 
 The 6.12.0 kit under E:\sdktest was removed.
+
+
+docs(progress): close TASK-018 with hardware cases waived
+
+The user will not run the real-hardware cases; the checklist is kept as a
+record and they remain untested.

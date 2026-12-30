@@ -600,6 +600,30 @@
       },
       "status_changes": [],
       "archive_path": null
+    },
+    {
+      "review_id": "rev-20261230-192648",
+      "reviewed_at": "2026-12-30T19:26:48+05:30",
+      "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory",
+      "calculation_method": "equal",
+      "statistics": {
+        "total_tasks": 29,
+        "completed_count": 29,
+        "partial_count": 0,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 100.0
+      },
+      "status_changes": [
+        {
+          "task_id": "TASK-018",
+          "title": ".resora Phase 7: reliability and compatibility",
+          "from_status": "partial",
+          "to_status": "completed",
+          "reason": "The user chose not to run the real-hardware cases (cannot provide the hardware as a solo developer); they are out of scope and remain UNTESTED. Checklist kept in .claude/memory/manual-tests/phase7-hardware-checklist.md."
+        }
+      ],
+      "archive_path": null
     }
   ]
 }
