@@ -347,3 +347,6 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 
 ## 2026-12-30 Qt path updated [U]
 - `run.bat`, CLAUDE.md, WORKFLOW.md, KNOWN_ISSUES.md and `rules/qt-path.md` now point to `E:\Tools\Frameworks\Qt\6.12.1\msvc2022_64` (supersedes the "user decision open" line above).
+
+## 2026-12-30 TASK-018 closed, hardware cases waived [U]
+- The user chose not to run the real-hardware cases (cannot provide the hardware as a solo developer); they are out of scope and remain UNTESTED. Checklist kept in .claude/memory/manual-tests/phase7-hardware-checklist.md. TASK-018 / Phase 7 marked COMPLETED on the automated and simulation tests; not manually verified. The app needs none of that hardware. Supersedes earlier 'Phase 7 IN PROGRESS' and 'TASK-018 stays Partial' lines.

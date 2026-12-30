@@ -1,4 +1,6 @@
-# TASK-018 Phase 7: manual hardware checklist (not run)
+# TASK-018 Phase 7: manual hardware checklist (saved record, NOT to be run)
+
+**2026-12-30 [U]:** the user will not run these (cannot provide the hardware as a solo developer). Kept as a backup in case hardware or help becomes available. Every case is UNTESTED; do not propose or schedule them unless the user asks.
 
 Written 2026-12-30. The user chose to keep these open. Use test folders and copies of images only.
 Never use E: for removal tests (it holds Qt). For each run record: date, result, error text, files left in the destination folder.
