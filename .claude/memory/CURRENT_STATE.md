@@ -373,7 +373,7 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 - Loop stopped. Not reviewed in depth: settings dialog, export/finalizer internals (tests only).
 - Open observation, not changed: single-file import accepts fewer extensions than folder scans (`importselection.cpp` vs Pillow's list).
 
-## 2026-12-30 Visual duplicate verification [V] (uncommitted)
+## 2026-12-30 Visual duplicate verification [V] (committed: 95c026b engine, 437bd7e GUI; not pushed)
 - Similar groups are now checked pixel by pixel (`duplicates/verify.py`): pixel_identical / visually_same / similar_only; rotated and mirrored copies are candidates; new engine command `difference`; GUI `DifferenceView` (Differences button on similar rows and in Compare).
 - Verified (automated): engine 143 tests, MSVC build, ctest 25/25. Renders inspected: Duplicates similar list and the difference view (real backend run, synthetic images). App not launched; no manual check; not tried on real photos.
 - Cropped/edited matching added after the user approved the download (opencv-python-headless 5.1.0.95, numpy 2.6.0 in `out/.venv`; both in `requirements.txt`). Verified: engine 147 tests, ctest 25/25, crop+edit difference render. Synthetic timing: 202 images 1600x1200 took ~49 s total.
