@@ -45,6 +45,7 @@ add_library(imgan_core STATIC
     src/backend/features/previewloader.cpp
     src/widgets/comparison/imagepane.cpp
     src/widgets/comparison/comparisonviewer.cpp
+    src/widgets/comparison/differenceview.cpp
     src/widgets/comparison/comparisontable.cpp
     src/backend/features/insightmetrics.cpp
     src/widgets/insights/insightcanvas.cpp

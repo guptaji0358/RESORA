@@ -27,6 +27,7 @@
 #include "widgets/comparison/comparisontable.h"
 #include "widgets/comparison/comparisonworkspace.h"
 #include "widgets/insights/insightsview.h"
+#include "widgets/comparison/differenceview.h"
 #include "widgets/duplicates/duplicatefinder.h"
 #include "widgets/dialogs/importdialog.h"
 #include "widgets/panels/progresspanel.h"
@@ -65,7 +66,7 @@ const char *kDup = R"JSON({"stats":{"total_files":10,"empty_files":0,"exact_grou
   {"path":"C:/a/2.png","name":"2.png","folder":"C:/a","format":"PNG","width":10,"height":10,"file_size":1000}]}],
  "similar_groups":[{"id":"s1","count":2,"category":"Very similar","lowest_similarity":95.3,"total_bytes":900,"files":[
   {"path":"C:/a/x.png","name":"x.png","format":"PNG","width":20,"height":20,"file_size":500,"similarity":100.0,"category":"Nearly identical","anchor":true,"identical_copies":0},
-  {"path":"C:/a/y.jpg","name":"y.jpg","format":"JPEG","width":10,"height":10,"file_size":400,"similarity":95.3,"category":"Very similar","anchor":false,"identical_copies":0}]}],
+  {"path":"C:/a/y.jpg","name":"y.jpg","format":"JPEG","width":10,"height":10,"file_size":400,"similarity":95.3,"category":"Very similar","verdict":"visually_same","transform":"","anchor":false,"identical_copies":0}]}],
  "skipped":[{"path":"C:/a/bad.png","status":"corrupted","error":"x"}],"skipped_truncated":false})JSON";
 
 const char *kProps = R"({"path":"C:/Photos/Holiday/IMG_20240812_093412.jpg","name":"IMG_20240812_093412.jpg","status":"ok","error":null,"file_size":4812345,
@@ -153,6 +154,15 @@ int main(int argc, char **argv)
                 shot(&w, "dup_many_similar");
             }
         }
+        return 0;
+    }
+    if (argc > 4 && QString(argv[2]) == "diff") {  // real backend run on two files (needs IMGAN_* env)
+        DifferenceView view;
+        view.resize(900, 640);
+        view.show();
+        view.run(argv[3], argv[4]);
+        pump(5000);
+        view.grab().save(gOut + "/difference.png");
         return 0;
     }
     QStringList imgs;

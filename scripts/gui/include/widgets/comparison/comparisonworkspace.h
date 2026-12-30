@@ -84,6 +84,6 @@ private:
     ChamferButton *replace_[2] = {nullptr, nullptr};
     ChamferButton *fromCollection_[2] = {nullptr, nullptr};
     ChamferButton *clear_[2] = {nullptr, nullptr};
-    ChamferButton *swap_ = nullptr;
+    ChamferButton *swap_ = nullptr, *differences_ = nullptr;
     QLabel *notice_ = nullptr;
 };
