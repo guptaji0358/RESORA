@@ -1,4 +1,5 @@
 // Results half of the Duplicate Finder: statistics, group list, member rows. Read-only actions only.
+#include <QApplication>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFileInfo>
@@ -176,10 +177,9 @@ QWidget *DuplicateFinder::memberRow(const DupGroup &g, int index)
     const QString path = f.path;
     QThreadPool::globalInstance()->start([target, path] {
         const PreviewResult p = PreviewLoader::load(path, kThumb * 2);
-        if (!target)
-            return;
         const QImage img = p.ok() ? p.image.scaled(kThumb, kThumb, Qt::KeepAspectRatio, Qt::SmoothTransformation) : QImage();
-        QMetaObject::invokeMethod(target.data(), [target, img] {
+        // QPointer may only be tested on the GUI thread: the row can be deleted while this runs.
+        QMetaObject::invokeMethod(qApp, [target, img] {
             if (!target)
                 return;
             if (img.isNull())

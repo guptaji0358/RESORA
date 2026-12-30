@@ -1,7 +1,7 @@
+#include "backend/workflow/folderwalk.h"
 #include "backend/workflow/resoraworkflow.h"
 
 #include <QDir>
-#include <QDirIterator>
 #include <QFileInfo>
 #include <QSet>
 
@@ -125,13 +125,12 @@ QHash<QString, QString> matchByName(const QList<resora::LinkStatus> &problems, c
     for (const resora::LinkStatus &p : problems)
         wanted.insert(p.name.toLower());
     QHash<QString, QString> found;  // lower-case name -> first file
-    QDirIterator it(folder, QDir::Files | QDir::Readable, QDirIterator::Subdirectories);
-    while (it.hasNext()) {
-        const QString f = it.next();
-        const QString key = it.fileName().toLower();
+    folderwalk::walk(folder, true, [&](const QFileInfo &file) {
+        const QString key = file.fileName().toLower();
         if (wanted.contains(key) && !found.contains(key))
-            found.insert(key, f);
-    }
+            found.insert(key, file.filePath());
+        return true;
+    });
     for (const resora::LinkStatus &p : problems)
         if (found.contains(p.name.toLower()))
             out.insert(p.imageId, found.value(p.name.toLower()));

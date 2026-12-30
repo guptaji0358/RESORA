@@ -1,8 +1,8 @@
+#include "backend/workflow/folderwalk.h"
 #include "widgets/comparison/comparisonworkspace.h"
 
 #include <QCoreApplication>
 #include <QDir>
-#include <QDirIterator>
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -101,10 +101,9 @@ void ComparisonWorkspace::ensureLoaded(const QString &path)
         QPointer<ComparisonWorkspace> self(this);
         QThreadPool::globalInstance()->start([self, path] {
             PreviewResult result = PreviewLoader::load(path);
-            if (!self)
-                return;
+            // QPointer may only be tested on the GUI thread, so post to the application.
             QMetaObject::invokeMethod(
-                self.data(),
+                QCoreApplication::instance(),
                 [self, path, result] {
                     if (!self)
                         return;
@@ -142,11 +141,14 @@ void ComparisonWorkspace::startProperties(const QString &path)
 
     auto *job = new BackendProcess(this);
     jobs_.insert(path, job);
-    auto done = [this, path, job](const QJsonObject &props) {
+    auto release = [this, path, job] {
         job->deleteLater();
         jobs_.remove(path);
         delete paramFiles_.take(path);
         pendingProps_.remove(path);
+    };
+    auto done = [this, path, release](const QJsonObject &props) {
+        release();
         onPropsDone(path, props);
     };
     connect(job, &BackendProcess::succeeded, this, [done, path](const QJsonValue &data) {
@@ -155,7 +157,14 @@ void ComparisonWorkspace::startProperties(const QString &path)
     });
     connect(job, &BackendProcess::failed, this,
             [done, path](const QString &, const QString &message, int, const QString &) { done(failure(path, message)); });
-    connect(job, &BackendProcess::cancelled, this, [done, path] { done(failure(path, QObject::tr("Cancelled."))); });
+    // Only trimCaches cancels. If the image was chosen again meanwhile, read it again.
+    connect(job, &BackendProcess::cancelled, this, [this, path, release] {
+        release();
+        if (paths_[0] == path || paths_[1] == path)
+            startProperties(path);
+        else
+            refresh();
+    });
     job->start(location, {QStringLiteral("--params-file"), file->fileName(), QStringLiteral("properties")});
 }
 
@@ -189,12 +198,11 @@ QStringList ComparisonWorkspace::collectionFiles() const
     if (collection_.kind != ImportSelection::Folder)
         return collection_.files;
     QStringList out;  // names only: nothing is opened here
-    QDirIterator it(collection_.folder, QDir::Files | QDir::Readable, collectionRecursive_ ? QDirIterator::Subdirectories : QDirIterator::NoIteratorFlags);
-    while (it.hasNext() && out.size() < kMaxCollectionFiles) {
-        const QString f = it.next();
-        if (ImportSelection::isSupportedExtension(f))
-            out << QDir::toNativeSeparators(f);
-    }
+    folderwalk::walk(collection_.folder, collectionRecursive_, [&out](const QFileInfo &file) {
+        if (ImportSelection::isSupportedExtension(file.filePath()))
+            out << QDir::toNativeSeparators(file.filePath());
+        return out.size() < kMaxCollectionFiles;
+    });
     out.sort(Qt::CaseInsensitive);
     return out;
 }
