@@ -2,7 +2,7 @@
 
 **Project:** RESORA  
 **Scope:** Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory  
-**Review:** `rev-20261230-000556` at 2026-12-30T00:05:56+05:30  
+**Review:** `rev-20261230-191417` at 2026-12-30T19:14:17+05:30  
 **Dashboard:** [progress.html](progress.html)
 
 ## Summary
@@ -50,7 +50,7 @@
 
 Partial means some work and evidence exist, but the task is not complete. Do not restart these from scratch; finish the listed remaining step.
 
-- [~] **TASK-018: .resora Phase 7: reliability and compatibility (partial)** — Localhost share and disconnect checks and a Defender soak passed. Known limit (accepted): killing RESORA during an overwrite can leave no file at the destination; both versions remain as .tmp files. Killed exports leave temporary files that nothing sweeps. Remaining: Real power loss, third-party antivirus, a real NAS or network drop, USB removal and a full volume (hardware).
+- [~] **TASK-018: .resora Phase 7: reliability and compatibility (partial)** — Localhost share and disconnect checks, a Defender soak and virtual-disk full-volume and force-detach tests passed. Known limit (accepted): killing RESORA during an overwrite can leave no file at the destination; both versions remain as .tmp files. Leftover temp files are reported at the next export to the same destination, never removed. Remaining: Real power loss, third-party antivirus, a real NAS or network drop, a real USB pull and a full real drive (hardware checklist).
 
 ## Remaining Tasks
 
@@ -62,7 +62,7 @@ None. Unfinished tasks are listed under Partial.
 
 ## Branch Breakdown
 
-- **lias-stage5-6-and-phase7** (local, 7981a1a): Checked-out branch, 15 commits ahead of its origin branch before this progress commit (not pushed). Includes the network-path export fixes and the single-instance test fix.
+- **lias-stage5-6-and-phase7** (local, 7576506): Checked-out branch, 23 commits ahead of its origin branch (not pushed). Includes the network-path export fixes, the single-instance test fix and the leftover temp file report.
 - **main** (local, 0b342d8): Local main is an ancestor of the lias branch. origin/main (90a0193, PR #12) is not in lias; it was not classified.
 - **origin/main** (remote, 9a34de3): Has 4 commits not in lias (PR #12 and #13 merges and memory notes); the file difference is CURRENT_STATE.md and implement.md only.
 - **Claude/* and resora-phase7-docs (about 20 branches)** (local, various): Most are ancestors of the lias branch (subsumed, no unique work). Each subsumed branch is redundant. The remaining ones are listed in tasks 24-29.
@@ -94,8 +94,8 @@ None. Unfinished tasks are listed under Partial.
 
 ## Limitations
 
-- TASK-018: real power loss, third-party antivirus, a real NAS or network drop, USB removal and a full volume are not tested.
-- Tests for TASK-018: ctest 25/25 (MSVC Debug), disconnect harness 107/107 over localhost. run.bat not run.
+- TASK-018: real power loss, third-party antivirus, a real NAS or network drop, a real USB pull and a full real drive are not tested.
+- Virtual-disk detach tests ran before the two message fixes and were not repeated; a detach is not a real USB pull or power cut.
 - Not a full review: the other 28 tasks and the other branches are carried from the previous review.
 - TASK-024, TASK-027 and TASK-028 count as completed on other branches not merged into the checked-out branch.
-- No manual GUI review; the new export-dialog warning line was not seen on screen.
+- No manual GUI review; the export-dialog warning line was not seen on screen.
