@@ -23,7 +23,8 @@ Result data (small; the per-file table lives in the CSV):
      "discovery_errors": [..first 50..], "analytics": {imaging.analytics}, "reports": {"csv": path|null, "txt": path|null}}
 
 Bad images never fail the job; they are rows with status != "ok". Errors:
-invalid_input (exit 3) for a missing folder, report_failed (exit 1) when a
+invalid_input (exit 3) for a missing folder or a report path that is one of the
+scanned files, report_failed (exit 1) when a
 report cannot be written.
 """
 from __future__ import annotations
@@ -62,6 +63,22 @@ def _report_path(value: Any) -> Path | None:
     return Path(os.path.abspath(value)) if value else None
 
 
+def _same_file(a: Path, b: Path) -> bool:
+    if os.path.normcase(str(a)) == os.path.normcase(str(b)):
+        return True
+    try:
+        return os.path.samefile(a, b)  # other spellings of the same file
+    except OSError:
+        return False
+
+
+def _protect_sources(reports: list[Path | None], sources: list[Path]) -> None:
+    for report in reports:
+        if report and report.exists() and any(_same_file(report, source) for source in sources):
+            raise BackendError("invalid_input", f"a report cannot overwrite a scanned file: {report}",
+                               EXIT_INVALID_INPUT)
+
+
 def _write_report(kind: str, write) -> None:
     try:
         write()
@@ -80,6 +97,7 @@ def run(args: argparse.Namespace, ctx: Context) -> dict[str, Any]:
     except ValueError as exc:
         raise BackendError("invalid_input", str(exc), EXIT_INVALID_INPUT) from exc
     files, root = found.files, found.root
+    _protect_sources([csv_path, txt_path], files)
     records = analyze_all(files, ctx.cancel.check, ctx.emit.progress)
 
     summary = summarize(records)

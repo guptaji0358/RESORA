@@ -81,6 +81,19 @@ class ScanCommand(unittest.TestCase):
                 run_scan([tmp, "--csv", str(Path(tmp) / "a.png" / "x.csv")])  # parent is a file
             self.assertEqual(cm.exception.code, "report_failed")
 
+    def test_report_cannot_overwrite_a_scanned_image(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            make_tree(Path(tmp))
+            image = Path(tmp) / "a.png"
+            before = image.read_bytes()
+            for flag, path in (("--csv", str(image)), ("--txt", str(image).upper())):
+                with self.assertRaises(BackendError) as cm:
+                    run_scan([tmp, flag, path])
+                self.assertEqual(cm.exception.code, "invalid_input")
+            with self.assertRaises(BackendError):
+                run_scan([], params={"files": [str(image)], "csv": str(image)})
+            self.assertEqual(image.read_bytes(), before)
+
     def test_cancel(self):
         token = CancelToken()
         token.cancel()

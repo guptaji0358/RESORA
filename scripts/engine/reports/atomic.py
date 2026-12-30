@@ -11,7 +11,8 @@ def atomic_write(path: Path, write: Callable[[TextIO], None], encoding: str = "u
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_name(path.name + ".tmp")
     try:
-        with open(temp, "w", encoding=encoding, newline=newline) as fh:
+        # backslashreplace: NTFS allows unpaired surrogates in names; they must not fail a report.
+        with open(temp, "w", encoding=encoding, errors="backslashreplace", newline=newline) as fh:
             write(fh)
         os.replace(temp, path)
     except BaseException:
