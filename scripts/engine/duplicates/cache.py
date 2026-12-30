@@ -10,7 +10,7 @@ from pathlib import Path
 
 SCHEMA = ("CREATE TABLE IF NOT EXISTS fp (path TEXT PRIMARY KEY, size INTEGER, mtime INTEGER,"
           " sha TEXT, dhash TEXT, dstatus TEXT)")
-DSTATUS_OK, DSTATUS_FLAT = "ok", "flat"  # fingerprint stored / image has no usable detail
+DSTATUS_OK, DSTATUS_FLAT = "ok8", "flat"  # 8 orientation fingerprints stored / no usable detail
 
 
 class FingerprintCache:
@@ -37,7 +37,7 @@ class FingerprintCache:
         return text
 
     def get(self, path: Path, size: int, mtime: int) -> dict | None:
-        """{"sha", "dhash" (int|None), "dstatus"} or None when absent/stale."""
+        """{"sha", "dhash" (tuple of int|None), "dstatus"} or None when absent/stale."""
         if self._db is None:
             return None
         try:
@@ -48,10 +48,11 @@ class FingerprintCache:
             return None
         if row is None:
             return None
-        return {"sha": row[0], "dhash": int(row[1], 16) if row[1] else None, "dstatus": row[2]}
+        hashes = tuple(int(part, 16) for part in row[1].split(",")) if row[1] else None
+        return {"sha": row[0], "dhash": hashes, "dstatus": row[2]}
 
     def put(self, path: Path, size: int, mtime: int, sha: str | None = None,
-            dhash: int | None = None, dstatus: str | None = None) -> None:
+            dhash: tuple[int, ...] | None = None, dstatus: str | None = None) -> None:
         """Merges with the current entry when (size, mtime) still match; otherwise replaces it."""
         if self._db is None:
             return
@@ -59,7 +60,7 @@ class FingerprintCache:
         sha = sha or old.get("sha")
         if dstatus is None:
             dhash, dstatus = old.get("dhash"), old.get("dstatus")
-        dtext = None if dhash is None else format(dhash, "032x")
+        dtext = None if dhash is None else ",".join(format(h, "032x") for h in dhash)
         try:
             self._db.execute("INSERT OR REPLACE INTO fp VALUES (?,?,?,?,?,?)",
                              (self.key(path), size, mtime, sha, dtext, dstatus))

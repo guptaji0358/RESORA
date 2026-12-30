@@ -23,6 +23,10 @@ HASH_BITS = 128
 GRID = 9
 MIN_DETAIL = 3.0  # std-dev of the 9x9 greyscale; below it the hash would be meaningless
 MAX_DECODE_PIXELS = 178_956_970  # Pillow's own bomb limit; fingerprinting decodes every pixel
+# Same order as pixels.ORIENTATIONS; entries 4..7 swap width and height.
+TURNS = (None, Image.Transpose.FLIP_LEFT_RIGHT, Image.Transpose.FLIP_TOP_BOTTOM, Image.Transpose.ROTATE_180,
+         Image.Transpose.TRANSPOSE, Image.Transpose.ROTATE_90, Image.Transpose.ROTATE_270,
+         Image.Transpose.TRANSVERSE)
 
 
 class FingerprintError(Exception):
@@ -65,6 +69,12 @@ def hash_pixels(pixels: list[int]) -> int | None:
 
 def fingerprint(path: Path) -> int | None:
     """dHash of the displayed first frame; None for a flat image. Raises FingerprintError."""
+    hashes = fingerprints(path)
+    return None if hashes is None else hashes[0]
+
+
+def fingerprints(path: Path) -> tuple[int, ...] | None:
+    """One dHash per orientation (order of TURNS: unchanged first); None for a flat image."""
     try:
         with no_pixel_limit(), Image.open(path) as opened:
             opened.draft("RGB", (64, 64))  # JPEG: decode at reduced scale, far cheaper
@@ -77,7 +87,10 @@ def fingerprint(path: Path) -> int | None:
                 img = Image.new("RGB", rgba.size, "white")
                 img.paste(rgba, mask=rgba.getchannel("A"))
             small = img.convert("L").resize((GRID, GRID), Image.Resampling.BOX)
-            return hash_pixels(list(small.getdata()))
+            if hash_pixels(list(small.getdata())) is None:
+                return None
+            return tuple(hash_pixels(list((small if turn is None else small.transpose(turn)).getdata()))
+                         for turn in TURNS)
     except FingerprintError:
         raise
     except OSError as exc:

@@ -10,6 +10,9 @@ anchor and takes every unassigned item within the threshold *of the anchor*.
 A -> B -> C chains (A~B, B~C, A not~C) therefore never merge into one group.
 The anchor is only the comparison base; it is not a "preferred copy".
 
+An item may carry the fingerprints of the anchor turned or mirrored (`turned`),
+so rotated and mirrored copies are candidates too.
+
 Items with clearly different aspect ratios are never matched, so crops and
 heavily edited variants are not presented as similar."""
 from __future__ import annotations
@@ -28,12 +31,14 @@ class Item:
     key: int       # caller's index
     bits: int      # fingerprint
     aspect: float  # width / height
+    turned: tuple[int, ...] = ()  # fingerprints of the turned / mirrored picture (index 0 = `bits`)
 
 
 @dataclass(frozen=True)
 class Match:
     key: int
     distance: int  # to the anchor (0 for the anchor itself)
+    orientation: int = 0  # how the anchor must be turned to match this member
 
 
 def category(similarity_percent: float) -> str:
@@ -68,22 +73,24 @@ def cluster(items: list[Item], min_similarity: float, check=lambda: None,
             progress(position, len(items))
         if taken[position]:
             continue
-        near: dict[int, int] = {}
-        if bucketed:
-            candidates = (o for s in range(slices) for o in buckets[(s, (anchor.bits >> (s * width)) & mask)])
-        else:  # an earlier unmatched item cannot match this one either
-            candidates = range(position + 1, len(items))
-        for other in candidates:
-            if other == position or taken[other] or other in near:
-                continue
-            d = distance(anchor.bits, items[other].bits)
-            if d <= limit and _aspect_ok(anchor.aspect, items[other].aspect):
-                near[other] = d
+        near: dict[int, tuple[int, int]] = {}  # position -> (distance, orientation)
+        for turn, bits in enumerate(anchor.turned or (anchor.bits,)):
+            aspect = 1.0 / anchor.aspect if turn >= 4 else anchor.aspect  # 4..7 swap width and height
+            if bucketed:
+                candidates = (o for s in range(slices) for o in buckets.get((s, (bits >> (s * width)) & mask), ()))
+            else:  # an earlier unmatched item cannot match this one either
+                candidates = range(position + 1, len(items))
+            for other in candidates:
+                if other == position or taken[other]:
+                    continue
+                d = distance(bits, items[other].bits)
+                if d <= limit and (other not in near or d < near[other][0]) and _aspect_ok(aspect, items[other].aspect):
+                    near[other] = (d, turn)
         if not near:
             continue
         taken[position] = True
         for other in near:
             taken[other] = True
-        members = sorted(near.items(), key=lambda kv: (kv[1], kv[0]))
-        groups.append([Match(anchor.key, 0)] + [Match(items[o].key, d) for o, d in members])
+        members = sorted(near.items(), key=lambda kv: (kv[1][0], kv[0]))
+        groups.append([Match(anchor.key, 0)] + [Match(items[o].key, d, turn) for o, (d, turn) in members])
     return groups
