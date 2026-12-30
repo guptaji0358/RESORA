@@ -26,7 +26,7 @@ Don't re-explore the whole repo or re-read finished reports. Memory never replac
 One module = one responsibility, independently testable, plain inputs/outputs. Dependencies point downward only (`commands/*` -> `command`, `protocol`, logic modules); feature modules never import each other; no giant `utils`/manager files, no global mutable state. Size: most modules <=150 lines, >250 needs review, >350 needs justification, avoid 500+ (guidelines, never split needlessly). Map and how-tos: `.claude/memory/ARCHITECTURE.md`.
 
 ## Environment (this machine)
-- Qt 6.12.0 MSVC 2022 64 at `E:\sdktest\Qt6\6.12.0\msvc2022_64` (E: is removable; override with `QT_DIR`). Compiler, CMake and Ninja come from Visual Studio, found by `vswhere` (override with `VS_DIR`). Do **not** use the MSYS2 `g++` on PATH (ABI mismatch).
+- Qt 6.12.1 MSVC 2022 64 at `E:\Tools\Frameworks\Qt\6.12.1\msvc2022_64` (E: is removable; override with `QT_DIR`). Compiler, CMake and Ninja come from Visual Studio, found by `vswhere` (override with `VS_DIR`). Do **not** use the MSYS2 `g++` on PATH (ABI mismatch).
 - Python 3.11+ from PATH (3.13 installed). `py -3` is broken here (stale 3.15t registration), so `python` is preferred.
 
 ## Build and run

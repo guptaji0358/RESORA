@@ -22,7 +22,7 @@ set "LOGDIR=out\logs"
 set "LOG=%LOGDIR%\run.log"
 set "RUNNER=scripts\launcher\runstage.ps1"
 rem E: is a removable drive and must be plugged in.
-if not defined QT_DIR set "QT_DIR=E:\sdktest\Qt6\6.12.0\msvc2022_64"
+if not defined QT_DIR set "QT_DIR=E:\Tools\Frameworks\Qt\6.12.1\msvc2022_64"
 set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
 if not defined VS_DIR for /f "usebackq delims=" %%i in (`"%VSWHERE%" -latest -products * -property installationPath`) do set "VS_DIR=%%i"
 set "NOLAUNCH=0"

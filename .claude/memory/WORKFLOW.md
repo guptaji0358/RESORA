@@ -36,9 +36,9 @@ If a memory write fails: don't claim success, name the file that failed, report 
 ## Build / test (from CLAUDE.md) [V]
 - `run.bat` = launcher (kills only `ImageResolutionAnalyzer.exe`, venv, selfcheck, unittest, build, ctest, launch). `run.bat /nolaunch` builds and checks only. Log: `out/logs/run.log`. Never invent other launch commands.
 - Engine tests: `out\.venv\Scripts\python -m unittest discover -s scripts/tests`. GUI tests: ctest via run.bat. Prefer focused tests for what changed.
-- Qt 6.12.0 MSVC at `E:\sdktest\Qt6\6.12.0\msvc2022_64` with Visual Studio's compiler, CMake and Ninja (switched from MinGW on 2026-12-29 after D:\Library\Qt6 was deleted). Use `python` not `py -3`.
+- Qt 6.12.1 MSVC at `E:\Tools\Frameworks\Qt\6.12.1\msvc2022_64` with Visual Studio's compiler, CMake and Ninja (switched from MinGW on 2026-12-29 after D:\Library\Qt6 was deleted). Use `python` not `py -3`.
 - `scripts/gui/tests/tools/grab_screens.cpp` renders real windows to PNGs for visual inspection (sample data) [V path 2026-12-23]. `grab_screens <outdir> dup` renders only the Duplicates states.
-- Qt test binaries need `E:\sdktest\Qt6\6.12.0\msvc2022_64\bin` on PATH when run under plain ctest.
+- Qt test binaries need `E:\Tools\Frameworks\Qt\6.12.1\msvc2022_64\bin` on PATH when run under plain ctest.
 - `run.bat` reads every switch (fixed 2026-12-23, see CURRENT_STATE.md): `/nolaunch /nocommit` builds and checks without launching and never commits. `/nocommit` alone builds and launches without committing. `/nolaunch` alone still auto-commits.
 
 ## Git [V]
