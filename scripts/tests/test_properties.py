@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, TiffImagePlugin
 
 from scripts.engine.command import Context
 from scripts.engine.commands import properties as cmd
@@ -62,6 +62,18 @@ class Properties(unittest.TestCase):
         p = self.dir / "d.jpg"
         Image.new("RGB", (100, 50)).save(p, dpi=(300, 300))
         self.assertEqual(read_properties(p)["dpi"], {"x": 300.0, "y": 300.0, "source": "file header"})
+
+    def test_non_finite_dpi_is_not_available(self):
+        p = self.dir / "inf.tif"
+        ifd = TiffImagePlugin.ImageFileDirectory_v2()
+        for tag in (282, 283):  # X/YResolution stored as DOUBLE infinity
+            ifd[tag] = float("inf")
+            ifd.tagtype[tag] = 12
+        ifd[296] = 2
+        Image.new("L", (4, 4)).save(p, tiffinfo=ifd)
+        r = read_properties(p)
+        self.assertIsNone(r["dpi"])
+        json.dumps(r, allow_nan=False)  # the result line must stay valid JSON
 
     def test_exif_orientation_swaps_displayed_dimensions(self):
         p = self.dir / "o.jpg"
