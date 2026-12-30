@@ -1,8 +1,11 @@
 """Folder discovery: which files under a root look like images. No Pillow, no
-reports. Symlinked directories are not followed (avoids loops)."""
+reports. Symlinked directories are not followed. Junctions are followed, but no
+directory is listed twice and a junction back to an ancestor of the root is
+ignored, so links cannot loop."""
 from __future__ import annotations
 
 import os
+import stat
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Collection
@@ -13,6 +16,27 @@ class Discovery:
     files: list[Path] = field(default_factory=list)  # sorted, as rooted at the given root
     skipped: int = 0  # files with a non-image extension
     errors: list[str] = field(default_factory=list)  # directories/entries that could not be listed
+
+
+def _is_junction(entry: os.DirEntry) -> bool:
+    # os.path.isjunction needs Python 3.12; the reparse tag works on 3.11 too.
+    tag = getattr(entry.stat(follow_symlinks=False), "st_reparse_tag", 0)
+    return tag != 0 and tag == getattr(stat, "IO_REPARSE_TAG_MOUNT_POINT", None)
+
+
+def _identity(path: Path) -> tuple[int, int] | None:
+    """(device, file id) of the directory `path` leads to; None when unavailable."""
+    try:
+        st = os.stat(path)
+    except OSError:
+        return None
+    return (st.st_dev, st.st_ino) if st.st_ino else None
+
+
+def _leads_above(path: Path, root: Path) -> bool:
+    target = os.path.normcase(os.path.realpath(path))
+    real_root = os.path.normcase(os.path.realpath(root))
+    return real_root.startswith(os.path.join(target, ""))
 
 
 def discover(
@@ -28,9 +52,16 @@ def discover(
     result = Discovery()
     excluded = frozenset(exclude)
     pending = [root]
-    while pending:
+    junctions: list[Path] = []  # listed after real folders, so real paths win
+    visited: set[tuple[int, int]] = set()
+    while pending or junctions:
         check()
-        directory = pending.pop()
+        directory = pending.pop() if pending else junctions.pop()
+        identity = _identity(directory)
+        if identity is not None:
+            if identity in visited:
+                continue
+            visited.add(identity)
         try:
             with os.scandir(directory) as it:
                 entries = sorted(it, key=lambda e: e.name.casefold())
@@ -40,8 +71,13 @@ def discover(
         for entry in entries:
             try:
                 if entry.is_dir(follow_symlinks=False):
-                    if recursive and os.path.normcase(os.path.abspath(entry.path)) not in excluded:
-                        pending.append(Path(entry.path))
+                    if not recursive or os.path.normcase(os.path.abspath(entry.path)) in excluded:
+                        continue
+                    child = Path(entry.path)
+                    if not _is_junction(entry):
+                        pending.append(child)
+                    elif _identity(child) is not None and not _leads_above(child, root):
+                        junctions.append(child)
                 elif entry.is_file():
                     if os.path.splitext(entry.name)[1].lower() in extensions:
                         result.files.append(Path(entry.path))
