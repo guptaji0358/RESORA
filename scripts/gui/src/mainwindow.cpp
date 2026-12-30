@@ -320,6 +320,7 @@ void MainWindow::buildUi()
     connect(rail_, &PhaseRail::phaseRequested, this, [this](int p) { stack_->setCurrentIndex(p); });
     auto *open = new QShortcut(QKeySequence::Open, this);  // Ctrl+O
     connect(open, &QShortcut::activated, this, &MainWindow::importSources);
+    connect(recursive_, &QCheckBox::toggled, this, &MainWindow::syncCollections);  // Compare's list follows it
     connect(source_, &SourcePicker::selectionChanged, this, [this] {
         setNotice(QString());
         recursive_->setEnabled(!isScanning() && source_->selection().kind == ImportSelection::Folder);
@@ -521,8 +522,9 @@ void MainWindow::openInAnalytics()
     showTool(Tool::Analytics);
     if (lastScan_.isEmpty())
         return;
-    aSource_->setSelection(source_->selection());
-    aRecursive_->setChecked(recursive_->isChecked());
+    // The source that was scanned, not whatever has been imported since.
+    aSource_->setSelection(scannedSelection_);
+    aRecursive_->setChecked(scannedRecursive_);
     analytics_->showAnalytics(lastScan_);
     session_.reset();
     retryPendingCleanup();
@@ -643,6 +645,8 @@ void MainWindow::startScan()
     if (!validateInput(&request))
         return;
     analyticsJob_ = false;
+    scannedSelection_ = source_->selection();
+    scannedRecursive_ = recursive_->isChecked();
     launch(request);
 }
 

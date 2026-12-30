@@ -11,6 +11,7 @@
 
 #include "backend/dashboard/dashboardstate.h"
 #include "backend/process/scanrequest.h"
+#include "backend/workflow/importselection.h"
 #include "ui/toolrequest.h"
 
 class AppHeader;
@@ -126,6 +127,8 @@ private:
     // Application-lifetime owner of cache folders whose removal failed. Shared with every Session/dialog.
     std::shared_ptr<dashboard::CacheCleanupManager> cleanup_ = std::make_shared<dashboard::CacheCleanupManager>();
     std::shared_ptr<dashboard::Session> session_;  // opened .resora: keeps its cache alive while displayed
+    ImportSelection scannedSelection_;  // source of lastScan_
+    bool scannedRecursive_ = true;
     QJsonObject lastScan_;  // data of the last completed scan (for the Analytics hand-off)
 
     QPointer<BackendProcess> job_;
