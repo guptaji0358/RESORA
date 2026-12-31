@@ -738,6 +738,44 @@
           "reason": "Branch audit 2026-12-31."
         }
       ]
+    },
+    {
+      "review_id": "rev-20261231-220000",
+      "reviewed_at": "2026-12-31",
+      "scope": "Ported branch tests onto main",
+      "calculation_method": "equal",
+      "statistics": {
+        "total_tasks": 33,
+        "completed_count": 30,
+        "partial_count": 3,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 90.9
+      },
+      "archive_path": null,
+      "status_changes": [
+        {
+          "task_id": "TASK-024",
+          "title": "Finalizer lock tests on real file locks (branch Claude/determined-hawking-05f05b)",
+          "from_status": "partial",
+          "to_status": "completed",
+          "reason": "tst_finalizerlocks ported; 7/7 passed"
+        },
+        {
+          "task_id": "TASK-025",
+          "title": "Linked rename-window tests (branch Claude/pensive-boyd-be9e59)",
+          "from_status": "partial",
+          "to_status": "completed",
+          "reason": "Two sharing-lock tests ported to tst_exportlowdisk; 32/32 passed. The old rename-window test was not ported: main now reports that edit as a source problem and already tests it."
+        },
+        {
+          "task_id": "TASK-026",
+          "title": "Relink 'Choose Replacement' UI tests (branch Claude/practical-boyd-5b870c)",
+          "from_status": "partial",
+          "to_status": "completed",
+          "reason": "Two relink button tests ported to tst_resoraui; 20/20 passed"
+        }
+      ]
     }
   ]
 }
