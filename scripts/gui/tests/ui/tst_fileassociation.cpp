@@ -42,6 +42,24 @@ public:
         return true;
     }
 
+    bool deleteValue(const QString &rel, const QString &name) override
+    {
+        values[rel].remove(name);
+        if (values[rel].isEmpty()) values.remove(rel);
+        ++writeCount;
+        return true;
+    }
+
+    bool isKeyEmpty(const QString &rel) const override
+    {
+        if (!keys.contains(rel)) return true;
+        if (!values.value(rel).isEmpty()) return false;
+        const QString prefix = rel + QLatin1Char('\\');
+        for (const QString &k : keys)
+            if (k.startsWith(prefix)) return false;
+        return true;
+    }
+
     bool deleteTree(const QString &rel) override
     {
         const QString prefix = rel + QLatin1Char('\\');
@@ -90,6 +108,29 @@ private slots:
                  QStringLiteral("\"") + kExe + QStringLiteral("\" \"%1\""));
         QCOMPARE(reg.notifyCount, 1);
         QVERIFY(fileassoc::isRegistered(reg));
+    }
+
+    void registerNormalizesForwardSlashes()
+    {
+        const QString slashExe = QStringLiteral("D:/Apps/RESORA/ImageResolutionAnalyzer.exe");
+        FakeAssocRegistry reg;
+        QCOMPARE(fileassoc::registerAssociation(reg, slashExe, -2).status, fileassoc::Status::Registered);
+        QCOMPARE(reg.defaultValue(kProg + QStringLiteral("\\DefaultIcon")), QStringLiteral("\"%1\",-2").arg(kExe));
+        QCOMPARE(reg.defaultValue(kProg + QStringLiteral("\\shell\\open\\command")),
+                 QStringLiteral("\"%1\" \"%2\"").arg(kExe, QStringLiteral("%1")));
+    }
+
+    void registerQuotesPathWithSpaces()
+    {
+        // Install folders with spaces must stay one argument: both the icon path and the open command
+        // quote the exe, and the document placeholder is written as a literal, quoted %1.
+        const QString spaced = QStringLiteral("C:\\Program Files\\RESORA App\\ImageResolutionAnalyzer.exe");
+        FakeAssocRegistry reg;
+        QCOMPARE(fileassoc::registerAssociation(reg, spaced, -2).status, fileassoc::Status::Registered);
+        QCOMPARE(reg.defaultValue(kProg + QStringLiteral("\\DefaultIcon")),
+                 QStringLiteral("\"C:\\Program Files\\RESORA App\\ImageResolutionAnalyzer.exe\",-2"));
+        QCOMPARE(reg.defaultValue(kProg + QStringLiteral("\\shell\\open\\command")),
+                 QStringLiteral("\"C:\\Program Files\\RESORA App\\ImageResolutionAnalyzer.exe\" \"%1\""));
     }
 
     void registerIsIdempotent()
@@ -160,6 +201,22 @@ private slots:
         QVERIFY(!reg.keyExists(kProg));
     }
 
+    void unregisterKeepsOtherProgramsUnderOwnExtension()
+    {
+        // Unregister removes only RESORA's own values; another program's OpenWithProgids entry survives,
+        // and the .resora key itself stays because it is not empty.
+        FakeAssocRegistry reg;
+        QCOMPARE(fileassoc::registerAssociation(reg, kExe, -2).status, fileassoc::Status::Registered);
+        reg.setNamedValue(QStringLiteral(".resora\\OpenWithProgids"), QStringLiteral("Other.Program"), QString());
+        QCOMPARE(fileassoc::unregisterAssociation(reg).status, fileassoc::Status::Unregistered);
+        QVERIFY(reg.values.value(QStringLiteral(".resora\\OpenWithProgids")).contains(QStringLiteral("Other.Program")));
+        QVERIFY(!reg.values.value(QStringLiteral(".resora\\OpenWithProgids")).contains(kProg));
+        QVERIFY(reg.keyExists(QStringLiteral(".resora")));
+        QVERIFY(reg.defaultValue(QStringLiteral(".resora")).isEmpty());
+        QVERIFY(!reg.keyExists(kProg));
+        QVERIFY(!fileassoc::isRegistered(reg));
+    }
+
     void unregisterWhenAbsentIsNoop()
     {
         FakeAssocRegistry reg;
@@ -188,6 +245,17 @@ private slots:
         QVERIFY(!fileassoc::isRegistered(reg));
         QVERIFY(panel.statusText().contains(QStringLiteral("does not")));
         QVERIFY(reg.keys.isEmpty());
+    }
+
+    void panelIsOptInAndWritesNothingOnOpen()
+    {
+        // Opening the Settings panel only reads the registry; nothing is written until the user confirms.
+        FakeAssocRegistry reg;
+        FileAssociationPanel panel(reg, kExe, -2);
+        QCOMPARE(reg.writeCount, 0);
+        QCOMPARE(reg.notifyCount, 0);
+        QVERIFY(reg.keys.isEmpty());
+        QVERIFY(!fileassoc::isRegistered(reg));
     }
 
     void panelShowsRefusalAndWritesNothing()

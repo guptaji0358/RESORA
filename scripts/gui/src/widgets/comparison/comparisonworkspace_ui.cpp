@@ -15,6 +15,7 @@
 #include "widgets/comparison/comparisontable.h"
 #include "widgets/comparison/comparisonviewer.h"
 #include "widgets/comparison/comparisonworkspace.h"
+#include "widgets/comparison/differenceview.h"
 #include "widgets/controls/elidedlabel.h"
 #include "widgets/dialogs/framelessdialog.h"
 #include "widgets/controls/toggleswitch.h"
@@ -62,7 +63,11 @@ void ComparisonWorkspace::buildUi()
 
     auto *bar = new QHBoxLayout;
     bar->setSpacing(10);
+    differences_ = button(tr("Differences"), QString(), tr("Highlight where B differs from A"));
+    connect(differences_, &QPushButton::clicked, this,
+            [this] { DifferenceView::open(paths_[0], paths_[1], this); });
     bar->addWidget(swap_);
+    bar->addWidget(differences_);
     bar->addWidget(fit);
     bar->addWidget(actual);
     bar->addWidget(reset);
@@ -213,6 +218,7 @@ void ComparisonWorkspace::refresh()
         refreshHeader(Side(s));
     }
     swap_->setEnabled(!paths_[0].isEmpty() || !paths_[1].isEmpty());
+    differences_->setEnabled(hasBoth());
 
     if (!hasBoth())
         table_->setMessage(tr("Choose two images to compare their properties."));

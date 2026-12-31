@@ -111,6 +111,18 @@ private slots:
         QCOMPARE(vio.count(), 1);
         QVERIFY(vio[0][0].toString().contains("incomplete"));
     }
+    void largeResultLineSplitAcrossReadsIsParsed()
+    {
+        ProtocolParser p;
+        QSignalSpy res(&p, &ProtocolParser::result);
+        QSignalSpy vio(&p, &ProtocolParser::violation);
+        // A duplicate scan of ~20,000 files reports several MiB on one line.
+        const QByteArray line = "{\"v\":1,\"type\":\"result\",\"data\":\"" + QByteArray(6 * 1024 * 1024, 'x') + "\"}\n";
+        for (int i = 0; i < line.size(); i += 4096)
+            p.feed(line.mid(i, 4096));
+        QCOMPARE(vio.count(), 0);
+        QCOMPARE(res.count(), 1);
+    }
     void oversizedLineIsViolation()
     {
         ProtocolParser p;

@@ -15,6 +15,7 @@ struct DupFile
     double similarity = -1;  // -1 = not applicable (exact duplicates)
     bool anchor = false;
     int identicalCopies = 0;
+    QString verdict, transform;  // pixel check against the group's first image; empty on that image
 };
 
 struct DupGroup
@@ -59,5 +60,6 @@ namespace DuplicatesModel {
 DupResult fromJson(const QJsonObject &data);
 QString bytesText(qint64 bytes);
 QString similarityText(double percent);  // 96.9 -> "96.9%"
+QString verdictText(const QString &verdict, const QString &transform = QString());
 QString groupTitle(const DupGroup &g);   // "3 identical files" / "2 visually similar images"
 }  // namespace DuplicatesModel

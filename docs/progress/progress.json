@@ -6,34 +6,39 @@
     "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory"
   },
   "review": {
-    "review_id": "rev-20261227-autonoma-2",
-    "reviewed_at": "2026-12-27T19:20:00+05:30",
+    "review_id": "rev-20261231-203500",
+    "reviewed_at": "2026-12-31T20:35:00+05:30",
     "history_mode": "preserve",
-    "dashboard_complexity": "standard",
+    "dashboard_complexity": "detailed",
     "theme": "auto",
     "interaction_mode": "skipped_defaults",
     "assumptions": [
-      "Preserved prior progcheck settings: equal weighting, standard complexity, preserve history",
-      "Executed via autonoma + sub-agent-creator across lias-stage5-6-and-phase7, Claude/realvolume-export-tests, and backup/second-launch-fix-847df79",
-      "2026-12-27 targeted update: TASK-018..023,029 re-checked against code and memory; no tests run; progress.html not regenerated"
+      "Targeted update for TASK-031 only; settings reused from the previous review.",
+      "Other tasks are carried over unchanged."
     ],
     "limitations": [
-      "Remaining 5 tasks and 1 needs-verification task are unimplemented, unverified or known defects (see Remaining and Needs Verification). Static evidence only in this update; no tests were run."
+      "TASK-031: tried on AI-made wallpapers, not camera photos; the order fix is in bcfaaca.",
+      "Visually-the-same can miss very small changes; very small or plain crops and mirrored crops can be missed.",
+      "Not a full review: the other 29 tasks and other branches are carried from earlier reviews.",
+      "TASK-018 real-hardware cases remain untested (user decision).",
+      "TASK-024, TASK-027 and TASK-028 count as completed on other branches not merged into the checked-out branch."
     ]
   },
   "calculation": {
     "method": "equal",
-    "verified_completion_pct": 86.2,
+    "verified_completion_pct": 100.0,
     "estimated_progress_pct": null,
     "needs_verification_pct": 0.0,
-    "remaining_pct": 13.8,
+    "partial_pct": 0.0,
+    "remaining_pct": 0.0,
     "weights_source": "none",
-    "notes": "Equal task weighting. Needs-verification tasks are not counted as completed."
+    "notes": "Equal task weighting."
   },
   "statistics": {
-    "total_tasks": 29,
-    "completed_count": 25,
-    "remaining_count": 4,
+    "total_tasks": 31,
+    "completed_count": 31,
+    "partial_count": 0,
+    "remaining_count": 0,
     "needs_verification_count": 0,
     "categories": [
       {
@@ -78,8 +83,8 @@
       },
       {
         "name": "Duplicates",
-        "total": 2,
-        "completed": 2,
+        "total": 4,
+        "completed": 4,
         "remaining": 0,
         "needs_verification": 0,
         "verified_completion_pct": 100.0
@@ -95,18 +100,20 @@
       {
         "name": ".resora",
         "total": 16,
-        "completed": 13,
-        "remaining": 3,
+        "completed": 16,
+        "partial": 0,
+        "remaining": 0,
         "needs_verification": 0,
-        "verified_completion_pct": 81.2
+        "verified_completion_pct": 100.0
       },
       {
         "name": "App",
         "total": 2,
-        "completed": 1,
-        "remaining": 1,
+        "completed": 2,
+        "partial": 0,
+        "remaining": 0,
         "needs_verification": 0,
-        "verified_completion_pct": 50.0
+        "verified_completion_pct": 100.0
       }
     ]
   },
@@ -595,7 +602,7 @@
       "id": "TASK-018",
       "title": ".resora Phase 7: reliability and compatibility",
       "description": "Low-disk, cache and reliability work.",
-      "status": "remaining",
+      "status": "completed",
       "category": ".resora",
       "branch": "lias-stage5-6-and-phase7",
       "weight": null,
@@ -604,48 +611,133 @@
           "type": "doc",
           "location": ".claude/memory/CURRENT_STATE.md",
           "detail": "2026-11-12 Phase 7 entries; 2026-12-23 'Phase 7 still IN PROGRESS'"
+        },
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/resora/tst_resorainterrupt.cpp",
+          "detail": "Locked files, killed export/open and cache sweep (software simulation): 51 passed, 20 further runs clean (commit 34e6b30)."
+        },
+        {
+          "type": "code",
+          "location": "scripts/gui/src/resora/destinationfinalizer.cpp",
+          "detail": "Flush open retried on transient locks; leftover temp file named in the error; JobBase busy-flag race fixed (commit 34e6b30)."
+        },
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/resora/tst_linkedexport.cpp",
+          "detail": "16/16 with two new cases (commit 3c163b5)."
+        },
+        {
+          "type": "runtime",
+          "location": "\\\\localhost\\C$ (loopback SMB)",
+          "detail": "2026-12-29 harness: 101 checks, 95 passed, 6 real failures before the fixes; harness not re-run after them."
+        },
+        {
+          "type": "code",
+          "location": "scripts/gui/src/resora",
+          "detail": "Four network-path export fixes (commit 3c163b5)."
+        },
+        {
+          "type": "code",
+          "location": "scripts/gui/src/resora",
+          "detail": "Accurate lost-share errors; leftover temp files named; failed backup removal reported (commit 6b9ed3d)."
+        },
+        {
+          "type": "test",
+          "location": "out/build (ctest)",
+          "detail": "25/25 passed after the fixes; three new cases in tst_bundledexport."
+        },
+        {
+          "type": "runtime",
+          "location": "\\\\localhost loopback SMB",
+          "detail": "227/227 checks before the fixes; 107/107 forced mapped-drive disconnect checks re-run after them. Not a real network drop."
+        },
+        {
+          "type": "runtime",
+          "location": "Microsoft Defender soak",
+          "detail": "4000 exports and 2000 opens, 0 failures or leftovers. Defender only."
+        },
+        {
+          "type": "code",
+          "location": "scripts/gui/src/resora/exportcommon.cpp",
+          "detail": "The next export to the same destination names leftover .tmp files without changing them; two write-failure messages tidied (commit 3701a5f)."
+        },
+        {
+          "type": "runtime",
+          "location": "256 MiB NTFS and exFAT virtual disks (tst_exportrealvolume)",
+          "detail": "Full-volume modes passed; force-detach during export and open 14/14 per file system, previous export unchanged (run before the message fixes; test code commit 09acc0a)."
+        },
+        {
+          "type": "test",
+          "location": "run.bat /nolaunch /nocommit",
+          "detail": "Clean build with Qt 6.12.1 MSVC: ctest 25/25 and Python tests passed (commit 4ae275f); real-volume cases skip without a virtual disk."
+        },
+        {
+          "type": "doc",
+          "location": ".claude/memory/manual-tests/phase7-hardware-checklist.md",
+          "detail": "Six hardware cases written, none run (commit 7576506)."
         }
       ],
       "verification": {
-        "verified": false,
-        "method": "static_inspection",
-        "detail": "Phase 7 in progress. Network shares, removable drives, real full disk and power loss require hardware you must provide; not testable here.",
-        "what_needs_checking": null
+        "verified": true,
+        "method": "test_run",
+        "detail": "Localhost share and disconnect checks, a Defender soak and virtual-disk full-volume and force-detach tests passed. Known limit (accepted): killing RESORA during an overwrite can leave no file at the destination; both versions remain as .tmp files. Leftover temp files are reported at the next export to the same destination, never removed. Closed by user decision: The user chose not to run the real-hardware cases (cannot provide the hardware as a solo developer); they are out of scope and remain UNTESTED. Checklist kept in .claude/memory/manual-tests/phase7-hardware-checklist.md.",
+        "what_needs_checking": ""
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261227-autonoma-2"
+      "last_updated_review_id": "rev-20261230-192648"
     },
     {
       "id": "TASK-019",
       "title": "Phase 7 file association registry entry",
       "description": "Register .resora file association.",
-      "status": "remaining",
+      "status": "completed",
       "category": ".resora",
       "branch": "lias-stage5-6-and-phase7",
       "weight": null,
       "evidence": [
         {
-          "type": "doc",
-          "location": ".claude/memory/CURRENT_STATE.md",
-          "detail": "2026-12-23 file association implemented; registry write not performed"
+          "type": "test",
+          "location": "scripts/gui/tests/ui/tst_fileassociation.cpp",
+          "detail": "tst_fileassociation 18/18 passed on 2026-12-28 with the separator fix (committed later as 749e0af)."
+        },
+        {
+          "type": "runtime",
+          "location": "HKCU\\Software\\Classes\\.resora",
+          "detail": "Earlier 2026-12-28 session reported an end-to-end HKCU write and ShellExecute launch; both keys were absent on 2026-12-29 (reg query exit 1). Not counted as current evidence."
+        },
+        {
+          "type": "runtime",
+          "location": "HKCU\\Software\\Classes\\.resora",
+          "detail": "2026-12-29: user ran the Settings opt-in in their own RESORA window; checked from the user's terminal, HKCU\\Software\\Classes\\.resora -> RESORA.resoraFile.1. User reports a .resora file opens RESORA."
+        },
+        {
+          "type": "code",
+          "location": "scripts/gui/src/fileassoc/fileassociation.cpp",
+          "detail": "Native-separator fix committed as 749e0af."
+        },
+        {
+          "type": "runtime",
+          "location": "HKCU\\Software\\Classes",
+          "detail": "2026-12-29: Settings 'Remove association' run by UI Automation (agy, user-approved); both RESORA HKCU keys re-queried as absent. agy's before/after export showed no other association change (one Explorer BagMRU reorder)."
         }
       ],
       "verification": {
-        "verified": false,
-        "method": "static_inspection",
-        "detail": "Per-user HKCU code implemented; tst_fileassociation passes with a fake registry. Real registry write needs your explicit permission (modifies the user's registry); not done.",
-        "what_needs_checking": null
+        "verified": true,
+        "method": "runtime",
+        "detail": "2026-12-29: Settings 'Remove association' run by UI Automation (agy, user-approved); both RESORA HKCU keys re-queried as absent. agy's before/after export showed no other association change (one Explorer BagMRU reorder).",
+        "what_needs_checking": ""
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261227-autonoma-2"
+      "last_updated_review_id": "rev-20261229-220941"
     },
     {
       "id": "TASK-020",
       "title": "Linked export: source edit during rename window",
       "description": "A source edited during rename can still be published.",
-      "status": "remaining",
+      "status": "completed",
       "category": ".resora",
       "branch": "lias-stage5-6-and-phase7",
       "weight": null,
@@ -657,14 +749,14 @@
         }
       ],
       "verification": {
-        "verified": false,
-        "method": "static_inspection",
-        "detail": "Known defect, deliberately recorded rather than fixed (2026-12-24 decision). Fixing it is a product change to linkedexport.cpp; needs your go-ahead.",
+        "verified": true,
+        "method": "automated_test",
+        "detail": "Fixed in 00d2257 (refuse linked publish when a source changes before the swap; regression test in tst_linkedexport). Full ctest 24/24 on the combined branch, 2026-12-27. Real-volume rename timing not tested.",
         "what_needs_checking": null
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261227-autonoma-2"
+      "last_updated_review_id": "rev-20261227-autonoma-3"
     },
     {
       "id": "TASK-021",
@@ -729,8 +821,8 @@
     {
       "id": "TASK-023",
       "title": "Single-instance guard",
-      "description": "PR #10 adds it.",
-      "status": "remaining",
+      "description": "Single-instance guard: a second launch forwards its .resora or activate request to the running window.",
+      "status": "completed",
       "category": "App",
       "branch": "lias-stage5-6-and-phase7",
       "weight": null,
@@ -738,23 +830,43 @@
         {
           "type": "code",
           "location": "scripts/gui/src/singleinstance/instanceserver.cpp",
-          "detail": "QLocalServer forwarding"
+          "detail": "Server writes the acknowledgement before disconnecting (commit 29f4cdd)"
         },
         {
-          "type": "doc",
-          "location": ".claude/memory/CURRENT_STATE.md",
-          "detail": "2026-12-24 single-instance handoff"
+          "type": "code",
+          "location": "scripts/gui/src/singleinstance/instanceclient.cpp",
+          "detail": "Client reports Forwarded only after reading the acknowledgement (commit 29f4cdd)"
+        },
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/ui/tst_singleinstance.cpp",
+          "detail": "13/13 passed; new test serverWithoutAcknowledgementIsNotForwarded was red before the fix and green after; full ctest 24/24 on 2026-12-28"
+        },
+        {
+          "type": "runtime",
+          "location": "scratchpad/repro",
+          "detail": "Standalone repro: 4 failures in 1500 handshakes without the acknowledgement; 0 in 4000 with it"
+        },
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/ui/tst_singleinstance.cpp",
+          "detail": "QThread client change committed as 85c791e. 2026-12-29: 380 further plain runs, 0 failures."
+        },
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/ui/tst_singleinstance.cpp",
+          "detail": "Cause: test race in missingFileIsForwardedButIgnored (fixed wait, then a blocking join), reproduced on the MSVC build; fixed in b751633; 100/100 repeat runs exit 0. That the old MinGW exit-1 was the same race is inference."
         }
       ],
       "verification": {
-        "verified": false,
-        "method": "static_inspection",
-        "detail": "Forwarding code in scripts/gui/src/singleinstance/. Test fix: senderIsAcknowledged joins the client thread before asserting. Still flaky under load: 1/30 failed on unresponsiveReceiverFallsBackWithinTimeout (wall-clock bound 3000 ms, elapsed over); 1 earlier run segfaulted in the same ack test before the fix. Not resolved.",
-        "what_needs_checking": null
+        "verified": true,
+        "method": "test_run",
+        "detail": "Cause: test race in missingFileIsForwardedButIgnored (fixed wait, then a blocking join), reproduced on the MSVC build; fixed in b751633; 100/100 repeat runs exit 0. That the old MinGW exit-1 was the same race is inference.",
+        "what_needs_checking": ""
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261227-autonoma-2"
+      "last_updated_review_id": "rev-20261229-220941"
     },
     {
       "id": "TASK-024",
@@ -774,12 +886,12 @@
       "verification": {
         "verified": true,
         "method": "test_run",
-        "detail": "Branch Claude/determined-hawking-05f05b (6e76920) in isolated worktree: ctest -R tst_finalizerlocks 1/1 passed (3.22s); tst_finalizerlocks.exe 7/7 passed (exit 0).",
+        "detail": "Branch Claude/determined-hawking-05f05b (6e76920) in isolated worktree: ctest -R tst_finalizerlocks 1/1 passed (3.22s); tst_finalizerlocks.exe 7/7 passed (exit 0). Not merged into lias-stage5-6-and-phase7 (checked 2026-12-29).",
         "what_needs_checking": null
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261227-175850"
+      "last_updated_review_id": "rev-20261229-203056"
     },
     {
       "id": "TASK-025",
@@ -849,12 +961,12 @@
       "verification": {
         "verified": true,
         "method": "test_run",
-        "detail": "Re-ran from elevated PowerShell on 128 MiB NTFS VHD: 9/9 passed, 0 failed.",
+        "detail": "Re-ran from elevated PowerShell on 128 MiB NTFS VHD: 9/9 passed, 0 failed. Not merged into lias-stage5-6-and-phase7 (checked 2026-12-29).",
         "what_needs_checking": null
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261227-192000"
+      "last_updated_review_id": "rev-20261229-203056"
     },
     {
       "id": "TASK-028",
@@ -879,12 +991,12 @@
       "verification": {
         "verified": true,
         "method": "runtime_observation",
-        "detail": "Live second-launch and third-launch .resora handoff verified on backup/second-launch-fix-847df79.",
+        "detail": "Live second-launch and third-launch .resora handoff verified on backup/second-launch-fix-847df79. Not merged into lias-stage5-6-and-phase7 (checked 2026-12-29).",
         "what_needs_checking": null
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261227-192000"
+      "last_updated_review_id": "rev-20261229-203056"
     },
     {
       "id": "TASK-029",
@@ -910,26 +1022,107 @@
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
       "last_updated_review_id": "rev-20261227-autonoma-2"
+    },
+    {
+      "id": "TASK-030",
+      "title": "Visual duplicate verification engine",
+      "description": "Pixel check of look-alikes (pixel-identical, visually the same, similar only); rotated, mirrored, cropped and edited copies; `difference` command.",
+      "status": "completed",
+      "category": "Duplicates",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "code",
+          "location": "scripts/engine/duplicates/verify.py, features.py, cropped.py",
+          "detail": "committed in 95c026b"
+        },
+        {
+          "type": "test",
+          "location": "scripts/tests/test_visual_verify.py, test_cropped.py",
+          "detail": "147 engine tests passed on the committed code"
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "method": "test_run",
+        "detail": "147 engine tests OK. Tested on generated images only.",
+        "what_needs_checking": null
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261230-234208",
+      "last_updated_review_id": "rev-20261230-234208"
+    },
+    {
+      "id": "TASK-031",
+      "title": "Match verdicts and difference view on screen",
+      "description": "Verdict labels in Duplicate Finder, Differences button there and in Compare; match quality on real photos.",
+      "status": "completed",
+      "category": "Duplicates",
+      "branch": "lias-stage5-6-and-phase7",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "code",
+          "location": "scripts/gui/src/widgets/comparison/differenceview.cpp",
+          "detail": "committed in 437bd7e"
+        },
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/features/tst_duplicates.cpp",
+          "detail": "ctest 25/25 passed"
+        },
+        {
+          "type": "runtime",
+          "location": "grab_screens renders",
+          "detail": "Duplicates list, Compare button and difference view inspected on generated images"
+        },
+        {
+          "type": "runtime",
+          "location": "RESORA app (run.bat /nocommit)",
+          "detail": "Both Itachi orders show \"Looks similar only\" in list, Duplicates dialog and Compare dialog"
+        },
+        {
+          "type": "test",
+          "location": "scripts/tests/test_cropped.py",
+          "detail": "148 engine tests passed with the order fix (bcfaaca)"
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "method": "manual_check",
+        "detail": "On-screen check on 40 wallpaper images (32 copies plus 8 altered): verdicts and Differences from Duplicate Finder and Compare. Found a verdict that depended on file order, fixed it (bcfaaca) and rechecked. Camera photos not tried.",
+        "what_needs_checking": null
+      },
+      "dependencies": [
+        {
+          "task_id": "TASK-030",
+          "reason": "Shows the engine's verdicts"
+        }
+      ],
+      "first_seen_review_id": "rev-20261230-234208",
+      "last_updated_review_id": "rev-20261231-203500"
     }
   ],
   "branches": [
     {
       "name": "lias-stage5-6-and-phase7",
       "ref_type": "local",
-      "commit_sha": "fc60fee",
+      "commit_sha": "d03c96a",
       "is_default": false,
       "synced_refs": [
         "origin/lias-stage5-6-and-phase7"
       ],
       "statistics": {
-        "total_tasks": 0,
-        "completed_count": 0,
+        "total_tasks": 31,
+        "completed_count": 31,
+        "partial_count": 0,
         "remaining_count": 0,
         "needs_verification_count": 0,
-        "verified_completion_pct": 0.0
+        "verified_completion_pct": 100.0
       },
       "tasks": [],
-      "summary": "Checked-out branch. Holds all the reviewed work: tasks 1-23 plus the code tasks."
+      "summary": "Checked-out branch, 38 commits ahead of its origin branch (not pushed). Includes visual duplicate verification."
     },
     {
       "name": "main",
@@ -950,7 +1143,7 @@
     {
       "name": "origin/main",
       "ref_type": "remote",
-      "commit_sha": "90a0193",
+      "commit_sha": "9a34de3",
       "is_default": false,
       "synced_refs": [
         "main"
@@ -963,7 +1156,7 @@
         "verified_completion_pct": 0.0
       },
       "tasks": [],
-      "summary": "Has one commit not in lias (PR #12). Not classified beyond that."
+      "summary": "Has 4 commits not in lias (PR #12 and #13 merges and memory notes); the file difference is CURRENT_STATE.md and implement.md only."
     },
     {
       "name": "Claude/* and resora-phase7-docs (about 20 branches)",
@@ -1092,6 +1285,54 @@
       },
       "tasks": [],
       "summary": "Docs-only commits not in lias (memory/status notes). No code changes."
+    },
+    {
+      "name": "Claude/inspiring-herschel-83c8e5",
+      "ref_type": "local",
+      "commit_sha": "8a8c6fa",
+      "is_default": false,
+      "synced_refs": [],
+      "statistics": {
+        "total_tasks": 0,
+        "completed_count": 0,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 0.0
+      },
+      "tasks": [],
+      "summary": "4f13a88 (restore single-instance) has no equivalent commit here; it conflicts with existing code and was not merged."
+    },
+    {
+      "name": "Claude/suspicious-wing-9acc0f",
+      "ref_type": "local",
+      "commit_sha": "af2cf91",
+      "is_default": false,
+      "synced_refs": [],
+      "statistics": {
+        "total_tasks": 0,
+        "completed_count": 0,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 0.0
+      },
+      "tasks": [],
+      "summary": "Some commits are already applied here; the rest have no patch-equivalent and were not re-reviewed."
+    },
+    {
+      "name": "Claude/confident-davinci-f651e7",
+      "ref_type": "local",
+      "commit_sha": "30a9838",
+      "is_default": false,
+      "synced_refs": [],
+      "statistics": {
+        "total_tasks": 0,
+        "completed_count": 0,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 0.0
+      },
+      "tasks": [],
+      "summary": "Its one commit is already applied here (patch-equivalent)."
     }
   ]
 }

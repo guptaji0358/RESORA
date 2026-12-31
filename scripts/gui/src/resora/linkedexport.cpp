@@ -3,6 +3,7 @@
 #include "resora/destinationfinalizer.h"
 #include "resora/exportinternal.h"
 #include "resora/exportcommon.h"
+#include "resora/importinternal.h"
 #include "resora/resorareader.h"
 #include "resora/resorawriter.h"
 
@@ -54,8 +55,10 @@ LinkedExportResult exportLinked(const LinkedExportInput &in, const QString &targ
 
 namespace detail {
 
-LinkedExportResult exportLinkedWith(const LinkedExportInput &in, const QString &targetPath, const ExportProgressFn &progress,
-                                    const ExportSeams &seams)
+namespace {
+
+LinkedExportResult runLinked(const LinkedExportInput &in, const QString &targetPath, const ExportProgressFn &progress,
+                             const ExportSeams &seams)
 {
     if (targetPath.isEmpty())
         return fail(ExportError::InvalidInput, QStringLiteral("No destination path"));
@@ -118,6 +121,13 @@ LinkedExportResult exportLinkedWith(const LinkedExportInput &in, const QString &
             res.issues.append({i, im.sourcePath, SourceIssue::Unreadable, QStringLiteral("Not a regular file")});
             continue;
         }
+        // Opening refuses network paths, so such a reference is only usable via the document-relative path.
+        if (!detail::isLocalAbsolutePath(abs[i])
+            && !(in.relativeBase == RelativeBase::Document && !relativeInside(base, abs[i]).isEmpty())) {
+            res.issues.append({i, im.sourcePath, SourceIssue::Unreadable,
+                               QStringLiteral("A linked dashboard cannot reference network files; use Bundled export")});
+            continue;
+        }
         srcs[i].mtimeMs = fi.lastModified().toMSecsSinceEpoch();
         QString why;
         bool cancelled = false;
@@ -147,6 +157,8 @@ LinkedExportResult exportLinkedWith(const LinkedExportInput &in, const QString &
         res.message = QStringLiteral("%1 referenced image(s) cannot be exported").arg(res.issues.size());
         return res;
     }
+    if (detail::isSourceContent(targetPath, srcs))
+        return fail(ExportError::InvalidInput, QStringLiteral("The destination is one of the source images"));
 
     // ---- 2. duplicate file names (safe: identity never depends on the name) ----
     QHash<QString, QList<int>> byName;
@@ -247,7 +259,7 @@ LinkedExportResult exportLinkedWith(const LinkedExportInput &in, const QString &
             return fail(ExportError::Cancelled, QStringLiteral("Export cancelled"));
         if (wr.error == Error::OutOfSpace)
             return fail(ExportError::InsufficientStorage, wr.message);
-        return fail(ExportError::WriteFailed, wr.message);
+        return fail(ExportError::WriteFailed, wr.message + detail::leftoverNote(tmp));
     }
     if (seams.afterWrite)
         seams.afterWrite(tmp);
@@ -263,7 +275,8 @@ LinkedExportResult exportLinkedWith(const LinkedExportInput &in, const QString &
         if (!o.ok()) {
             rd.close();
             cleanup();
-            return fail(ExportError::VerifyFailed, QStringLiteral("Verification failed: ") + o.message);
+            return fail(ExportError::VerifyFailed,
+                        QStringLiteral("Verification failed: ") + o.message + detail::leftoverNote(tmp));
         }
         int thumbs = 0;
         for (const LinkedImage &im : in.images)
@@ -278,6 +291,9 @@ LinkedExportResult exportLinkedWith(const LinkedExportInput &in, const QString &
             return fail(ExportError::VerifyFailed, QStringLiteral("Verification failed: unexpected resource set"));
         }
     }
+    if (seams.beforeFinalize)
+        seams.beforeFinalize(tmp);
+    // ---- 6b. source identity re-check, run immediately before the swap ----
     // Source identity re-check: size + mtime first (cheap), then re-read and rehash EVERY source and compare
     // size + SHA-256 with the step-1 values (catches same-size edits with a restored mtime). Progress is
     // reported by bytes in the Verifying window (never backwards, never 100% before finalization).
@@ -288,9 +304,18 @@ LinkedExportResult exportLinkedWith(const LinkedExportInput &in, const QString &
         res.message = QStringLiteral("A referenced image changed during the export");
         return res;
     };
+    const auto unreachable = [&](int i, const QString &why) {
+        changed(i, why);
+        res.issues.last().kind = QFileInfo(in.images[i].sourcePath).isFile() ? SourceIssue::Unreadable : SourceIssue::Missing;
+        res.message = QStringLiteral("A referenced image could not be read during the export");
+        return res;
+    };
     for (int i = 0; i < in.images.size(); ++i)
-        if (!detail::sameSource(in.images[i].sourcePath, srcs[i]))
+        if (!detail::sameSource(in.images[i].sourcePath, srcs[i])) {
+            if (!QFileInfo(in.images[i].sourcePath).isFile())
+                return unreachable(i, QStringLiteral("Source can no longer be reached (moved, deleted or disconnected)"));
             return changed(i, QStringLiteral("Source changed while exporting"));
+        }
     quint64 reDone = 0;
     for (int i = 0; i < in.images.size(); ++i) {
         detail::Source again;
@@ -309,7 +334,7 @@ LinkedExportResult exportLinkedWith(const LinkedExportInput &in, const QString &
             return fail(ExportError::Cancelled, QStringLiteral("Export cancelled"));
         }
         if (!ok)
-            return changed(i, QStringLiteral("Source can no longer be read: ") + why);
+            return unreachable(i, QStringLiteral("Source can no longer be read: ") + why);
         if (again.size != srcs[i].size || again.sha != srcs[i].sha)
             return changed(i, QStringLiteral("Content changed while exporting"));
     }
@@ -318,14 +343,18 @@ LinkedExportResult exportLinkedWith(const LinkedExportInput &in, const QString &
     report(ExportProgress::Finalizing, 0, 0, -1);
     const FinalizeResult fin = seams.finalize ? seams.finalize(tmp, targetPath) : finalizeDestination(tmp, targetPath);
     if (!fin.ok()) {
-        if (!fin.keepTemp)
+        QString message = fin.message;
+        if (!fin.keepTemp) {  // uncertain state: the temp may be the only valid copy, never delete it
             cleanup();
-        return fail(ExportError::FinalizeFailed, fin.message);
+            message += detail::leftoverNote(tmp);  // still held or unreachable: name it so it can be removed by hand
+        }
+        return fail(ExportError::FinalizeFailed, message);
     }
     // Post-publish re-check: a source edited after the final rehash but before the rename is caught here.
     // The destination is already in place and is deliberately NOT removed (the previous file cannot be
     // restored safely), so it is reported as a failure and must not be trusted.
     res.fileBytes = quint64(QFileInfo(targetPath).size());
+    res.message = fin.message;  // warning only
     for (int i = 0; i < in.images.size(); ++i) {
         detail::Source after;
         QString why;
@@ -340,6 +369,20 @@ LinkedExportResult exportLinkedWith(const LinkedExportInput &in, const QString &
         return res;
     }
     report(ExportProgress::Done, 0, 0, -1);
+    return res;
+}
+
+}  // namespace
+
+LinkedExportResult exportLinkedWith(const LinkedExportInput &in, const QString &targetPath, const ExportProgressFn &progress,
+                                    const ExportSeams &seams)
+{
+    // Listed before anything is written, so this export's own files are never reported.
+    const QStringList earlier = exportLeftovers(targetPath);
+    LinkedExportResult res = runLinked(in, targetPath, progress, seams);
+    const QString note = earlierLeftoverNote(targetPath, earlier);
+    if (!note.isEmpty())
+        res.message += (res.message.isEmpty() ? QString() : QStringLiteral("\n")) + note;
     return res;
 }
 

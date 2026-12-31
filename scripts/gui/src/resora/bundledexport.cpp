@@ -44,8 +44,10 @@ ExportResult exportBundled(const BundledExportInput &in, const QString &targetPa
 
 namespace detail {
 
-ExportResult exportBundledWith(const BundledExportInput &in, const QString &targetPath, const ExportProgressFn &progress,
-                               const ExportSeams &seams)
+namespace {
+
+ExportResult runBundled(const BundledExportInput &in, const QString &targetPath, const ExportProgressFn &progress,
+                        const ExportSeams &seams)
 {
     if (targetPath.isEmpty())
         return fail(ExportError::InvalidInput, QStringLiteral("No destination path"));
@@ -114,6 +116,8 @@ ExportResult exportBundledWith(const BundledExportInput &in, const QString &targ
         res.message = QStringLiteral("%1 source image(s) cannot be packaged").arg(res.issues.size());
         return res;
     }
+    if (detail::isSourceContent(targetPath, srcs))
+        return fail(ExportError::InvalidInput, QStringLiteral("The destination is one of the source images"));
 
     // ---- 2. build the container description ----
     res.documentId = QUuid::createUuid().toString(QUuid::Id128);
@@ -197,7 +201,7 @@ ExportResult exportBundledWith(const BundledExportInput &in, const QString &targ
             }
             return fail(ExportError::InsufficientStorage, wr.message);
         }
-        return fail(ExportError::WriteFailed, wr.message);
+        return fail(ExportError::WriteFailed, wr.message + detail::leftoverNote(tmp));
     }
     if (seams.afterWrite)
         seams.afterWrite(tmp);
@@ -213,7 +217,8 @@ ExportResult exportBundledWith(const BundledExportInput &in, const QString &targ
         if (!o.ok()) {
             rd.close();
             cleanup();
-            return fail(ExportError::VerifyFailed, QStringLiteral("Verification failed: ") + o.message);
+            return fail(ExportError::VerifyFailed,
+                        QStringLiteral("Verification failed: ") + o.message + detail::leftoverNote(tmp));
         }
         const int expected = 6 + in.images.size() + [&] { int n = 0; for (const ExportImage &im : in.images) n += im.thumbnail.isEmpty() ? 0 : 1; return n; }();
         bool good = rd.resources().size() == expected;
@@ -239,9 +244,13 @@ ExportResult exportBundledWith(const BundledExportInput &in, const QString &targ
     for (int i = 0; i < in.images.size(); ++i)
         if (!sameSource(in.images[i].sourcePath, srcs[i])) {
             cleanup();
-            res.issues.append({i, in.images[i].sourcePath, SourceIssue::Changed, QStringLiteral("Source changed while exporting")});
+            const bool gone = !QFileInfo(in.images[i].sourcePath).isFile();
+            res.issues.append({i, in.images[i].sourcePath, gone ? SourceIssue::Missing : SourceIssue::Changed,
+                               gone ? QStringLiteral("Source can no longer be reached (moved, deleted or disconnected)")
+                                    : QStringLiteral("Source changed while exporting")});
             res.error = ExportError::SourceProblem;
-            res.message = QStringLiteral("A source image changed during the export");
+            res.message = gone ? QStringLiteral("A source image could not be reached during the export")
+                               : QStringLiteral("A source image changed during the export");
             return res;
         }
 
@@ -250,12 +259,30 @@ ExportResult exportBundledWith(const BundledExportInput &in, const QString &targ
     const FinalizeResult fin = seams.finalize ? seams.finalize(tmp, targetPath)
                                               : finalizeDestination(tmp, targetPath);  // see destinationfinalizer.h
     if (!fin.ok()) {
-        if (!fin.keepTemp)  // uncertain state: the temp may be the only valid copy, never delete it
+        QString message = fin.message;
+        if (!fin.keepTemp) {  // uncertain state: the temp may be the only valid copy, never delete it
             cleanup();
-        return fail(ExportError::FinalizeFailed, fin.message);
+            message += detail::leftoverNote(tmp);  // still held or unreachable: name it so it can be removed by hand
+        }
+        return fail(ExportError::FinalizeFailed, message);
     }
     res.fileBytes = quint64(QFileInfo(targetPath).size());
+    res.message = fin.message;  // warning only
     report(ExportProgress::Done, 0, 0, -1);  // 100% only now that the file is in place
+    return res;
+}
+
+}  // namespace
+
+ExportResult exportBundledWith(const BundledExportInput &in, const QString &targetPath, const ExportProgressFn &progress,
+                               const ExportSeams &seams)
+{
+    // Listed before anything is written, so this export's own files are never reported.
+    const QStringList earlier = exportLeftovers(targetPath);
+    ExportResult res = runBundled(in, targetPath, progress, seams);
+    const QString note = earlierLeftoverNote(targetPath, earlier);
+    if (!note.isEmpty())
+        res.message += (res.message.isEmpty() ? QString() : QStringLiteral("\n")) + note;
     return res;
 }
 

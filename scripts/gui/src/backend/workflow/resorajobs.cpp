@@ -27,11 +27,13 @@ bool JobBase::launch(std::function<void()> work, std::function<void()> deliver)
     }
     QThreadPool::globalInstance()->start([this, work = std::move(work), deliver = std::move(deliver)]() mutable {
         work();
+        // Held across post(): a job started by the finished handler blocks in launch() until this
+        // worker has cleared the flag, so it cannot overwrite the new job's workerBusy_.
+        QMutexLocker lock(&mutex_);
         post([this, deliver = std::move(deliver)] {
             running_ = false;  // GUI thread: a new job may start from inside the finished handler
             deliver();
         });
-        QMutexLocker lock(&mutex_);
         workerBusy_ = false;
         idle_.wakeAll();
     });
@@ -69,7 +71,7 @@ bool ExportJob::start(const dashboard::State &state, Mode mode, const QString &d
                 r = dashboard::exportLinked(state, dest, appVersion, resora::RelativeBase::None, QString(), cb);
             o.ok = r.ok();
             o.cancelled = r.error == resora::ExportError::Cancelled;
-            o.message = o.ok ? QString() : (o.cancelled ? tr("Export cancelled. No file was written.") : describe(r));
+            o.message = o.ok ? r.message : (o.cancelled ? tr("Export cancelled. No file was written.") : describe(r));
             o.images = r.imageCount;
             o.fileBytes = r.fileBytes;
             result_ = o;

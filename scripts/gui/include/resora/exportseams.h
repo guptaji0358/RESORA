@@ -34,6 +34,9 @@ struct ExportSeams
     quint32 writeFaultCode = 0;
     // Called once the temporary file is complete and before it is verified (tests may damage it).
     std::function<void(const QString &tmp)> afterWrite;
+    // Called after verification of the temporary file and right before the final source re-check and the
+    // swap (tests may modify a source here to simulate an edit in the publish window).
+    std::function<void(const QString &tmp)> beforeFinalize;
     // Destination swap. Default: finalizeDestination.
     std::function<FinalizeResult(const QString &tmp, const QString &target)> finalize;
 };

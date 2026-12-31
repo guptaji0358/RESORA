@@ -29,7 +29,7 @@ Phase 3 status: COMPLETED (approved by the user; confirmed in the Phase 5 final-
 Phase 4 status: COMPLETED (approved by the user 2026-11-08, stated at the start of the Phase 5 request).
 Phase 5 status: COMPLETED (approved by the user; stated at the start of the Phase 6 request, 2026-11-09).
 Phase 6 status: COMPLETED (approved by the user; stated at the start of the Phase 7 request, 2026-11-10).
-Phase 7 status: IN PROGRESS (started 2026-11-10).
+Phase 7 status: COMPLETED (closed by user 2026-12-30; real-hardware cases waived, untested).
 
 ---
 
@@ -223,7 +223,7 @@ A phase is complete only when: (1) its scope is implemented and nothing from lat
 | Phase 4: Import and Opening Engine | COMPLETED (approved by the user 2026-11-08) |
 | Phase 5: Dashboard Integration | COMPLETED (approved by the user 2026-11-09) |
 | Phase 6: Export/Import UI | COMPLETED (approved by the user 2026-11-10) |
-| Phase 7: Compatibility and Reliability | IN PROGRESS (started 2026-11-10) |
+| Phase 7: Compatibility and Reliability | COMPLETED (closed by user 2026-12-30; real-hardware cases waived, untested) |
 
 ### Confirmed repository facts used (inspected 2026-11-08)
 - `AnalyticsData` / `AnalyticsModel::fromJson` (`gui/include/backend/analyticsmodel.h`): Qt-Core struct parsed from the engine's `analytics` object. `DashboardModel` (`dashboardmodel.h`) turns it into `ChartItem` lists; `AnalyticsPanel` / `AnalyticsDashboard` render it. Analytics results are not persisted anywhere today.
@@ -381,3 +381,7 @@ A phase is complete only when: (1) its scope is implemented and nothing from lat
 - **Phase 7 disk-full and pending-cache tests (existing, re-run in ctest):** `tst_exportlowdisk` covers `isDiskFullError` 112/39 and mapping to `InsufficientStorage`; `tst_dashboardstate` covers CacheCleanupManager retention, retry and ownership cases. No new tests needed for those. Real full-disk, SMB/USB, power-loss and antivirus-lock tests: NOT performed.
 - **Open for the user (not decided here):** (1) pending cache lost when a Session is destroyed (listed as accepted gap; now largely covered by the shared CacheCleanupManager, decision pending); (2) source-growth limit after the free-space check.
 - **2026-12-23 update:** the user chose to remove `scripts/Assets/app/register_file_types.ps1` (the duplicate HKCU writer); the in-app opt-in is now the only registration path. Earlier mentions of the script in this section are historical.
+
+## Phase 7 - Locked files, interrupted export, job race (2026-12-29) [IN PROGRESS]
+- **Tests:** `tst_resorainterrupt` (software simulation only). **Fixes:** flush-open retry, leftover temp named in the error, `JobBase::launch` busy-flag race (no reproducing test).
+- **Automated:** full ctest 25/25; `run.bat` not run; no manual check. Real power loss, antivirus, SMB/USB and full user volume remain untested.

@@ -44,6 +44,17 @@ class Csv(unittest.TestCase):
             self.assertEqual((rows[1]["status"], rows[1]["error"], rows[1]["width"]), ("corrupted", "not a valid image", ""))
 
 
+class Surrogates(unittest.TestCase):
+    def test_unpaired_surrogate_in_a_path_does_not_fail_reports(self):
+        records = [{**OK, "path": "C:\\p\\bad\udc80.png"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            c, t = Path(tmp) / "r.csv", Path(tmp) / "r.txt"
+            write_csv(records, c)
+            write_txt(records, summarize(records), t, "C:\\p", False, "2026-01-01T00:00:00")
+            self.assertIn("bad\\udc80.png", c.read_text(encoding="utf-8-sig"))
+            self.assertIn("bad\\udc80.png", t.read_text(encoding="utf-8"))
+
+
 class Txt(unittest.TestCase):
     def test_contains_sections(self):
         with tempfile.TemporaryDirectory() as tmp:

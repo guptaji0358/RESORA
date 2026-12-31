@@ -1,4 +1,5 @@
 #include <QImage>
+#include <QProcess>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QTemporaryDir>
@@ -217,6 +218,40 @@ private slots:
         QVERIFY(w.setImage(ComparisonWorkspace::Left, c).isEmpty());  // select another
         QTRY_VERIFY_WITH_TIMEOUT(!w.isBusy(), 20000);
     }
+    void reselectingAnImageWhileItsMetadataIsCancellingStillLoadsIt()
+    {
+        QTemporaryDir d;
+        const QString a = makePng(d, "a.png", 64, 32), b = makePng(d, "b.png", 20, 40), c = makePng(d, "c.png", 8, 8);
+        ComparisonWorkspace w;
+        QVERIFY(w.setImage(ComparisonWorkspace::Right, c).isEmpty());
+        QVERIFY(w.setImage(ComparisonWorkspace::Left, a).isEmpty());
+        QVERIFY(w.setImage(ComparisonWorkspace::Left, b).isEmpty());  // cancels a's metadata job
+        QVERIFY(w.setImage(ComparisonWorkspace::Left, a).isEmpty());  // before it has finished
+        QTRY_VERIFY_WITH_TIMEOUT(!w.isBusy(), 20000);
+        QVERIFY(w.comparison().complete);
+    }
+#ifdef Q_OS_WIN
+    void collectionWalkDoesNotFollowJunctions()
+    {
+        QTemporaryDir d;
+        makePng(d, "a.png", 4, 4);
+        QVERIFY(QDir(d.path()).mkdir("sub"));
+        makePng(d, "sub/b.png", 4, 4);
+        const QStringList links{d.filePath("self1"), d.filePath("self2")};
+        for (const QString &link : links)
+            QCOMPARE(QProcess::execute("cmd", {"/c", "mklink", "/J", QDir::toNativeSeparators(link),
+                                               QDir::toNativeSeparators(d.path())}), 0);
+        ImportSelection sel;
+        sel.kind = ImportSelection::Folder;
+        sel.folder = d.path();
+        ComparisonWorkspace w;
+        w.setCollection(sel, true);
+        const int found = w.collectionFiles().size();
+        for (const QString &link : links)
+            QVERIFY(QDir().rmdir(link));  // removes the link only
+        QCOMPARE(found, 2);
+    }
+#endif
 };
 
 QTEST_MAIN(TstComparison)

@@ -15,11 +15,17 @@ static ForwardResult sendLine(const QString &serverName, const QByteArray &reque
         return socket.error() == QLocalSocket::ServerNotFoundError ? ForwardResult::NoRunningInstance
                                                                     : ForwardResult::Failed;
     }
-    if (socket.write(request) != request.size() || !socket.waitForBytesWritten(timeoutMs))
+    if (socket.write(request) != request.size())
         return ForwardResult::Failed;
-    // The server closes the connection after it has read the line; waiting for that means the
-    // request was consumed before this process exits.
-    if (!socket.waitForDisconnected(timeoutMs))
+    // The running instance writes an acknowledgement after it has read the request. A bare disconnect is
+    // not proof of handoff: waiting on bytesWritten/disconnected raced with the server closing the pipe.
+    QByteArray reply;
+    while (!reply.contains('\n')) {
+        if (socket.bytesAvailable() == 0 && !socket.waitForReadyRead(timeoutMs))
+            break;
+        reply += socket.readAll();
+    }
+    if (reply != QByteArray(kAcknowledgement))
         return ForwardResult::Failed;
     return ForwardResult::Forwarded;
 }

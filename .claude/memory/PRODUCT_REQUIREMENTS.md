@@ -11,7 +11,7 @@ Intended users: [?] not stated in the repo; [I] people auditing photo/image coll
 4. Advanced Image Properties (`properties`): dimensions, MP, aspect, size, format, colour mode, ICC, DPI, EXIF, orientation; missing = null/"Not available", never 0.
 5. Resolution Analytics (`analytics`): collection/resolution/category/orientation/format stats; optional TXT analytics section. Dashboard (charts) + Detailed View.
 6. Image Comparison: two images, synced zoom/pan viewer, differences table, insights (no new backend command; reuses `properties`).
-7. Duplicate Finder (`duplicates`): exact (SHA-256) and similar (dHash), storage savings; **detect/compare only, no delete/move**.
+7. Duplicate Finder (`duplicates`): exact (SHA-256) and similar (dHash candidates, then pixel verification; rotated, mirrored, cropped and edited copies; difference view), storage savings; **detect/compare only, no delete/move**.
 
 ## Out of scope / rules [V]
 - No image-analysis logic in C++; no Qt in the engine; no modifying user images.

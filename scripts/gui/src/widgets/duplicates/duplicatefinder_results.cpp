@@ -1,4 +1,5 @@
 // Results half of the Duplicate Finder: statistics, group list, member rows. Read-only actions only.
+#include <QApplication>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFileInfo>
@@ -12,6 +13,7 @@
 #include <QVBoxLayout>
 
 #include "backend/features/previewloader.h"
+#include "widgets/comparison/differenceview.h"
 #include "widgets/controls/chamferbutton.h"
 #include "widgets/duplicates/duplicatefinder.h"
 #include "widgets/controls/elidedlabel.h"
@@ -77,8 +79,9 @@ void DuplicateFinder::showKind(bool exact)
     Theme::setProperty(similarTab_, "variant", exact ? QString() : QStringLiteral("primary"));
     kindNote_->setText(exact ? tr("EXACT: byte-for-byte identical content (SHA-256), whatever the names or folders. "
                                   "Keep one copy; the others are redundant.")
-                             : tr("SIMILAR: look alike (resized, recompressed, other format). NOT proven identical: "
-                                  "compare them before deciding anything. The score is a visual match, not a guarantee."));
+                             : tr("SIMILAR: each image is checked pixel by pixel against the group's first one. "
+                                  "Pixel-identical is certain. Visually the same allows resizing and recompression, and "
+                                  "very small changes can slip through. Cropped or edited copies are matched by local detail: open Differences before deciding anything."));
     fillGroups();
 }
 
@@ -143,6 +146,7 @@ QWidget *DuplicateFinder::groupHeader(const DupGroup &g, int number)
     h->addWidget(title);
     h->addStretch(1);
     const QString detail = g.exact ? tr("Exact · saves %1").arg(DuplicatesModel::bytesText(g.savingsBytes))
+                                   : g.lowest < 0 ? g.category
                                    : tr("%1 · ≥ %2 match").arg(g.category, DuplicatesModel::similarityText(g.lowest));
     auto *d = new QLabel(detail);
     d->setProperty("role", QStringLiteral("muted"));
@@ -176,10 +180,9 @@ QWidget *DuplicateFinder::memberRow(const DupGroup &g, int index)
     const QString path = f.path;
     QThreadPool::globalInstance()->start([target, path] {
         const PreviewResult p = PreviewLoader::load(path, kThumb * 2);
-        if (!target)
-            return;
         const QImage img = p.ok() ? p.image.scaled(kThumb, kThumb, Qt::KeepAspectRatio, Qt::SmoothTransformation) : QImage();
-        QMetaObject::invokeMethod(target.data(), [target, img] {
+        // QPointer may only be tested on the GUI thread: the row can be deleted while this runs.
+        QMetaObject::invokeMethod(qApp, [target, img] {
             if (!target)
                 return;
             if (img.isNull())
@@ -204,7 +207,9 @@ QWidget *DuplicateFinder::memberRow(const DupGroup &g, int index)
     // Exact groups state their classification once, in the group header. Similar images only add their own score.
     if (!g.exact) {
         auto *badge = new QLabel(f.anchor ? tr("Comparison base (not a preferred copy)")
-                                          : tr("%1 · %2 match").arg(f.category, DuplicatesModel::similarityText(f.similarity)));
+                                          : f.similarity < 0 ? DuplicatesModel::verdictText(f.verdict, f.transform)
+                                          : tr("%1  ·  %2 match").arg(DuplicatesModel::verdictText(f.verdict, f.transform),
+                                                                      DuplicatesModel::similarityText(f.similarity)));
         badge->setWordWrap(true);
         badge->setStyleSheet(QStringLiteral("color:%1; font-weight:600;").arg(Theme::ember().name()));
         if (f.identicalCopies > 0)
@@ -232,6 +237,17 @@ QWidget *DuplicateFinder::memberRow(const DupGroup &g, int index)
     connect(folder, &QPushButton::clicked, this, [path] { revealInFolder(path); });
     const QString other = g.files.size() > 1 ? g.files.at(index == 0 ? 1 : 0).path : QString();
     connect(cmp, &QPushButton::clicked, this, [this, path, other] { emit compareRequested(path, other); });
+    if (!g.exact && g.files.size() > 1) {
+        // Always against the group's first image: that is what the row's verdict refers to.
+        const QString base = g.files.first().path;
+        const QString shown = index == 0 ? g.files.at(1).path : path;
+        auto *diff = new ChamferButton(tr("Differences"));
+        diff->setCompact(true);
+        diff->setAutoDefault(false);
+        diff->setToolTip(tr("Highlight where this image differs from the group's first image"));
+        connect(diff, &QPushButton::clicked, this, [this, base, shown] { DifferenceView::open(base, shown, this); });
+        btns->addWidget(diff);
+    }
     btns->addStretch(1);
     col->addSpacing(4);
     col->addLayout(btns);

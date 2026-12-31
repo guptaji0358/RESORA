@@ -27,3 +27,7 @@ Python deps only in `requirements.txt`. Qt modules explicit in `scripts/gui/CMak
 - Engine: `unittest` in `scripts/tests/` (`test_*.py`).
 - GUI: ctest executables under `scripts/gui/tests/`, one folder per area: `backend/`, `ui/`, `features/`, `dashboard/` (with `fixtures/`), `resora/`. `tools/grab_screens.cpp` renders real windows to PNG for visual inspection (sample data).
 - Targets are registered in `scripts/gui/tests/CMakeLists.txt` (`imgan_add_test`, `resora_add_test`).
+
+## 2026-12-30 Visual verification modules [V]
+- Engine `duplicates/`: `pixels.py` (full decode, 8 orientations), `verify.py` (verdicts), `verifygroups.py` (scan stage), `diffview.py` (red highlight PNG), `features.py` (OpenCV ORB align; cv2/numpy imported lazily), `cropped.py` + `croppedgroups.py` (crop/edit stage, skipped at threshold 100); command `commands/difference.py`. Fingerprint cache stores 8 hashes (`dstatus` "ok8"; old rows recompute).
+- GUI: `widgets/comparison/differenceview.{h,cpp}`, used by Compare and the Duplicate Finder.

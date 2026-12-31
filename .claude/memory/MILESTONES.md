@@ -28,7 +28,7 @@ Roadmap (removed `docs/ROADMAP.md`): all four features implemented, 2–4 awaiti
 | `.resora` Phase 4: import/opening engine (2026-11-08) | NOT FINISHED | tst_resoraimport 16 passed; ctest 16/16 | Phase 4 approved by the user 2026-11-08 (implement.md COMPLETED); manual verification still not done |
 | `.resora` Phase 5: dashboard integration (2026-11-08) | COMPLETED (user-approved 2026-11-09) | tst_dashboardstate 15 passed (after runtime-path correction); ctest 17/17 | Implemented, uncommitted; awaiting user review |
 | `.resora` Phase 6: export/import UI (2026-11-09) | COMPLETED (user-approved 2026-11-10) | tst_resoraui 14 passed; ctest 18/18 | Uncommitted; not visually verified |
-| `.resora` Phase 7: compatibility/reliability (2026-11-10) | IN PROGRESS | full ctest 21/21 (2026-11-12, after low-disk work; earlier 20/20 on 2026-11-11/12 before tst_exportlowdisk existed); tst_resorareliability 10; tst_exportlowdisk 22 cases | Uncommitted; not manually verified |
+| `.resora` Phase 7: compatibility/reliability (2026-11-10) | COMPLETED (closed by user 2026-12-30; real-hardware cases waived, untested) | ctest 25/25; virtual-disk, loopback SMB and Defender tests | Not manually verified |
 
 <!-- 2026-11-12 correction: the Phase 7 row above says "Uncommitted". Superseded: implementation = commit 954c4fb, low-disk audit follow-up = commit de8bedb; only the final test-strengthening (tst_exportlowdisk.cpp, 25 passed; ctest 21/21) is uncommitted. Still IN PROGRESS, not manually verified. -->
 
@@ -55,3 +55,5 @@ Not done: real-image visual checks, populated analytics renders, 360 px width, d
 
 <!-- 2026-12-23 manual pass: empty-state screens seen for Analyzer, Analytics, Compare, Duplicates; Settings dialog opened. A grey overlay hid page contents. Single-instance: not present on the pre-rebase branch 8349ac1; PR #10 (main 8610ff3) adds it, and it has not been re-tested after the rebase. .resora UI, Comparison Insights, and content of the review milestones: Not Tested. Automated ctest 21/21 passed. -->
 - 2026-12-23: Phase 7 file association implemented (automated tests only; registry not written; manual check pending). Phase 7 remains IN PROGRESS. Details: implement.md "Phase 7 - File association implementation".
+
+| Visual duplicate verification (2026-12-30) | NOT FINISHED (awaiting user check) | engine 147 tests, ctest 25/25 on 95c026b/437bd7e | Not done; real photos untried |

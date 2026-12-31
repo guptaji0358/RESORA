@@ -10,7 +10,7 @@ class ProtocolParser : public QObject
     Q_OBJECT
 public:
     static constexpr int kProtocolVersion = 1;
-    static constexpr int kMaxLineBytes = 4 * 1024 * 1024;
+    static constexpr int kMaxLineBytes = 128 * 1024 * 1024;
 
     explicit ProtocolParser(QObject *parent = nullptr);
 

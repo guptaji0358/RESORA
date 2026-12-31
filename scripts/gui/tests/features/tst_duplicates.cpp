@@ -5,6 +5,7 @@
 #include <QtTest>
 
 #include "backend/features/duplicatesmodel.h"
+#include "widgets/comparison/differenceview.h"
 #include "widgets/duplicates/duplicatefinder.h"
 
 namespace {
@@ -19,7 +20,7 @@ const char *kResult = R"JSON({"stats":{"total_files":10,"empty_files":0,"exact_g
   {"path":"C:/b/3.png","name":"3.png","folder":"C:/b","format":"PNG","width":10,"height":10,"file_size":1000}]}],
  "similar_groups":[{"id":"s1","count":2,"category":"Very similar","lowest_similarity":95.3,"total_bytes":900,"files":[
   {"path":"C:/a/x.png","name":"x.png","format":"PNG","width":20,"height":20,"file_size":500,"similarity":100.0,"category":"Nearly identical","anchor":true,"identical_copies":0},
-  {"path":"C:/a/y.jpg","name":"y.jpg","format":"JPEG","width":10,"height":10,"file_size":400,"similarity":95.3,"category":"Very similar","anchor":false,"identical_copies":0}]}],
+  {"path":"C:/a/y.jpg","name":"y.jpg","format":"JPEG","width":10,"height":10,"file_size":400,"similarity":95.3,"category":"Very similar","verdict":"visually_same","transform":"mirrored","anchor":false,"identical_copies":0}]}],
  "skipped":[{"path":"C:/a/bad.png","status":"corrupted","error":"x"}],"skipped_truncated":false})JSON";
 
 QJsonObject sample() { return QJsonDocument::fromJson(kResult).object(); }
@@ -104,6 +105,36 @@ private slots:
         QCOMPARE(spy.count(), 1);
         QCOMPARE(spy.first().at(0).toString(), QString("C:/a/1.png"));
         QCOMPARE(spy.first().at(1).toString(), QString("C:/a/2.png"));
+    }
+
+    void similarRowsShowVerdictAndDifferences()
+    {
+        DuplicateFinder dlg({}, QString(), QString());
+        dlg.showResult(DuplicatesModel::fromJson(sample()));
+        auto differences = [&dlg] {
+            int n = 0;
+            for (QPushButton *b : dlg.findChildren<QPushButton *>())
+                n += b->text() == "Differences";
+            return n;
+        };
+        QCOMPARE(differences(), 0);  // exact groups: nothing can differ
+        dlg.showKind(false);
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        QCOMPARE(differences(), 2);
+        bool verdictShown = false;
+        for (QLabel *l : dlg.findChildren<QLabel *>())
+            verdictShown |= l->text().startsWith("Visually the same, mirrored");
+        QVERIFY(verdictShown);
+    }
+
+    void differenceViewStatesTheVerdict()
+    {
+        DifferenceView view;
+        view.showResult(QJsonObject{{"verdict", "similar_only"}, {"changed_percent", 1.5}, {"same_framing", true}});
+        QVERIFY(view.verdictText().startsWith("Looks similar only"));
+        QVERIFY(view.verdictText().contains("1.50%"));
+        view.showResult(QJsonObject{{"verdict", "similar_only"}, {"same_framing", false}});
+        QVERIFY(!view.verdictText().contains('%'));
     }
 
     void sourceSelection()

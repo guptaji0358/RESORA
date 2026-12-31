@@ -1,5 +1,7 @@
 #include "fileassoc/fileassociation.h"
 
+#include <QDir>
+
 #include "fileassoc/assocregistry.h"
 
 namespace fileassoc {
@@ -30,7 +32,8 @@ Result registerAssociation(AssocRegistry &reg, const QString &exePath, int iconR
     if (!current.isEmpty() && current != kProgKey)
         return {Status::Refused, QStringLiteral(".resora already belongs to another program (%1). Nothing was changed.").arg(current)};
 
-    const QString quotedExe = QStringLiteral("\"%1\"").arg(exePath);
+    // Windows Shell (AssocQueryString / ShellExecuteEx) rejects forward slashes in shell\open\command.
+    const QString quotedExe = QStringLiteral("\"%1\"").arg(QDir::toNativeSeparators(exePath));
     if (!reg.setDefaultValue(kExtKey, kProgKey)) return {Status::RegistryError, QStringLiteral("Could not write the .resora extension key.")};
     if (!reg.setNamedValue(kExtKey + QStringLiteral("\\OpenWithProgids"), kProgKey, QString()))
         return {Status::RegistryError, QStringLiteral("Could not write OpenWithProgids.")};
@@ -49,9 +52,16 @@ Result registerAssociation(AssocRegistry &reg, const QString &exePath, int iconR
 
 Result unregisterAssociation(AssocRegistry &reg)
 {
-    // Extension key: only when it still points at our ProgID (someone else may have changed it).
+    // Extension key: only our own values are removed, so other programs' subkeys under .resora (for
+    // example OpenWithProgids entries) survive. A key is deleted only once it is empty.
     if (reg.defaultValue(kExtKey) == kProgKey) {
-        if (!reg.deleteTree(kExtKey)) return {Status::RegistryError, QStringLiteral("Could not remove the .resora extension key.")};
+        const QString openWith = kExtKey + QStringLiteral("\\OpenWithProgids");
+        if (!reg.deleteValue(openWith, kProgKey) || (reg.isKeyEmpty(openWith) && !reg.deleteTree(openWith)))
+            return {Status::RegistryError, QStringLiteral("Could not remove the .resora OpenWithProgids entry.")};
+        if (!reg.deleteValue(kExtKey, QString()))
+            return {Status::RegistryError, QStringLiteral("Could not remove the .resora extension value.")};
+        if (reg.isKeyEmpty(kExtKey) && !reg.deleteTree(kExtKey))
+            return {Status::RegistryError, QStringLiteral("Could not remove the .resora extension key.")};
     }
     if (reg.keyExists(kProgKey)) {
         if (!reg.deleteTree(kProgKey)) return {Status::RegistryError, QStringLiteral("Could not remove the RESORA file type.")};

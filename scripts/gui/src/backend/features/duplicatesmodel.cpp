@@ -21,6 +21,8 @@ DupFile fileFrom(const QJsonObject &o)
         f.category = o.value("category").toString();
         f.anchor = o.value("anchor").toBool();
         f.identicalCopies = o.value("identical_copies").toInt();
+        f.verdict = o.value("verdict").toString();
+        f.transform = o.value("transform").toString();
     }
     return f;
 }
@@ -91,6 +93,24 @@ QString DuplicatesModel::bytesText(qint64 bytes)
 QString DuplicatesModel::similarityText(double p)
 {
     return p < 0 ? QStringLiteral("—") : QStringLiteral("%1%").arg(p, 0, 'f', 1);
+}
+
+QString DuplicatesModel::verdictText(const QString &verdict, const QString &transform)
+{
+    QString text;
+    if (verdict == QLatin1String("pixel_identical"))
+        text = QObject::tr("Pixel-identical");
+    else if (verdict == QLatin1String("visually_same"))
+        text = QObject::tr("Visually the same");
+    else if (verdict == QLatin1String("similar_only"))
+        text = QObject::tr("Looks similar only (pixels differ)");
+    else if (verdict == QLatin1String("cropped"))
+        text = QObject::tr("Same picture, cropped or framed differently");
+    else if (verdict == QLatin1String("edited"))
+        text = QObject::tr("Same picture, edited");
+    else
+        return QObject::tr("Not checked pixel by pixel");
+    return transform.isEmpty() ? text : QObject::tr("%1, %2").arg(text, transform);
 }
 
 QString DuplicatesModel::groupTitle(const DupGroup &g)

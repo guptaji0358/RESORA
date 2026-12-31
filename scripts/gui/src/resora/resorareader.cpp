@@ -198,7 +198,9 @@ Result Reader::streamResource(const ResourceInfo &e, QIODevice *out, QByteArray 
     while (left > 0) {
         const qint64 want = qint64(std::min<quint64>(left, kChunk));
         const qint64 n = file_.read(buf.data(), want);
-        if (n <= 0)
+        if (n < 0)  // a read error (disconnected drive or share), not a damaged file
+            return bad(Error::IoError, "Cannot read resource data (was the drive or share disconnected?)");
+        if (n == 0)
             return bad(Error::Truncated, "Resource data is truncated");
         h.addData(QByteArrayView(buf.constData(), n));
         if (mem)

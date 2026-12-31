@@ -32,7 +32,7 @@ None confirmed (per docs). Insights redesign unassessed [?].
 - `.resora` reliability verified on Windows 11 / local NTFS only; network shares, removable drives, FAT, cloud-synced folders, antivirus interference, full disk and power loss are untested. Finalization never deletes the only valid copy but is not power-fail atomic. A stale cache folder may stay up to ~1 h (7 days for pre-Phase-7 markers) or while its pid is reused.
 
 ## 2026-11-12 Test environment [V]
-- Qt test binaries exit 0xc0000135 under plain ctest unless `D:\Library\Qt6\6.12.1\mingw_64\bin` and `D:\Library\Qt6\Tools\mingw1510_64\bin` are on PATH. Run ctest with those on PATH (run.bat is not used).
+- Qt test binaries exit 0xc0000135 under plain ctest unless the Qt kit's `bin` is on PATH (since 2026-12-30: `E:\Tools\Frameworks\Qt\6.12.1\msvc2022_64\bin`). Run ctest with those on PATH (run.bat is not used).
 
 ## 2026-11-12 Low-disk limits [V]
 - The free-space check is a snapshot: concurrent source growth is detected (Bundled budget capped at the estimate -> `SourceProblem`; Linked final rehash), not prevented. The 16 MiB reserve is a margin, not a guarantee. Real ENOSPC: superseded 2026-12-23 — the Writer now maps OS codes 112 (ERROR_DISK_FULL) and 39 (ERROR_HANDLE_DISK_FULL) to `OutOfSpace` -> `InsufficientStorage`. Caveat: Qt hides the native code, so it is read via `GetLastError()` right after the failed call (best effort, `storageerror.cpp`). Partly verified 2026-12-24 by the user on a 16 MiB test VHD (Bundled and Linked return `InsufficientStorage`; 112 inferred, observed on a raw fill); one unexplained Linked success on re-export is not reproduced. A full disk on a real user volume, network/removable drives and power loss remain untested.
@@ -62,3 +62,44 @@ None confirmed (per docs). Insights redesign unassessed [?].
 - Unexplained segfault: the first `run.bat /nocommit` run had `tst_singleinstance` segfault (22/23) and the launcher stopped with exit 53. A rerun passed 23/23. Cause unknown.
 - Not tested: Replacement (Choose Replacement) and Remove from Dashboard, so the resolve path is unverified. Ctrl+Shift+E from the Analytics page after export was not re-tested.
 - Resolved decision (2026-12-24): the 2 vs 3 count is intended; export includes only dashboard-referenced images (DECISIONS.md, 2026-12-24 export image scope). Resolved 2026-12-24: the export dialog now states the scope (see DECISIONS.md wording entry); not yet checked visually in the running app.
+
+## 2026-12-29 Export interruption limits (tst_resorainterrupt) [V automated]
+- A killed export leaves `<target>.<hex>.tmp*` files; nothing cleans them. A kill between the two steps of a replace (simulated by rename) can leave no destination, with old and new both surviving as `.tmp` files to rename by hand.
+- A killed open can leave a cache folder with no/empty/truncated marker that the sweep keeps forever (matches the marker rule).
+- With the temp file held under a no-delete share, the message still says the destination is in use.
+- Process kill is not power loss; durability is untested.
+
+## 2026-12-30 Killing the process during an overwrite can leave no file at the destination [V]
+- `ReplaceFileW` with a backup name (`destinationfinalizer.cpp`) is two renames. A kill between them leaves no `<name>.resora`; the old export and the new one both survive as `<name>.resora.<hex8>.tmp` (indistinguishable by name; rename the right one back by hand).
+- Measured: sub-agent 5 of 1600 random kills; own re-run 0 of 800 bundled, 3 of 900 linked. Local disk, Debug build. No data lost.
+- Killed exports also leave `<name>.resora.<hex8>.tmp.<6 letters>` (partial, from QSaveFile). Nothing sweeps these.
+
+## 2026-12-30 Leftover temp files are reported, not removed [V]
+- Amends "Nothing sweeps these" above: still nothing deletes them, but the next export to the same destination names them. Cancelled exports do not show the note; a temp file of another export still running would be listed too.
+
+## 2026-12-30 Engine bug hunt (/hacker-bug-fix, report only) [V reproduced on scratch fixtures, NOT fixed]
+- High: recursive discovery follows Windows junctions (`imaging/discovery.py`; `is_dir(follow_symlinks=False)` is true for a junction). One self-junction: 1 real image reported as 64; two: still running after 30 s. Affects scan, analytics, duplicates. Code reading: discovery emits no progress, so the GUI's 60 s stall timeout would end it (GUI not run).
+- Medium: `duplicates/perceptual.py` decodes pixels with Pillow's pixel limit off. A 48 KB 20000x20000 PNG peaked at 1166 MB.
+- Low-Medium: a filename with an unpaired surrogate fails the whole scan when CSV or TXT is requested (`internal` UnicodeEncodeError) and the duplicates job when a cache is used (`invalid_input`).
+- Low: the engine writes a report over a scanned image if given its path (GUI asks only the generic "Replace it?").
+
+## 2026-12-30 Engine bug hunt: all four fixed [V automated] (uncommitted; supersedes "NOT fixed" above)
+- Junctions are followed, but each directory is listed once, real folders first, and a junction to an ancestor of the root is ignored.
+- Duplicates does not decode above 178,956,970 pixels (after JPEG draft); the file is skipped as `too_large` (exact matching still applies).
+- CSV/TXT write unpaired surrogates as `\udcXX`; the fingerprint cache keys such paths as bytes.
+- `scan` refuses (`invalid_input`) a report path that is one of the scanned files. An image outside the scanned set is not protected.
+- Still open: discovery emits no progress, so a very slow folder listing could hit the GUI's 60 s stall timeout (code reading, not run).
+
+## 2026-12-30 Large collections (hunt pass 2) [V]
+- 15,000 duplicate files gave a 4.7 MB result line (limit was 4 MiB): fixed. Grouping 20,000 random fingerprints at threshold 75 still takes about 60 s (now with progress). The Duplicates page renders at most 100 groups x 100 rows and queues one thumbnail job per row (not measured in the GUI).
+
+## 2026-12-30 Folder walks on the GUI thread (hunt pass 3) [V code reading]
+- Compare "From collection" and relink "search folder" list the tree on the UI thread with no cancel; a very large or slow folder freezes the window until done.
+
+## 2026-12-30 Visual verification limits [V]
+- "Visually the same" can miss very small changes (small text on a 3000x2000 synthetic image passed). Limits not measured on real photos.
+- Crop/edit matching (ORB): mirrored crops are not found; very small or low-detail crops may be missed (large collections use an approximate index); tested on synthetic images only. Scan ~0.25 s per image on synthetic 1600x1200 files. Two groups related only by a crop are not merged. Brightness/colour edits are not matched on purpose.
+
+## 2026-12-31 `difference` verdict depends on file order [V, FIXED 2026-12-31 in bcfaaca]
+`commands/difference.py` keeps `similar_only` when alignment of (first, second) is `same_frame`; reversed order can align as not same_frame and return `edited`. Seen on a real pair (two Itachi wallpapers): the Duplicate Finder row says edited (crop stage, `croppedgroups.py`), while Differences calls (anchor, member) and returns `similar_only`. Reproduced by CLI in both orders; Confirmed on screen: Duplicates row "Same picture, edited", its Differences dialog "Looks similar only (pixels differ), 5.50% marked". Related: a painted-box edit found by the dHash stage is labelled "similar only", while the crop stage would call it edited.
+Minor wording issues seen on screen (same date): group header "≥ 100.0% match"; rotated copy is "Pixel-identical" with "98.4% match"; crop dialog says "0.00% of the picture marked" while about half is tinted blue.

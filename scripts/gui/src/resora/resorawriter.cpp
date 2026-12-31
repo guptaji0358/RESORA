@@ -93,8 +93,10 @@ Result Writer::write(const QString &targetPath, const ProgressFn &progress) cons
     quint64 written = 0;  // bytes handed to the device so far (checked against limit_)
     // A full volume is reported as OutOfSpace (exporters map it to InsufficientStorage); any other
     // OS failure stays WriteFailed. `native` is the OS error code, 0 when unknown.
-    const auto ioFail = [&](const QString &why, quint32 native = 0) {
+    const auto ioFail = [&](QString why, quint32 native = 0) {
         out.cancelWriting();
+        if (why.endsWith(QLatin1Char('.')))  // callers append ". ..." notes
+            why.chop(1);
         if (isDiskFullError(native))
             return Result::fail(Error::OutOfSpace, QStringLiteral("Not enough space on the destination drive (%1)").arg(why));
         return Result::fail(Error::WriteFailed, why);

@@ -1,7 +1,98 @@
-feat(resora): per-user .resora file association (opt-in, HKCU only)
+fix(singleinstance,fileassoc): defer onReadyRead signals & normalize exe slashes
 
-- fileassoc: AssocRegistry seam (HKCU\Software\Classes only), register/unregister that
-  only touch keys RESORA owns; refuses a .resora already owned by another program.
-- Settings: "Associate .resora files" / "Remove association" with a confirmation first.
-- resora.rc: document icon embedded as resource 2 for DefaultIcon.
-- tests: tst_fileassociation (in-memory registry, never the real registry).
+- InstanceServer::onReadyRead: defer activateRequested/openRequested via
+  QTimer::singleShot(0, ...) so socket->deleteLater() in a slot's nested
+  event loop cannot free QWindowsPipeReader while consumePendingAndEmit is
+  still on the call stack (tst_singleinstance: 220/220 runs exited 0).
+- tst_singleinstance: use RAII ScopedClientThread (QThread::create + wait()).
+- fileassociation: normalize exePath with QDir::toNativeSeparators so
+  Windows Shell (AssocQueryString / ShellExecuteEx) accepts shell\open\command
+  and DefaultIcon (tst_fileassociation: 18/18 passed; real HKCU + ShellExecute
+  launch and unregister verified).
+
+fix(resora): retry the temp-file flush and name a temp file left behind
+
+- destinationfinalizer: retry opening the finished temp file for flushing on
+  transient sharing errors, so a brief scanner lock no longer fails the export.
+- Bundled/Linked export: the error names a temporary file that could not be
+  removed.
+- resorajobs: hold the mutex across post() so a finished worker cannot clear
+  the busy flag of a job started by the finished handler.
+- tests: add tst_resorainterrupt (locked files, killed export/open, cache).
+
+fix(resora): refuse unopenable or source-overwriting exports on network paths
+
+- Linked export refuses UNC sources that opening would reject.
+- Both exporters refuse a destination with the same bytes as a source.
+- Free-space pre-check works on UNC destinations.
+- A locked existing destination over SMB reports that it was kept.
+- tests: two cases in tst_linkedexport.
+
+test(singleinstance): fix a race that made missingFileIsForwardedButIgnored exit 1
+
+- Keep the server event loop running until the sender thread finishes instead
+  of a fixed wait followed by a blocking join.
+
+fix(resora): accurate errors after a lost share and name leftover files
+
+- An unreachable temporary file, source or resource is no longer reported as
+  missing, changed or truncated.
+- Failed exports name the temporary files that are still there.
+- A previous-version backup that cannot be removed is retried, then reported
+  as a warning on the successful export.
+- tests: three cases in tst_bundledexport.
+- docs(memory): record the TASK-018 results and the overwrite kill gap.
+
+
+fix(resora): report temp files left by an interrupted export
+
+The next export to the same destination names leftover .tmp files without
+touching them. Tidy two write-failure messages and add force-detach cases to
+the real-volume tests.
+
+build: point Qt at the 6.12.1 MSVC kit
+
+The 6.12.0 kit under E:\sdktest was removed.
+
+
+docs(progress): close TASK-018 with hardware cases waived
+
+The user will not run the real-hardware cases; the checklist is kept as a
+record and they remain untested.
+
+
+fix(engine): stop junction loops and guard duplicate decode and reports
+
+Recursive scans no longer loop through junctions. Duplicates skips images too
+large to decode. Unpaired surrogates in file names no longer fail reports or
+the fingerprint cache. A report can no longer overwrite a scanned file.
+
+
+fix(gui,engine): handle large duplicate results and non-finite DPI
+
+Raise the backend line limit so big duplicate scans are not rejected, report
+progress while grouping and compare directly at low thresholds, drop infinite
+DPI values, and test QPointer only on the GUI thread.
+
+
+fix(gui): stop folder walks looping through junctions
+
+The Compare collection and relink search list each folder once. The Analytics
+hand-off uses the scanned source, and Compare follows the subfolder toggle.
+
+
+fix(gui): reload metadata when an image is chosen again during cancel
+
+
+feat(duplicates): verify look-alikes pixel by pixel
+
+Similar images are now judged pixel-identical, visually the same or similar
+only; rotated, mirrored, cropped and edited copies are found (adds OpenCV and
+NumPy), and a Differences view marks the changed areas from the Duplicate
+Finder and Compare.
+
+
+fix(engine): give a pair the same verdict whichever file comes first
+
+Alignment is now tried in both directions, so the Duplicate Finder row and the
+Differences view agree; records the TASK-031 on-screen check.

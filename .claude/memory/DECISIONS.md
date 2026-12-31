@@ -112,3 +112,17 @@ Reasons behind some earlier choices (e.g. why phase rail structure) were presuma
 - [U] Chosen from three options (hold source handles / detect after publish / document as accepted). Implemented: post-rename re-hash of every source in `exportLinked`; a change returns `SourceProblem` and keeps the destination.
 - Why: a check before the rename cannot close the window; holding source handles would block users from editing images during an export (rejected for now); deleting the published file was rejected because the previous destination cannot be restored safely.
 - Trade-off: a file reported as failed is still on disk. Callers must treat `SourceProblem` from Linked export as untrusted output. How the dashboard UI shows this is not yet verified.
+
+## 2026-12-29 Toolchain: MSVC instead of MinGW [U]
+- Reason: `D:\Library\Qt6` (MinGW kit and tools) was deleted; only an MSVC Qt 6.12.0 kit is available, on removable drive E:. Builds need E: plugged in.
+
+## 2026-12-30 TASK-018 overwrite gap: record only [U]
+- The kill-during-overwrite gap (KNOWN_ISSUES) is accepted as a known limit: no change to the replace method, no recovery journal, no automatic cleanup beside user destinations. Rejected for now: `MoveFileExW(REPLACE_EXISTING)` (loses file metadata), app-data export journal.
+
+## 2026-12-30 Qt kit moved to 6.12.1 MSVC [U]
+- `E:\sdktest\Qt6` no longer exists; the user approved switching to `E:\Tools\Frameworks\Qt\6.12.1\msvc2022_64`.
+
+## 2026-12-30 Visual duplicate verification [U]
+- User chose all four match types (pixel-identical, visually the same, rotated/mirrored, cropped/edited), checked during the scan, with a difference view in both Compare and Duplicate Finder.
+- Implementation choice (mine): verdicts are against the group's first image; comparison logic stays in the engine; limits mean <= 6 and worst of 32x32 tiles <= 24 (0..255) at <= 1024 px, calibrated on synthetic images only.
+- 2026-12-30 [U] Approved adding OpenCV + NumPy dependencies for cropped/edited matching.

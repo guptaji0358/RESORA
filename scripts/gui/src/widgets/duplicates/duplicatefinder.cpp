@@ -100,7 +100,7 @@ void DuplicateFinder::buildUi()
     threshold_->setRange(50, 100);
     threshold_->setValue(90);
     threshold_->setSuffix(tr(" %"));
-    threshold_->setToolTip(tr("Minimum visual similarity. Higher = stricter (fewer, safer matches); 100 = same fingerprint only."));
+    threshold_->setToolTip(tr("Minimum visual similarity. Higher = stricter (fewer, safer matches); 100 = same fingerprint only (no cropped or edited matching)."));
     connect(similar_, &QCheckBox::toggled, threshold_, &QWidget::setEnabled);
     connect(useCollection_, &QCheckBox::toggled, this, [this] { refreshControls(); });
     auto *thr = new QHBoxLayout;
@@ -172,7 +172,7 @@ void DuplicateFinder::buildUi()
     for (int k = 0; k < 4; ++k)
         stats->addWidget(cards_[exactOrder[k]], 1, k);
     stats->setRowMinimumHeight(2, 8);
-    stats->addWidget(heading(tr("Visually similar · not proven identical")), 3, 0, 1, 3);
+    stats->addWidget(heading(tr("Visually similar · checked pixel by pixel")), 3, 0, 1, 3);
     stats->addWidget(heading(tr("Scan")), 3, 3);
     for (int k = 0; k < 3; ++k)
         stats->addWidget(cards_[5 + k], 4, k);

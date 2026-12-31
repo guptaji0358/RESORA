@@ -267,3 +267,131 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 - TASK-021 and TASK-029 completed on automated evidence. TASK-029: unregister fix already in a60d631; the expected-failure test from fc1ab4e is gone.
 - TASK-023 still flaky: tst_singleinstance 1/30 runs failed on unresponsiveReceiverFallsBackWithinTimeout (wall-clock bound). Earlier segfault in senderIsAcknowledgedEvenWhileReceiverIsBusy: test fixed by joining the client thread before asserting (uncommitted).
 - Remaining: TASK-018 (hardware tests), TASK-019 (real registry write needs user permission), TASK-020 (accepted known defect, needs user go-ahead), TASK-023 (flaky).
+
+## 2026-12-27 Session fixes integrated [V]
+- Cherry-picked 00d2257 (TASK-020 linked publish source-change refusal), 0c4e366 and 865145c (TASK-019 tests and unregister fix), d6e88e1 (TASK-023 use-after-free fix) onto lias-stage5-6-and-phase7 via verify/integration-2026-12-27, then fast-forwarded the lias branch. Full ctest 24/24; tst_singleinstance 40/40 passed.
+- Not merged: 4f13a88 (restore single-instance, conflicts with existing code) and the TASK-023 branch's older base. TASK-019's real HKCU registration check still needs the user. TASK-018 Phase 7 hardware items remain; PR #13 is docs only.
+
+## 2026-12-28 TASK-023 single-instance handshake fix (uncommitted) [V automated]
+- Cause of the sender-side `Failed` [V]: a standalone Qt repro (scratchpad, no test harness) failed 4 of 1500 handshakes at `waitForBytesWritten` after the server had already read the request. The client treated a server-side disconnect as the success signal, so it raced the pipe close.
+- Fix [V]: the server writes `kAcknowledgement` ("ok\n", `openrequest.h`) after reading the request and before disconnecting; the client returns `Forwarded` only after reading that line. Repro with the acknowledgement: 0 of 4000 failures.
+- Regression test `serverWithoutAcknowledgementIsNotForwarded` was red before the fix (Forwarded) and is green after. Full ctest 24/24 passed. `tst_singleinstance` 40 runs and 80 runs: 1 segfault in 80 (not fixed).
+- NOT fixed (as of early 2026-12-28): the intermittent segfault (earlier backtrace: a worker thread crashing at thread exit inside Qt locale teardown). A std::thread client was used in the test; a QThread change did not remove it. Root cause open. Nothing committed, no manual verification.
+
+## 2026-12-28 TASK-023 single-instance segfault fix & TASK-019 audit (uncommitted) [V automated]
+- Root cause of intermittent `0xC0000005` segfault [V]: reproduced under `gdb` debug heap (`HEAP: Free Heap block ... modified ... after it was freed` inside `QWindowsPipeReader::consumePendingAndEmit`). `InstanceServer::onReadyRead` (`instanceserver.cpp`) called `socket->disconnectFromServer()` (scheduling `socket->deleteLater()`) and then synchronously emitted `activateRequested()` / `openRequested(path)` while `QWindowsPipeReader::consumePendingAndEmit` was still on the stack. When a slot ran a nested event loop (e.g. `QTest::qWait(3000)` in `senderIsAcknowledgedEvenWhileReceiverIsBusy`), `socket->deleteLater()` destroyed the socket/pipe reader mid-call, causing use-after-free on return.
+- Fix [V]: `instanceserver.cpp` defers `activateRequested()` / `openRequested(path)` via `QTimer::singleShot(0, this, ...)` so `onReadyRead()` returns before any slot's nested event loop runs. `tst_singleinstance.cpp` replaces `std::thread` with `ScopedClientThread` (`QThread::create` + RAII `wait()`).
+- Verified [V]: `gdb` debug-heap run 13/13 passed, 0 heap errors; 220/220 consecutive runs of `tst_singleinstance.exe` exited 0; full `ctest` 24/24 passed.
+- TASK-019 real HKCU & ShellExecute verification + fix [V]: initial `ShellExecute` (`Start-Process <.resora>`) failed with `Access is denied` and `AssocQueryString(ASSOCSTR_EXECUTABLE)` returned `0x80070005` because `QCoreApplication::applicationFilePath()` passed forward slashes (`D:/...`) into `shell\open\command`. Fixed `fileassociation.cpp` with `QDir::toNativeSeparators(exePath)` and added `registerNormalizesForwardSlashes` (`tst_fileassociation` 18/18 passed). Rebuilt and verified end-to-end: Settings opt-in writes `HKCU\Software\Classes\.resora` and `RESORA.resoraFile.1` with native backslashes (`AssocQueryString` `0x00000000`), cold & warm `ShellExecute` on `.resora` launches `ImageResolutionAnalyzer.exe` (`OPEN DASHBOARD`, single-instance count=1), and Settings `Remove association` cleanly removes RESORA's HKCU keys (`reg query` exit 1).
+
+## 2026-12-29 TASK-023 close-out and TASK-019 status [V]
+- Committed `c6e9fd7` (`fix(singleinstance): defer socket deletion and activation out of socket callbacks`): `instanceserver.cpp` only. It has two hunks: the socket `deleteLater()` moved into `QTimer::singleShot(0)` (this session), and the activation/open emit deferred (the 2026-12-28 entry above). Nothing pushed.
+- Page-heap copy `tst_singleinstance_pageheap.exe` (IFEO `GlobalFlag` 0x02000000, `PageHeapFlags` 3): before the fix 0/100 passed (100 access violations at `QLocalSocket::qt_metacall` via `QWindowsPipeReader::consumePendingAndEmit`, found with gdb); after the fix 100/100 passed. The IFEO entry was removed afterwards (elevated; verified REMOVED).
+- Plain runs of the fixed build: 300 runs, 299 exit 0, 1 exit 1. Separate hunt: 41 runs to the next non-zero exit, which produced empty captured output (no assertion text). Cause not identified; no RESORA or test process was running. OPEN.
+- Conflict: the 2026-12-28 TASK-019 entry above says the HKCU association was verified end to end and then removed. At 2026-12-29 `HKCU\Software\Classes\.resora` and `RESORA.resoraFile.1` are absent. The `fileassociation.cpp` / `tst_fileassociation.cpp` separator fix is still uncommitted. TASK-019 still needs the user's own Settings opt-in and double-click check on their machine.
+- TASK-018 (Phase 7 hardware: real full disk on a user volume, SMB/USB, power loss, antivirus lock): not run; needs hardware.
+
+## 2026-12-29 flaky tst_singleinstance re-check [V automated]
+- 80 plain runs of out/build/tests/tst_singleinstance.exe (Qt on PATH): 0 failures. The earlier 1-in-300 exit-1 (empty output) did not reproduce. No code changed; cause still open; a 300+ run stress pass is needed to catch it again.
+- 2026-12-29 stress pass: 300 further plain runs of tst_singleinstance.exe, 300 exit 0, 0 failures. Combined with the 80-run check: 380 clean runs, no reproduction of the earlier 1-in-300 failure. Cause still open; no code changed.
+
+## 2026-12-29 TASK-019 association check (partial) [V]
+- Settings > Associate .resora files clicked in the running app (confirm dialog accepted). HKCU\Software\Classes\.resora -> RESORA.resoraFile.1; shell command = "<repo>\out\build\ImageResolutionAnalyzer.exe" "%1" (native backslashes).
+- Opening C:\Users\lenovo\OneDrive\Desktop\Dashboard.resora via the shell (Start-Process) showed no RESORA Open dialog and started no second process; the single RESORA process (PID 6648) was unchanged. Not a true File Explorer double-click. Open cause not identified.
+- Stale commit 720e794 (made by run.bat /nocommit despite the flag) undone with reset --mixed; not pushed.
+- CORRECTION 2026-12-29: the HKCU keys seen earlier were in the session sandbox private registry view; the real user HKCU has no .resora key (checked via the user terminal). TASK-019 stays open. The sandboxed RESORA process (PID 6648) was stopped. Launching the app from the user terminal was blocked by the auto-mode classifier; the user must run the Settings opt-in themselves or allow the launch.
+- 2026-12-29 TASK-019 registration [V user terminal + U report]: the user registered .resora in the running app. Real HKCU\Software\Classes\.resora now -> RESORA.resoraFile.1 (checked from the user terminal). User reports that a .resora file opens. Build folder got Qt DLLs via windeployqt (out\build, git-ignored).
+
+## 2026-12-29 TASK-018 Phase 7: lock, interrupted-export and job-race work [V automated] (uncommitted)
+- Run with /autonoma and two sub-agents. New `tests/resora/tst_resorainterrupt.cpp` (real Windows handle locks, child-process kill during export/open, cache sweep after kill): 51 passed, 20 further runs clean after the fixes.
+- Fixed: (1) the pre-swap flush open had no retry, so a brief scanner-like lock failed the export (`destinationfinalizer.cpp`); (2) a temp file that could not be removed was left without being named (both exporters); (3) `JobBase::launch` race where an old worker could clear the new job's `workerBusy_` (`resorajobs.cpp`, found by code reading, no test reproduces it).
+- Full ctest 25/25 (direct cmake/ninja). `run.bat` not run; no manual/GUI check.
+- `tst_resoraui` failure from PR #13: not reproduced in 600 runs (120 serial, 240 x4, 240 x12); cause unknown.
+- Phase 7 still IN PROGRESS: real power loss, real antivirus, SMB/USB and a full user volume need hardware/user.
+
+## 2026-12-29 Qt moved again; MSVC trial build [V automated]
+- `D:\Library\Qt6` was deleted (Qt 6.12.1 MinGW, MinGW 15.1, CMake, Ninja). Only replacement found: `E:\sdktest\Qt6\6.12.0\msvc2022_64` (E: is removable); see `.claude/rules/qt-path.md`. `run.bat`, CLAUDE.md and WORKFLOW.md still point to the old D: MinGW paths, so `run.bat` cannot build.
+- Trial: MSVC (vcvars64 from Visual Studio 2026) + VS's CMake/Ninja, separate `out/build-msvc`, no project files changed: build OK, ctest 25/25. App not launched; `run.bat` not used.
+- Open, user decision: switch the project to MSVC, or reinstall a MinGW kit.
+
+## 2026-12-29 Project switched to MSVC [U decision / V automated]
+- User chose MSVC (supersedes the "open, user decision" line above). `run.bat` now defaults to `E:\sdktest\Qt6\6.12.0\msvc2022_64`, finds Visual Studio with `vswhere` (`VS_DIR` override) and calls `vcvars64.bat`; `QT_TOOLS` is gone. CLAUDE.md, WORKFLOW.md, KNOWN_ISSUES.md updated.
+- Verified: old `out/build` removed, `run.bat /nolaunch /nocommit` exit 0, engine 128 OK, ctest 25/25 (Debug, MSVC 19.52). `windeployqt` run once by hand so the exe starts without Qt on PATH (not part of run.bat). App not launched; double-click association not rechecked. Uncommitted.
+
+## 2026-12-29 TASK-019 "Remove association" verified [V]
+- Run by Gemini `agy` (user-approved) via UI Automation on the real HKCU: Settings > Remove association > Remove; no error box; status text changed to not associated. Claude re-queried afterwards: `.resora` and `RESORA.resoraFile.1` absent. agy's before/after export of `HKCU\Software\Classes` differed only in those keys plus an Explorer BagMRU `MRUListEx` reorder (Claude did not re-diff). Closes TASK-019's remaining item. Association is currently NOT registered. Exports in `out/tmp/agy/` (git-ignored).
+- The earlier "Could not remove the RESORA file type" appeared only inside agy's sandbox.
+
+## 2026-12-29 TASK-018 loopback SMB testing and fixes [V automated] (uncommitted)
+- Sub-agent harness over `\\localhost\C$`: 101 checks, 95 passed, 6 real failures before the fixes (not re-run after them). Bundled export/open/overwrite/cancel/kill/lock worked.
+- Fixed: (1) linked export of UNC sources succeeded but could not be opened; now refused at export unless the document-relative path covers it; (2) destination reached by another spelling (UNC alias) could overwrite a source image; now refused by content; (3) free-space pre-check was skipped on UNC; (4) locked destination over SMB lost the "previous file was kept" text (no test).
+- Verified: separate MSVC Debug build (scratchpad); ctest 24/25, the one failure (`tst_properties`) was missing IMGAN_PYTHON/IMGAN_BACKEND_DIR and passed 8/8 with them. `tst_linkedexport` 16/16 with 2 new cases. `run.bat` not run; no GUI check.
+- Still untested: real network drop or NAS, SMB credentials, USB removal, power loss, real antivirus, full volume, mapped drives. Killed exports leave `*.tmp` beside the destination; nothing sweeps them. One unexplained 300 s stall of `tst_linkedexport::largeCollection` with TEMP on UNC (passed on rerun). TASK-018 stays Partial.
+
+## 2026-12-29 TASK-023 exit-1 cause found and fixed [V automated] (uncommitted)
+- Cause [V, sub-agent]: test race in `tst_singleinstance::missingFileIsForwardedButIgnored` (fixed 500 ms `qWait`, then `client.wait()` blocked the server thread); a slow client timed out. Reproduced on MSVC under load and forced with an 800 ms delay. Not a product defect. Link to the old MinGW exit-1 is inference.
+- Fix: the test waits for the client thread while the event loop runs. ctest 24/25 (only `tst_properties`, missing backend env in the scratch build); 100/100 repeat runs of `tst_singleinstance` exit 0.
+- Tip: run a test exe directly with `-o <file>,txt` (or `QT_FORCE_STDERR_LOGGING=1`), else failures print nothing. Other fixed timeouts in this test can still fail under extreme load.
+
+- 2026-12-29: the TASK-018 fixes and the TASK-023 test fix marked "(uncommitted)" above are committed on this branch; not pushed.
+
+## 2026-12-30 TASK-018: localhost share drops, Defender soak, message fixes [V automated] (uncommitted)
+- Run with /autonoma and two test sub-agents; harnesses and logs in `out/tmp/agents/2026-12-29/` (git-ignored, >1.5 GB, safe to delete).
+- Loopback SMB after `3c163b5`: 227/227 checks, incl. forced mapped-drive disconnect mid-export/mid-open (107). Not a real network/NAS drop (no timeouts or reconnects). Earlier 300 s stall not reproduced. `tst_linkedexport::largeCollection` cannot run with TEMP on UNC (UNC sources are now refused by design).
+- Defender soak (Defender only): 4000 exports + 2000 opens, 0 failures, mismatches or leftovers.
+- Fixed [U approved]: unreachable temp/source/resource no longer reported as missing/changed/truncated; leftover temp files (incl. the writer's `.tmp.XXXXXX`) named in failure messages; old-version backup removal retried and reported as a warning on success (shown in the export dialog). Nothing new is deleted.
+- Verified after the fixes: build OK, ctest 25/25 (MSVC Debug, `out/build`); disconnect harness rebuilt and re-run 107/107. The read-error message has no unit test (seen in the disconnect harness). Dialog warning line not visually verified. `run.bat` not run.
+- Open: kill-during-overwrite gap (KNOWN_ISSUES); real power loss, third-party antivirus, real NAS/network drop, USB removal, full volume. TASK-018 stays Partial.
+
+## 2026-12-30 TASK-018: leftover temp report, virtual-disk removal tests [V] (uncommitted)
+- /autonoma with two sub-agents; user chose to keep the hardware tests open [U]. Checklist: `manual-tests/phase7-hardware-checklist.md` (not run).
+- The next export to the same destination now names leftover `.tmp` files (never deletes them). Two message fixes: double period after a write error; unreachable-folder note says the temp name may have extra letters.
+- Sub-agent run on 256 MiB VHDs (NTFS and exFAT, `tst_exportrealvolume`, new `detach` mode): old modes pass; force-detach during export/open: 14/14 per file system, previous export unchanged, no false success/crash/hang; temp files up to about 50 MB stay on the media. Not a real USB pull or power cut. Not re-run after the two message fixes.
+- Verified on the merged code: MSVC Debug build in `out/build-qt6121`, ctest 25/25 (real-volume cases skip without a VHD), engine 128 OK. `run.bat` not run; no GUI check.
+- **Qt moved:** `E:\sdktest\Qt6` no longer exists; `E:\Tools\Frameworks\Qt\6.12.1\msvc2022_64` works. `run.bat`, CLAUDE.md and `.claude/rules/qt-path.md` still point to the missing kit (user decision open).
+
+## 2026-12-30 Qt path updated [U]
+- `run.bat`, CLAUDE.md, WORKFLOW.md, KNOWN_ISSUES.md and `rules/qt-path.md` now point to `E:\Tools\Frameworks\Qt\6.12.1\msvc2022_64` (supersedes the "user decision open" line above).
+
+## 2026-12-30 TASK-018 closed, hardware cases waived [U]
+- The user chose not to run the real-hardware cases (cannot provide the hardware as a solo developer); they are out of scope and remain UNTESTED. Checklist kept in .claude/memory/manual-tests/phase7-hardware-checklist.md. TASK-018 / Phase 7 marked COMPLETED on the automated and simulation tests; not manually verified. The app needs none of that hardware. Supersedes earlier 'Phase 7 IN PROGRESS' and 'TASK-018 stays Partial' lines.
+
+## 2026-12-30 /hacker-bug-fix pass [V]
+- Skill copied from PrismView to `.claude/skills/hacker-bug-fix/` (untracked). Report only, no product code changed. Findings: KNOWN_ISSUES.md (2026-12-30 engine bug hunt).
+- Baseline: engine 128 OK, ctest 25/25 (existing `out/build`, not rebuilt). No GUI launch. C++ not deeply reviewed.
+- Later 2026-12-30 [U]: fix all four, with regression tests, no commit/push. Done: engine 133 OK (the 5 new tests fail on the old code), ctest 25/25 (existing `out/build`). No GUI launch, no manual check.
+
+## 2026-12-30 /hacker-bug-fix loop, pass 2 [V] (uncommitted)
+- Fixed: duplicate results over 4 MiB failed as `protocol_error` (limit now 128 MiB, parser no longer rescans); low-threshold grouping was silent and slow (direct comparison + progress); infinite DPI made invalid JSON; thumbnail/preview workers tested `QPointer` off the GUI thread (code reading, not reproduced).
+- Verified: engine 135 OK, MSVC build of `out/build`, ctest 25/25. App not launched; no manual check; `run.bat` not used.
+- Not yet reviewed: `mainwindow.cpp`, `.resora` reader/export code (only tests run), locations UI, dashboard serialize/restore.
+
+## 2026-12-30 /hacker-bug-fix loop, pass 3 [V] (uncommitted)
+- Reviewed `.resora` reader/parser/extractor, dashboard serialize/restore, `mainwindow.cpp`: no defect found in the first two.
+- Fixed: Compare "From collection" and relink folder search followed junctions (new `backend/workflow/folderwalk.h`; test failed 4 vs 2 before); "Open in Analytics" showed the current import beside an older scan's numbers, and Compare ignored a changed subfolder toggle (both from code reading, no test).
+- Verified: MSVC build, ctest 25/25. App not launched.
+- Not yet reviewed: other widgets (source picker, properties, duplicates setup, saved locations, settings), export/finalizer internals.
+
+## 2026-12-30 /hacker-bug-fix loop, pass 4 and stop [V] (uncommitted)
+- Fixed: Compare kept "Cancelled." as an image's metadata when it was reselected while its job was cancelling (test added, failed before). Import, properties dialog, report selector and saved-locations code showed no other defect.
+- Verified: MSVC build, ctest 25/25. App not launched in any of the loop's passes; no manual check.
+- Loop stopped. Not reviewed in depth: settings dialog, export/finalizer internals (tests only).
+- Open observation, not changed: single-file import accepts fewer extensions than folder scans (`importselection.cpp` vs Pillow's list).
+
+## 2026-12-30 Visual duplicate verification [V] (committed: 95c026b engine, 437bd7e GUI; not pushed)
+- Similar groups are now checked pixel by pixel (`duplicates/verify.py`): pixel_identical / visually_same / similar_only; rotated and mirrored copies are candidates; new engine command `difference`; GUI `DifferenceView` (Differences button on similar rows and in Compare).
+- Verified (automated): engine 143 tests, MSVC build, ctest 25/25. Renders inspected: Duplicates similar list and the difference view (real backend run, synthetic images). App not launched; no manual check; not tried on real photos.
+- Cropped/edited matching added after the user approved the download (opencv-python-headless 5.1.0.95, numpy 2.6.0 in `out/.venv`; both in `requirements.txt`). Verified: engine 147 tests, ctest 25/25, crop+edit difference render. Synthetic timing: 202 images 1600x1200 took ~49 s total.
+
+## 2026-12-31 TASK-031 evaluation [V]
+- Test set: copy of 32 wallpaper PNGs (AI-made, not camera photos) + 8 altered copies with known origin. Threshold 90.
+- Engine CLI: all 8 altered copies grouped with the right origin; no false matches or misses on visual review (sub-agent); 31-34 s for 40 files.
+- On screen (Claude, computer use, `run.bat /nocommit`): 2 exact + 8 similar groups; all 8 similar verdict labels read and matching the engine; Differences opened from Duplicates (Itachi pair, crop pair) and from Compare (crop pair); crop dialogs looked correct in both orders.
+- Not opened on screen: Differences for the mirrored, rotated, resized, JPEG, brightness and painted-box pairs. Not tried: camera photos.
+- Bug confirmed on screen (KNOWN_ISSUES 2026-12-31), not fixed. `docs/progress` not updated: TASK-031 still shows needs_verification there.
+- `run.bat /nocommit /nolaunch`: build OK, ctest 25/25.
+
+## 2026-12-31 verdict order bug fixed, TASK-031 completed [V, bcfaaca]
+- User approved the fix. `features.align_both` aligns both directions; used by `difference` and the crop stage. Rule: whole picture on both sides in either direction = the pixel verdict stands; otherwise cropped/edited.
+- 148 engine tests pass (new one in `test_cropped.py`, align stubbed). On screen: Itachi pair reads "Looks similar only" in the list, the Duplicates dialog and the Compare dialog. `docs/progress` marks TASK-031 completed. Supersedes the "not fixed" line above.
+- Still open: pixel-check rows never consult alignment (a same-shape crop found by dHash could read "similar only" in the list and "cropped" in Differences; not observed); wording issues in KNOWN_ISSUES; camera photos untried.

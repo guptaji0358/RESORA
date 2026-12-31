@@ -9,6 +9,7 @@ what a scan does not need (colour, ICC, DPI, EXIF, stored size, frames).
 from __future__ import annotations
 
 import io
+import math
 import os
 from pathlib import Path
 from typing import Any
@@ -51,7 +52,9 @@ def _positive_pair(value: Any) -> tuple[float, float] | None:
         x, y = float(value[0]), float(value[1])
     except (TypeError, ValueError, IndexError):
         return None
-    return (round(x, 2), round(y, 2)) if x > 0 and y > 0 else None
+    if not (math.isfinite(x) and math.isfinite(y) and x > 0 and y > 0):
+        return None  # Infinity would make the result line invalid JSON
+    return (round(x, 2), round(y, 2))
 
 
 def _dpi(img: Image.Image, exif_info: dict[str, Any]) -> dict[str, Any] | None:
@@ -65,10 +68,11 @@ def _dpi(img: Image.Image, exif_info: dict[str, Any]) -> dict[str, Any] | None:
         unit = int(float(values.get("ResolutionUnit", 2)))
     except (KeyError, ValueError):
         return None
-    if x <= 0 or y <= 0 or unit not in (2, 3):
+    if unit not in (2, 3):
         return None  # unit 1 = "no absolute unit": not a DPI
     scale = 2.54 if unit == 3 else 1.0
-    return {"x": round(x * scale, 2), "y": round(y * scale, 2), "source": "EXIF"}
+    pair = _positive_pair((x * scale, y * scale))
+    return {"x": pair[0], "y": pair[1], "source": "EXIF"} if pair else None
 
 
 def _color(img: Image.Image) -> dict[str, Any]:

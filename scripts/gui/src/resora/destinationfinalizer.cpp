@@ -108,7 +108,12 @@ namespace detail {
 FinalizeResult finalizeWith(const FinalizeOps &ops, const QString &tmp, const QString &target)
 {
     if (ops.flush) {  // nothing has moved yet: failure keeps the previous destination and the temp file
-        const FlushResult f = ops.flush(tmp);
+        FlushResult f = ops.flush(tmp);
+        // A scanner or indexer may briefly hold the new file: retry the open like the move below.
+        for (int attempt = 1; f.openFailed && isTransient(f.error) && attempt < ops.attempts; ++attempt) {
+            QThread::msleep(50u * unsigned(attempt));
+            f = ops.flush(tmp);
+        }
         if (f.error != 0)
             return failure(FinalizeStatus::Failed,
                            (f.openFailed ? QStringLiteral("Could not open the new file to flush it to disk (Windows error %1); the previous file was kept")
@@ -127,8 +132,17 @@ FinalizeResult finalizeWith(const FinalizeOps &ops, const QString &tmp, const QS
             const QString backup = tempSiblingName(target);
             last = ops.replace(target, tmp, backup);
             if (last == 0) {
-                QFile::remove(backup);  // ReplaceFileW succeeded => the backup is the OLD content; best effort
-                return {};
+                // ReplaceFileW succeeded => the backup is the OLD content. A scanner may hold it briefly: retry.
+                FinalizeResult done;
+                for (int tries = 1; !QFile::remove(backup) && QFileInfo::exists(backup); ++tries) {
+                    if (tries >= ops.attempts) {
+                        done.message = QStringLiteral("Saved, but a copy of the previous version could not be removed: ")
+                                       + native(backup);
+                        break;
+                    }
+                    QThread::msleep(50u * unsigned(tries));
+                }
+                return done;
             }
             const FinalizeResult settled = settleAfterFailedReplace(ops, tmp, target, backup, last);
             if (settled.status == FinalizeStatus::NeedsAttention)
@@ -140,7 +154,8 @@ FinalizeResult finalizeWith(const FinalizeOps &ops, const QString &tmp, const QS
             break;
         QThread::msleep(50u * unsigned(attempt));
     }
-    return describe(last, hadPrevious);
+    // Over SMB a locked existing file can fail the move with "access denied" instead of "already exists".
+    return describe(last, hadPrevious || QFileInfo::exists(target));
 }
 
 }  // namespace detail
@@ -148,7 +163,10 @@ FinalizeResult finalizeWith(const FinalizeOps &ops, const QString &tmp, const QS
 FinalizeResult finalizeDestination(const QString &tmp, const QString &target)
 {
     if (!QFileInfo(tmp).isFile())
-        return failure(FinalizeStatus::TempMissing, QStringLiteral("The finished temporary file is missing"), 0);
+        return failure(FinalizeStatus::TempMissing,
+                       QStringLiteral("The finished temporary file is missing or can no longer be reached "
+                                      "(was the drive or share disconnected?)"),
+                       0);
     if (QFileInfo(target).isDir())
         return failure(FinalizeStatus::DestinationInvalid, QStringLiteral("The destination is a folder"), 0);
 

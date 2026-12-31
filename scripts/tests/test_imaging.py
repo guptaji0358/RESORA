@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import hashlib
+import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -33,6 +36,33 @@ class Discovery(unittest.TestCase):
             self.assertEqual(flat.skipped, 1)
             deep = discover(root, True, ext)
             self.assertEqual(sorted(p.name for p in deep.files), ["a.png", "b.JPG"])
+
+    @unittest.skipUnless(sys.platform == "win32", "junctions are Windows-only")
+    def test_junctions_are_followed_once_and_cannot_loop(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as other:
+            root = Path(tmp) / "root"
+            make(root / "a.png")
+            make(root / "sub" / "b.png")
+            make(Path(other) / "c.png")
+            links = {"self1": root, "self2": root, "above": Path(tmp), "again": root / "sub", "out": Path(other)}
+            made = []
+            try:
+                for name, target in links.items():
+                    subprocess.run(["cmd", "/c", "mklink", "/J", str(root / name), str(target)],
+                                   check=True, capture_output=True)
+                    made.append(root / name)
+                calls = []
+
+                def check():
+                    calls.append(1)
+                    self.assertLess(len(calls), 50, "discovery is looping")
+
+                found = discover(root, True, candidate_extensions(), check)
+                self.assertEqual([p.relative_to(root).as_posix() for p in found.files],
+                                 ["a.png", "out/c.png", "sub/b.png"])
+            finally:
+                for link in made:
+                    os.rmdir(link)  # removes the link only, before the temp folders go
 
     def test_cancel_propagates(self):
         def stop():

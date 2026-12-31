@@ -28,4 +28,8 @@ QByteArray encodeActivateRequest();
 // True only for a valid v1 activate request line (with or without the trailing '\n').
 bool decodeActivateRequest(const QByteArray &line);
 
+// The running instance writes this line after it has read a request and before it closes the connection.
+// The sender reports "Forwarded" only after receiving it (a bare disconnect is not proof of handoff).
+inline constexpr char kAcknowledgement[] = "ok\n";
+
 }  // namespace singleinstance

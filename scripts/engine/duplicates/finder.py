@@ -11,11 +11,14 @@ from typing import Any, Callable
 
 from ..imaging.analyzer import analyze_file
 from .cache import DSTATUS_FLAT, DSTATUS_OK, FingerprintCache
+from .croppedgroups import add_cropped
 from .exact import FileStat, find_exact
-from .perceptual import FingerprintError, fingerprint, similarity
+from .perceptual import FingerprintError, fingerprints, similarity
+from .pixels import ORIENTATIONS
 from .savings import exact_group_bytes, exact_group_savings
 from .similar import Item, category, cluster
 from .sources import Sources
+from .verifygroups import verify_groups
 
 ALGORITHM = "dhash-128"
 DEFAULT_THRESHOLD = 90.0
@@ -104,8 +107,15 @@ def find_duplicates(
         similar_groups: list[dict[str, Any]] = []
         fingerprinted = fp_hits = flat = 0
         if settings.similar:
-            similar_groups, fingerprinted, fp_hits, flat = _similar(
+            similar_groups, fingerprinted, fp_hits, flat, images, copies = _similar(
                 stats, exact, sizes, cache, settings.threshold, meta, skipped, check, _Throttle(progress, "Comparing"))
+            verify_groups(similar_groups, check, _Throttle(progress, "Verifying"))
+
+            def row(path: Path) -> dict[str, Any]:
+                return {**_entry(path, sizes[path], meta), "identical_copies": copies.get(path, 0)}
+
+            if settings.threshold < 100:  # 100 asks for identical fingerprints only
+                add_cropped(similar_groups, images, row, check, _Throttle(progress, "Matching crops"))
     finally:
         cache.close()
     exact_savings = sum(g["savings_bytes"] for g in exact_groups)
@@ -120,7 +130,7 @@ def find_duplicates(
             "exact_groups": len(exact_groups), "exact_files": len(exact_paths),
             "exact_extra_files": sum(g["count"] - 1 for g in exact_groups),
             "exact_bytes": exact_bytes, "exact_savings_bytes": exact_savings,
-            "similar_groups": len(similar_groups),
+            "similar_groups": len(similar_groups), **_verdict_counts(similar_groups),
             "similar_files": sum(len(g["files"]) for g in similar_groups), "similar_bytes": similar_bytes,
             "skipped": len(skipped), "duplicates_ignored": sources.duplicates,
         },
@@ -130,6 +140,11 @@ def find_duplicates(
         "skipped_truncated": len(skipped) > MAX_SKIPPED_LISTED,
         "cache_warning": cache.warning,
     }
+
+
+def _verdict_counts(groups: list[dict[str, Any]]) -> dict[str, int]:
+    verdicts = [f.get("verdict") for g in groups for f in g["files"]]
+    return {name + "_files": verdicts.count(name) for name in ("pixel_identical", "visually_same", "cropped", "edited")}
 
 
 def _similar(stats, exact, sizes, cache, threshold, meta, skipped, check, progress):
@@ -150,12 +165,12 @@ def _similar(stats, exact, sizes, cache, threshold, meta, skipped, check, progre
     for index, f in enumerate(representatives, start=1):
         check()
         cached = cache.get(f.path, f.size, f.mtime)
-        bits: int | None
+        bits: tuple[int, ...] | None
         if cached and cached["dstatus"] in (DSTATUS_OK, DSTATUS_FLAT):
             bits, hits = cached["dhash"], hits + 1
         else:
             try:
-                bits = fingerprint(f.path)
+                bits = fingerprints(f.path)
             except FingerprintError as exc:
                 skipped.append({"path": str(f.path), "status": exc.status, "error": exc.message})
                 progress(index, len(representatives), f.path.name)
@@ -169,10 +184,10 @@ def _similar(stats, exact, sizes, cache, threshold, meta, skipped, check, progre
         info = _entry(f.path, f.size, meta)
         if info["status"] != "ok" or not info["width"] or not info["height"]:
             continue
-        items.append(Item(index - 1, bits, info["width"] / info["height"]))  # key = position in `representatives`
+        items.append(Item(index - 1, bits[0], info["width"] / info["height"], bits))  # key = position in `representatives`
     groups = []
     for number, matches in enumerate(sorted(
-            cluster(items, threshold, check), key=lambda g: -sum(representatives[m.key].size for m in g)), start=1):
+            cluster(items, threshold, check, lambda done, total: progress(done, total, "grouping")), key=lambda g: -sum(representatives[m.key].size for m in g)), start=1):
         files, lowest = [], 100.0
         for m in matches:
             f = representatives[m.key]
@@ -180,8 +195,10 @@ def _similar(stats, exact, sizes, cache, threshold, meta, skipped, check, progre
             lowest = min(lowest, score)
             row = _entry(f.path, f.size, meta)
             row.update({"similarity": score, "distance": m.distance, "category": category(score),
-                        "anchor": m is matches[0], "identical_copies": copies.get(f.path, 0)})
+                        "anchor": m is matches[0], "identical_copies": copies.get(f.path, 0),
+                        "orientation": m.orientation, "transform": ORIENTATIONS[m.orientation][1]})
             files.append(row)
         groups.append({"id": f"s{number}", "count": len(files), "category": category(lowest),
                        "lowest_similarity": lowest, "total_bytes": sum(r["file_size"] for r in files), "files": files})
-    return groups, fingerprinted, hits, flat
+    images = [representatives[item.key].path for item in items]
+    return groups, fingerprinted, hits, flat, images, copies
