@@ -104,3 +104,6 @@ Brings the TASK-024, 025 and 026 tests from their old branches onto main.
 
 
 test(singleinstance): cover handoff while the open handler blocks
+
+
+docs: carry over the single-instance timeout note and close TASK-032/033
