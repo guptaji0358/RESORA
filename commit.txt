@@ -90,3 +90,9 @@ Similar images are now judged pixel-identical, visually the same or similar
 only; rotated, mirrored, cropped and edited copies are found (adds OpenCV and
 NumPy), and a Differences view marks the changed areas from the Duplicate
 Finder and Compare.
+
+
+fix(engine): give a pair the same verdict whichever file comes first
+
+Alignment is now tried in both directions, so the Duplicate Finder row and the
+Differences view agree; records the TASK-031 on-screen check.

@@ -99,3 +99,7 @@ None confirmed (per docs). Insights redesign unassessed [?].
 ## 2026-12-30 Visual verification limits [V]
 - "Visually the same" can miss very small changes (small text on a 3000x2000 synthetic image passed). Limits not measured on real photos.
 - Crop/edit matching (ORB): mirrored crops are not found; very small or low-detail crops may be missed (large collections use an approximate index); tested on synthetic images only. Scan ~0.25 s per image on synthetic 1600x1200 files. Two groups related only by a crop are not merged. Brightness/colour edits are not matched on purpose.
+
+## 2026-12-31 `difference` verdict depends on file order [V, FIXED 2026-12-31 in bcfaaca]
+`commands/difference.py` keeps `similar_only` when alignment of (first, second) is `same_frame`; reversed order can align as not same_frame and return `edited`. Seen on a real pair (two Itachi wallpapers): the Duplicate Finder row says edited (crop stage, `croppedgroups.py`), while Differences calls (anchor, member) and returns `similar_only`. Reproduced by CLI in both orders; Confirmed on screen: Duplicates row "Same picture, edited", its Differences dialog "Looks similar only (pixels differ), 5.50% marked". Related: a painted-box edit found by the dHash stage is labelled "similar only", while the crop stage would call it edited.
+Minor wording issues seen on screen (same date): group header "≥ 100.0% match"; rotated copy is "Pixel-identical" with "98.4% match"; crop dialog says "0.00% of the picture marked" while about half is tinted blue.

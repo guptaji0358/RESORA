@@ -377,3 +377,16 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 - Similar groups are now checked pixel by pixel (`duplicates/verify.py`): pixel_identical / visually_same / similar_only; rotated and mirrored copies are candidates; new engine command `difference`; GUI `DifferenceView` (Differences button on similar rows and in Compare).
 - Verified (automated): engine 143 tests, MSVC build, ctest 25/25. Renders inspected: Duplicates similar list and the difference view (real backend run, synthetic images). App not launched; no manual check; not tried on real photos.
 - Cropped/edited matching added after the user approved the download (opencv-python-headless 5.1.0.95, numpy 2.6.0 in `out/.venv`; both in `requirements.txt`). Verified: engine 147 tests, ctest 25/25, crop+edit difference render. Synthetic timing: 202 images 1600x1200 took ~49 s total.
+
+## 2026-12-31 TASK-031 evaluation [V]
+- Test set: copy of 32 wallpaper PNGs (AI-made, not camera photos) + 8 altered copies with known origin. Threshold 90.
+- Engine CLI: all 8 altered copies grouped with the right origin; no false matches or misses on visual review (sub-agent); 31-34 s for 40 files.
+- On screen (Claude, computer use, `run.bat /nocommit`): 2 exact + 8 similar groups; all 8 similar verdict labels read and matching the engine; Differences opened from Duplicates (Itachi pair, crop pair) and from Compare (crop pair); crop dialogs looked correct in both orders.
+- Not opened on screen: Differences for the mirrored, rotated, resized, JPEG, brightness and painted-box pairs. Not tried: camera photos.
+- Bug confirmed on screen (KNOWN_ISSUES 2026-12-31), not fixed. `docs/progress` not updated: TASK-031 still shows needs_verification there.
+- `run.bat /nocommit /nolaunch`: build OK, ctest 25/25.
+
+## 2026-12-31 verdict order bug fixed, TASK-031 completed [V, bcfaaca]
+- User approved the fix. `features.align_both` aligns both directions; used by `difference` and the crop stage. Rule: whole picture on both sides in either direction = the pixel verdict stands; otherwise cropped/edited.
+- 148 engine tests pass (new one in `test_cropped.py`, align stubbed). On screen: Itachi pair reads "Looks similar only" in the list, the Duplicates dialog and the Compare dialog. `docs/progress` marks TASK-031 completed. Supersedes the "not fixed" line above.
+- Still open: pixel-check rows never consult alignment (a same-shape crop found by dHash could read "similar only" in the list and "cropped" in Differences; not observed); wording issues in KNOWN_ISSUES; camera photos untried.
