@@ -101,3 +101,6 @@ Differences view agree; records the TASK-031 on-screen check.
 test(resora): port finalizer lock, sharing-lock and relink tests
 
 Brings the TASK-024, 025 and 026 tests from their old branches onto main.
+
+
+test(singleinstance): cover handoff while the open handler blocks

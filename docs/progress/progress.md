@@ -2,15 +2,15 @@
 
 **Project:** RESORA  
 **Scope:** Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory  
-**Review:** `rev-20261231-220000` at 2026-12-31T22:00:00+05:30  
+**Review:** `rev-20261231-230000` at 2026-12-31T23:00:00+05:30  
 **Dashboard:** [progress.html](progress.html)
 
 ## Summary
 
 | Measure | Value |
 |---|---|
-| Completed (verified) | 30 / 33 (90.9%) |
-| Partial (not completed; finish the listed step, do not restart) | 3 (9.1%) |
+| Completed (verified) | 31 / 33 (93.9%) |
+| Partial (not completed; finish the listed step, do not restart) | 2 (6.1%) |
 | Needs verification | 0 (0.0%) |
 | Remaining | 0 (0.0%) |
 | Calculation method | equal |
@@ -45,6 +45,7 @@
 - [x] **TASK-024: Finalizer lock tests on real file locks (branch Claude/determined-hawking-05f05b)** — tst_finalizerlocks ported; 7/7 passed
 - [x] **TASK-025: Linked rename-window tests (branch Claude/pensive-boyd-be9e59)** — Two sharing-lock tests ported to tst_exportlowdisk; 32/32 passed. The old rename-window test was not ported: main now reports that edit as a source problem and already tests it.
 - [x] **TASK-026: Relink 'Choose Replacement' UI tests (branch Claude/practical-boyd-5b870c)** — Two relink button tests ported to tst_resoraui; 20/20 passed
+- [x] **TASK-028: Second-launch .resora handoff fix (branch backup/second-launch-fix-847df79)** — Old fix is superseded: main acknowledges before reacting. Its test was added to tst_singleinstance; 14/14 passed, five ctest runs.
 - [x] **TASK-030: Visual duplicate verification engine** — 147 engine tests OK. Tested on generated images only.
 - [x] **TASK-031: Match verdicts and difference view on screen** — On-screen check on 40 wallpaper images (32 copies plus 8 altered): verdicts and Differences from Duplicate Finder and Compare. Found a verdict that depended on file order, fixed it (bcfaaca) and rechecked. Camera photos not tried.
 
@@ -56,7 +57,6 @@
 
 Partial means some work and evidence exist, but the task is not complete. Do not restart these from scratch; finish the listed remaining step.
 
-- [ ] **Partial: TASK-028: Second-launch .resora handoff fix (branch backup/second-launch-fix-847df79)** — Decide whether the fix on backup/second-launch-fix-847df79 is still needed beside the current single-instance code; it conflicts.
 - [ ] **Partial: TASK-032: Unmerged memory notes on old docs branches** — Review the notes and carry over what is still true, or delete the branches.
 - [ ] **Partial: TASK-033: Leftover changes on inspiring-herschel and kind-meninsky** — Compare the leftovers with main; port what is still needed, or delete the branches.
 
@@ -87,6 +87,7 @@ None.
 
 ## Review History
 
+- `rev-20261231-230000`: 31/33 completed
 - `rev-20261231-220000`: 30/33 completed
 - `rev-20261231-213000`: 27/33 completed
 - `rev-20261231-203500`: 31/31 completed
