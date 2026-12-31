@@ -6,15 +6,15 @@
     "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory"
   },
   "review": {
-    "review_id": "rev-20261231-213000",
-    "reviewed_at": "2026-12-31T21:30:00+05:30",
+    "review_id": "rev-20261231-220000",
+    "reviewed_at": "2026-12-31T22:00:00+05:30",
     "history_mode": "preserve",
     "dashboard_complexity": "detailed",
     "theme": "auto",
     "interaction_mode": "skipped_defaults",
     "assumptions": [
-      "Branch audit against main; only task status for unmerged work changed.",
-      "Partial means the work exists on a branch but is not on main."
+      "Targeted update for TASK-024, 025 and 026 after porting their tests.",
+      "Other tasks are carried over unchanged."
     ],
     "limitations": [
       "TASK-031: tried on AI-made wallpapers, not camera photos; the order fix is in bcfaaca.",
@@ -26,18 +26,18 @@
   },
   "calculation": {
     "method": "equal",
-    "verified_completion_pct": 81.8,
+    "verified_completion_pct": 90.9,
     "estimated_progress_pct": null,
     "needs_verification_pct": 0.0,
-    "partial_pct": 18.2,
+    "partial_pct": 9.1,
     "remaining_pct": 0.0,
     "weights_source": "none",
     "notes": "Equal task weighting."
   },
   "statistics": {
     "total_tasks": 33,
-    "completed_count": 27,
-    "partial_count": 6,
+    "completed_count": 30,
+    "partial_count": 3,
     "remaining_count": 0,
     "needs_verification_count": 0,
     "categories": [
@@ -100,11 +100,11 @@
       {
         "name": ".resora",
         "total": 16,
-        "completed": 13,
-        "partial": 3,
+        "completed": 16,
+        "partial": 0,
         "remaining": 0,
         "needs_verification": 0,
-        "verified_completion_pct": 81.2
+        "verified_completion_pct": 100.0
       },
       {
         "name": "App",
@@ -881,7 +881,7 @@
       "id": "TASK-024",
       "title": "Finalizer lock tests on real file locks (branch Claude/determined-hawking-05f05b)",
       "description": "tst_finalizerlocks added; not in lias branch.",
-      "status": "partial",
+      "status": "completed",
       "category": ".resora",
       "branch": "lias-stage5-6-and-phase7",
       "weight": null,
@@ -890,23 +890,28 @@
           "type": "test",
           "location": "scripts/gui/tests/resora/tst_finalizerlocks.cpp",
           "detail": "ctest 1/1 passed; QtTest 7/7 passed on Claude/determined-hawking-05f05b (6e76920)"
+        },
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/resora/tst_finalizerlocks.cpp",
+          "detail": "tst_finalizerlocks ported; 7/7 passed (full ctest 26/26, 2026-12-31)"
         }
       ],
       "verification": {
-        "verified": false,
+        "verified": true,
         "method": "test_run",
-        "detail": "Branch Claude/determined-hawking-05f05b (6e76920) in isolated worktree: ctest -R tst_finalizerlocks 1/1 passed (3.22s); tst_finalizerlocks.exe 7/7 passed (exit 0). Not merged into lias-stage5-6-and-phase7 (checked 2026-12-29). Not on main (checked 2026-12-31).",
-        "what_needs_checking": "Port the finalizer lock test from Claude/determined-hawking-05f05b onto current main; build and run it."
+        "detail": "tst_finalizerlocks ported; 7/7 passed",
+        "what_needs_checking": null
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261231-213000"
+      "last_updated_review_id": "rev-20261231-220000"
     },
     {
       "id": "TASK-025",
       "title": "Linked rename-window tests (branch Claude/pensive-boyd-be9e59)",
       "description": "Rename-window and transient lock tests added on branch.",
-      "status": "partial",
+      "status": "completed",
       "category": ".resora",
       "branch": "lias-stage5-6-and-phase7",
       "weight": null,
@@ -915,23 +920,28 @@
           "type": "test",
           "location": "scripts/gui/tests/resora/tst_linkedexport.cpp",
           "detail": "tst_linkedexport 13/13 and tst_exportlowdisk 32/32 passed on Claude/pensive-boyd-be9e59 (77fb0db)"
+        },
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/resora/tst_exportlowdisk.cpp",
+          "detail": "Two sharing-lock tests ported to tst_exportlowdisk; 32/32 passed. The old rename-window test was not ported: main now reports that edit as a source problem and already tests it. (full ctest 26/26, 2026-12-31)"
         }
       ],
       "verification": {
-        "verified": false,
+        "verified": true,
         "method": "test_run",
-        "detail": "Branch Claude/pensive-boyd-be9e59 (77fb0db) in isolated worktree: ctest 2/2 passed (40.02s); tst_linkedexport.exe 13/13 passed; tst_exportlowdisk.exe 32/32 passed (exit 0). Not on main (checked 2026-12-31).",
-        "what_needs_checking": "Port the rename-window tests from Claude/pensive-boyd-be9e59 onto current main; build and run them."
+        "detail": "Two sharing-lock tests ported to tst_exportlowdisk; 32/32 passed. The old rename-window test was not ported: main now reports that edit as a source problem and already tests it.",
+        "what_needs_checking": null
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261231-213000"
+      "last_updated_review_id": "rev-20261231-220000"
     },
     {
       "id": "TASK-026",
       "title": "Relink 'Choose Replacement' UI tests (branch Claude/practical-boyd-5b870c)",
       "description": "83 lines added to tst_resoraui on branch; memory notes test flake findings.",
-      "status": "partial",
+      "status": "completed",
       "category": ".resora",
       "branch": "lias-stage5-6-and-phase7",
       "weight": null,
@@ -940,17 +950,22 @@
           "type": "test",
           "location": "scripts/gui/tests/resora/tst_resoraui.cpp",
           "detail": "5/5 consecutive runs exited 0 on Claude/practical-boyd-5b870c (1003c5e)"
+        },
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/resora/tst_resoraui.cpp",
+          "detail": "Two relink button tests ported to tst_resoraui; 20/20 passed (full ctest 26/26, 2026-12-31)"
         }
       ],
       "verification": {
-        "verified": false,
+        "verified": true,
         "method": "test_run",
-        "detail": "Branch Claude/practical-boyd-5b870c (1003c5e) in isolated worktree: tst_resoraui.exe passed 5/5 consecutive runs (exit 0, 3m19s total, no flake). Not on main (checked 2026-12-31).",
-        "what_needs_checking": "Port the relink UI tests from Claude/practical-boyd-5b870c onto current main; build and run them."
+        "detail": "Two relink button tests ported to tst_resoraui; 20/20 passed",
+        "what_needs_checking": null
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261231-213000"
+      "last_updated_review_id": "rev-20261231-220000"
     },
     {
       "id": "TASK-027",
@@ -1174,11 +1189,11 @@
       ],
       "statistics": {
         "total_tasks": 33,
-        "completed_count": 27,
-        "partial_count": 6,
+        "completed_count": 30,
+        "partial_count": 3,
         "remaining_count": 0,
         "needs_verification_count": 0,
-        "verified_completion_pct": 81.8
+        "verified_completion_pct": 90.9
       },
       "tasks": [],
       "summary": "Merged into main by PR #14."

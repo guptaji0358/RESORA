@@ -398,3 +398,7 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 
 ## 2026-12-31 branch audit [V]
 - PR #14 merged lias into main. User chose: merge only the two cleanly merging docs branches (confident-bose checklist, upbeat-curie Insights record); everything else unmerged is partial in `docs/progress` (TASK-024, 025, 026, 028, 032, 033). No branch deleted.
+
+## 2026-12-31 branch tests ported (TASK-024, 025, 026) [V, 7e372f9]
+- On `port-branch-tests` (PR #15 was merged first): new `tst_finalizerlocks`, two sharing-lock tests in `tst_exportlowdisk`, two relink button tests in `tst_resoraui`. `run.bat /nocommit /nolaunch`: ctest 26/26; new functions ran, none skipped.
+- Not ported: the old `editBetweenFinalRehashAndRenameRecordsVerifiedHash` (expects success; `main` now reports a source problem and tests that). Tracker 30/33.

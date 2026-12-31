@@ -96,3 +96,8 @@ fix(engine): give a pair the same verdict whichever file comes first
 
 Alignment is now tried in both directions, so the Duplicate Finder row and the
 Differences view agree; records the TASK-031 on-screen check.
+
+
+test(resora): port finalizer lock, sharing-lock and relink tests
+
+Brings the TASK-024, 025 and 026 tests from their old branches onto main.
