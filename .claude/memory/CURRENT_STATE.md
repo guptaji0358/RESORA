@@ -408,3 +408,6 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 
 ## 2026-12-31 TASK-032 and 033 closed [U chose, V reviewed]
 - Reviewed against `main` and deleted by user choice (tip commits, in case one is needed): `Claude/heuristic-bose-da274e` c9d25ac, `Claude/infallible-mendel-d21e7d` af14445, `Claude/optimistic-murdock-ad3b79` 78607d6, `Claude/priceless-einstein-c6de06` 3c7d319, `docs/sync-merged-state` 6bdf6e8, `Claude/inspiring-herschel-83c8e5` 8a8c6fa (also on origin), `Claude/kind-meninsky-1de22c` 30f99fe. The unrun real-volume runbook was not carried over. Tracker 33/33.
+
+## 2027-01-01 three December UI findings fixed [V automated] (uncommitted)
+- Details in KNOWN_ISSUES.md (2027-01-01). ctest 26/26, engine 149 OK. Not manually verified.
