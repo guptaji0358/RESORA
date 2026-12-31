@@ -6,14 +6,14 @@
     "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory"
   },
   "review": {
-    "review_id": "rev-20261231-220000",
-    "reviewed_at": "2026-12-31T22:00:00+05:30",
+    "review_id": "rev-20261231-230000",
+    "reviewed_at": "2026-12-31T23:00:00+05:30",
     "history_mode": "preserve",
     "dashboard_complexity": "detailed",
     "theme": "auto",
     "interaction_mode": "skipped_defaults",
     "assumptions": [
-      "Targeted update for TASK-024, 025 and 026 after porting their tests.",
+      "Targeted update for TASK-028 only.",
       "Other tasks are carried over unchanged."
     ],
     "limitations": [
@@ -26,18 +26,18 @@
   },
   "calculation": {
     "method": "equal",
-    "verified_completion_pct": 90.9,
+    "verified_completion_pct": 93.9,
     "estimated_progress_pct": null,
     "needs_verification_pct": 0.0,
-    "partial_pct": 9.1,
+    "partial_pct": 6.1,
     "remaining_pct": 0.0,
     "weights_source": "none",
     "notes": "Equal task weighting."
   },
   "statistics": {
     "total_tasks": 33,
-    "completed_count": 30,
-    "partial_count": 3,
+    "completed_count": 31,
+    "partial_count": 2,
     "remaining_count": 0,
     "needs_verification_count": 0,
     "categories": [
@@ -109,11 +109,11 @@
       {
         "name": "App",
         "total": 3,
-        "completed": 1,
-        "partial": 2,
+        "completed": 2,
+        "partial": 1,
         "remaining": 0,
         "needs_verification": 0,
-        "verified_completion_pct": 33.3
+        "verified_completion_pct": 66.7
       },
       {
         "name": "Docs",
@@ -996,7 +996,7 @@
       "id": "TASK-028",
       "title": "Second-launch .resora handoff fix (branch backup/second-launch-fix-847df79)",
       "description": "Hands off a second-launch .resora before the modal dashboard opens; not on lias branch.",
-      "status": "partial",
+      "status": "completed",
       "category": "App",
       "branch": "lias-stage5-6-and-phase7",
       "weight": null,
@@ -1010,17 +1010,22 @@
           "type": "runtime",
           "location": "backup/second-launch-fix-847df79:ImageResolutionAnalyzer.exe",
           "detail": "Live 2-process & 3-process .resora handoff: Instance 1 (PID 5404) received live_export.resora from Instance 2 (PID 4788, exit 0 in 233ms) and Instance 3 while modal open (PID 14920, exit 0 in 270ms), opening OPEN DASHBOARD pre-filled (handoff_result.png)."
+        },
+        {
+          "type": "test",
+          "location": "scripts/gui/tests/ui/tst_singleinstance.cpp",
+          "detail": "Old fix is superseded: main acknowledges before reacting. Its test was added to tst_singleinstance; 14/14 passed, five ctest runs. (2026-12-31)"
         }
       ],
       "verification": {
-        "verified": false,
-        "method": "runtime_observation",
-        "detail": "Live second-launch and third-launch .resora handoff verified on backup/second-launch-fix-847df79. Not merged into lias-stage5-6-and-phase7 (checked 2026-12-29). Not on main (checked 2026-12-31).",
-        "what_needs_checking": "Decide whether the fix on backup/second-launch-fix-847df79 is still needed beside the current single-instance code; it conflicts."
+        "verified": true,
+        "method": "test_run",
+        "detail": "Old fix is superseded: main acknowledges before reacting. Its test was added to tst_singleinstance; 14/14 passed, five ctest runs.",
+        "what_needs_checking": null
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261231-213000"
+      "last_updated_review_id": "rev-20261231-230000"
     },
     {
       "id": "TASK-029",
@@ -1189,11 +1194,11 @@
       ],
       "statistics": {
         "total_tasks": 33,
-        "completed_count": 30,
-        "partial_count": 3,
+        "completed_count": 31,
+        "partial_count": 2,
         "remaining_count": 0,
         "needs_verification_count": 0,
-        "verified_completion_pct": 90.9
+        "verified_completion_pct": 93.9
       },
       "tasks": [],
       "summary": "Merged into main by PR #14."

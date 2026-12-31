@@ -776,6 +776,30 @@
           "reason": "Two relink button tests ported to tst_resoraui; 20/20 passed"
         }
       ]
+    },
+    {
+      "review_id": "rev-20261231-230000",
+      "reviewed_at": "2026-12-31",
+      "scope": "TASK-028 check",
+      "calculation_method": "equal",
+      "statistics": {
+        "total_tasks": 33,
+        "completed_count": 31,
+        "partial_count": 2,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 93.9
+      },
+      "archive_path": null,
+      "status_changes": [
+        {
+          "task_id": "TASK-028",
+          "title": "Second-launch .resora handoff fix (branch backup/second-launch-fix-847df79)",
+          "from_status": "partial",
+          "to_status": "completed",
+          "reason": "Old fix is superseded: main acknowledges before reacting. Its test was added to tst_singleinstance; 14/14 passed, five ctest runs."
+        }
+      ]
     }
   ]
 }
