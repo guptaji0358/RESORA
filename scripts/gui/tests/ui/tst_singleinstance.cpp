@@ -122,6 +122,38 @@ private slots:
         QCOMPARE(opened.first().first().toString(), abs);
     }
 
+    // A handler that blocks (like a modal "Open dashboard" dialog) must not hold up the handoff: the
+    // second process has to see the forward complete within its own short timeout.
+    void forwardCompletesWhileHandlerBlocks()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString file = dir.filePath(QStringLiteral("blocked.resora"));
+        {
+            QFile f(file);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write("placeholder");
+        }
+        const QString abs = QFileInfo(file).absoluteFilePath();
+
+        const QString name = uniqueName();
+        InstanceServer server;
+        QVERIFY(server.listen(name));
+        int handled = 0;
+        connect(&server, &InstanceServer::openRequested, &server, [&handled](const QString &) {
+            ++handled;
+            QTest::qWait(1500);  // stands in for a modal dialog running its own event loop
+        });
+
+        ForwardResult result = ForwardResult::Failed;
+        ScopedClientThread client([&] { result = forwardOpenRequest(name, abs, 500); });
+        // Wait before any assertion: returning with a running thread touching stack locals is undefined.
+        const bool got = QTest::qWaitFor([&handled] { return handled == 1; }, 5000);
+        client.wait();
+        QVERIFY(got);
+        QCOMPARE(result, ForwardResult::Forwarded);
+    }
+
     void missingFileIsForwardedButIgnored()
     {
         const QString name = uniqueName();
