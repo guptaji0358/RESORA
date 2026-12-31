@@ -331,6 +331,8 @@ void MainWindow::buildUi()
         syncCollections();
     });
     connect(aSource_, &SourcePicker::selectionChanged, this, [this] {
+        // Like the Analyzer's toggle: usable as soon as a folder is selected, not only after a job ran.
+        aRecursive_->setEnabled(!isScanning() && aSource_->selection().kind == ImportSelection::Folder);
         analytics_->setStale(true);
         updateAnalyticsControls();
     });

@@ -17,6 +17,7 @@
 #include "widgets/dialogs/exportdialog.h"
 #include "widgets/dialogs/openresoradialog.h"
 #include "widgets/panels/relinkpanel.h"
+#include "widgets/panels/sourcepicker.h"
 
 using namespace dashboard;
 
@@ -219,6 +220,18 @@ private slots:
         QVERIFY(!w.analyticsPanel()->isStale());
         toggle->setChecked(true);
         QVERIFY(w.analyticsPanel()->isStale());
+    }
+
+    // Importing a folder (also via "Open in Analytics") must enable the toggle without a job running first.
+    void subfolderToggleEnabledForFolderSource()
+    {
+        MainWindow w(nullptr, p("loc.json"));
+        auto *toggle = w.findChild<QCheckBox *>("analyticsRecursive");
+        QVERIFY(toggle && !toggle->isEnabled());
+        w.analyticsSource()->setSelection(ImportSelection::fromFolder(p("pics")));
+        QVERIFY(toggle->isEnabled());
+        w.analyticsSource()->setSelection(ImportSelection::fromFiles({p("pics/big.png")}));
+        QVERIFY(!toggle->isEnabled());
     }
 
     void failedCancelledAndRelinkFailureKeepActiveDashboard()
