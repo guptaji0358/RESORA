@@ -655,6 +655,30 @@
           "reason": "Build and ctest passed; renders inspected."
         }
       ]
+    },
+    {
+      "review_id": "rev-20261231-203500",
+      "reviewed_at": "2026-12-31",
+      "scope": "Targeted update: TASK-031 on-screen check",
+      "calculation_method": "equal",
+      "statistics": {
+        "total_tasks": 31,
+        "completed_count": 31,
+        "partial_count": 0,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 100.0
+      },
+      "archive_path": null,
+      "status_changes": [
+        {
+          "task_id": "TASK-031",
+          "title": "Match verdicts and difference view on screen",
+          "from_status": "needs_verification",
+          "to_status": "completed",
+          "reason": "On-screen check on 40 wallpaper images (32 copies plus 8 altered): verdicts and Differences from Duplicate Finder and Compare. Found a verdict that depended on file order, fixed it (bcfaaca) and rechecked. Camera photos not tried."
+        }
+      ]
     }
   ]
 }

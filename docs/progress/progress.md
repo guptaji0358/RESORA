@@ -2,16 +2,16 @@
 
 **Project:** RESORA  
 **Scope:** Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory  
-**Review:** `rev-20261230-234208` at 2026-12-30T23:42:08+05:30  
+**Review:** `rev-20261231-203500` at 2026-12-31T20:35:00+05:30  
 **Dashboard:** [progress.html](progress.html)
 
 ## Summary
 
 | Measure | Value |
 |---|---|
-| Completed (verified) | 30 / 31 (96.8%) |
+| Completed (verified) | 31 / 31 (100.0%) |
 | Partial (not completed; finish the listed step, do not restart) | 0 (0.0%) |
-| Needs verification | 1 (3.2%) |
+| Needs verification | 0 (0.0%) |
 | Remaining | 0 (0.0%) |
 | Calculation method | equal |
 
@@ -47,10 +47,11 @@
 - [x] **TASK-019: Phase 7 file association registry entry** — 2026-12-29: Settings 'Remove association' run by UI Automation (agy, user-approved); both RESORA HKCU keys re-queried as absent. agy's before/after export showed no other association change (one Explorer BagMRU reorder).
 - [x] **TASK-023: Single-instance guard** — Cause: test race in missingFileIsForwardedButIgnored (fixed wait, then a blocking join), reproduced on the MSVC build; fixed in b751633; 100/100 repeat runs exit 0. That the old MinGW exit-1 was the same race is inference.
 - [x] **TASK-030: Visual duplicate verification engine** — 147 engine tests OK. Tested on generated images only.
+- [x] **TASK-031: Match verdicts and difference view on screen** — On-screen check on 40 wallpaper images (32 copies plus 8 altered): verdicts and Differences from Duplicate Finder and Compare. Found a verdict that depended on file order, fixed it (bcfaaca) and rechecked. Camera photos not tried.
 
 ## Needs Verification
 
-- [ ] **Needs verification: TASK-031: Match verdicts and difference view on screen** — Launch the app (run.bat /nocommit), scan real photos, open Differences from both screens, and check the verdicts for false matches and misses.
+- None.
 
 ## Partial
 
@@ -85,6 +86,7 @@ None.
 
 ## Review History
 
+- `rev-20261231-203500`: 31/31 completed
 - `rev-20261230-234208`: 30/31 completed
 - `rev-20261230-192648`: 29/29 completed
 - `rev-20261230-000556`: 28/29 completed
@@ -102,7 +104,7 @@ None.
 
 ## Limitations
 
-- TASK-031: app not launched; visual matching not tried on real photos.
+- TASK-031: tried on AI-made wallpapers, not camera photos; the order fix is in bcfaaca.
 - Visually-the-same can miss very small changes; very small or plain crops and mirrored crops can be missed.
 - Not a full review: the other 29 tasks and other branches are carried from earlier reviews.
 - TASK-018 real-hardware cases remain untested (user decision).

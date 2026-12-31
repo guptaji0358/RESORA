@@ -6,18 +6,18 @@
     "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory"
   },
   "review": {
-    "review_id": "rev-20261230-234208",
-    "reviewed_at": "2026-12-30T23:42:08+05:30",
+    "review_id": "rev-20261231-203500",
+    "reviewed_at": "2026-12-31T20:35:00+05:30",
     "history_mode": "preserve",
     "dashboard_complexity": "detailed",
     "theme": "auto",
     "interaction_mode": "skipped_defaults",
     "assumptions": [
-      "Targeted update for the visual duplicate work; settings (equal, detailed, preserve) reused from the previous review.",
+      "Targeted update for TASK-031 only; settings reused from the previous review.",
       "Other tasks are carried over unchanged."
     ],
     "limitations": [
-      "TASK-031: app not launched; visual matching not tried on real photos.",
+      "TASK-031: tried on AI-made wallpapers, not camera photos; the order fix is in bcfaaca.",
       "Visually-the-same can miss very small changes; very small or plain crops and mirrored crops can be missed.",
       "Not a full review: the other 29 tasks and other branches are carried from earlier reviews.",
       "TASK-018 real-hardware cases remain untested (user decision).",
@@ -26,20 +26,20 @@
   },
   "calculation": {
     "method": "equal",
-    "verified_completion_pct": 96.8,
+    "verified_completion_pct": 100.0,
     "estimated_progress_pct": null,
-    "needs_verification_pct": 3.2,
+    "needs_verification_pct": 0.0,
     "partial_pct": 0.0,
     "remaining_pct": 0.0,
     "weights_source": "none",
-    "notes": "Equal task weighting. TASK-031 awaits a manual check."
+    "notes": "Equal task weighting."
   },
   "statistics": {
     "total_tasks": 31,
-    "completed_count": 30,
+    "completed_count": 31,
     "partial_count": 0,
     "remaining_count": 0,
-    "needs_verification_count": 1,
+    "needs_verification_count": 0,
     "categories": [
       {
         "name": "Engine",
@@ -84,10 +84,10 @@
       {
         "name": "Duplicates",
         "total": 4,
-        "completed": 3,
+        "completed": 4,
         "remaining": 0,
-        "needs_verification": 1,
-        "verified_completion_pct": 75.0
+        "needs_verification": 0,
+        "verified_completion_pct": 100.0
       },
       {
         "name": "UI",
@@ -1057,7 +1057,7 @@
       "id": "TASK-031",
       "title": "Match verdicts and difference view on screen",
       "description": "Verdict labels in Duplicate Finder, Differences button there and in Compare; match quality on real photos.",
-      "status": "needs_verification",
+      "status": "completed",
       "category": "Duplicates",
       "branch": "lias-stage5-6-and-phase7",
       "weight": null,
@@ -1076,13 +1076,23 @@
           "type": "runtime",
           "location": "grab_screens renders",
           "detail": "Duplicates list, Compare button and difference view inspected on generated images"
+        },
+        {
+          "type": "runtime",
+          "location": "RESORA app (run.bat /nocommit)",
+          "detail": "Both Itachi orders show \"Looks similar only\" in list, Duplicates dialog and Compare dialog"
+        },
+        {
+          "type": "test",
+          "location": "scripts/tests/test_cropped.py",
+          "detail": "148 engine tests passed with the order fix (bcfaaca)"
         }
       ],
       "verification": {
-        "verified": false,
-        "method": "build_check",
-        "detail": "Build and ctest passed; renders inspected.",
-        "what_needs_checking": "Launch the app (run.bat /nocommit), scan real photos, open Differences from both screens, and check the verdicts for false matches and misses."
+        "verified": true,
+        "method": "manual_check",
+        "detail": "On-screen check on 40 wallpaper images (32 copies plus 8 altered): verdicts and Differences from Duplicate Finder and Compare. Found a verdict that depended on file order, fixed it (bcfaaca) and rechecked. Camera photos not tried.",
+        "what_needs_checking": null
       },
       "dependencies": [
         {
@@ -1091,7 +1101,7 @@
         }
       ],
       "first_seen_review_id": "rev-20261230-234208",
-      "last_updated_review_id": "rev-20261230-234208"
+      "last_updated_review_id": "rev-20261231-203500"
     }
   ],
   "branches": [
@@ -1105,11 +1115,11 @@
       ],
       "statistics": {
         "total_tasks": 31,
-        "completed_count": 30,
+        "completed_count": 31,
         "partial_count": 0,
         "remaining_count": 0,
-        "needs_verification_count": 1,
-        "verified_completion_pct": 96.8
+        "needs_verification_count": 0,
+        "verified_completion_pct": 100.0
       },
       "tasks": [],
       "summary": "Checked-out branch, 38 commits ahead of its origin branch (not pushed). Includes visual duplicate verification."
