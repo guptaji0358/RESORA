@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 
 from scripts.engine.command import Context
 from scripts.engine.commands import difference as cmd
-from scripts.engine.duplicates import cropped
+from scripts.engine.duplicates import cropped, features
 from scripts.engine.protocol import CancelToken, Emitter
 from scripts.tests.test_duplicates import Base
 
@@ -79,6 +79,27 @@ class Cropped(Base):
             with Image.open(out) as shown:
                 self.assertEqual(shown.size, image.size if max(image.size) <= 1024 else shown.size)
             self.assertEqual(r["changed_percent"] > 1, verdict == "edited", r["changed_percent"])
+
+    def test_the_verdict_does_not_depend_on_which_file_comes_first(self):
+        """Seen on real pictures: one direction reports the whole frame on both sides, the other does not."""
+        base = scene(1)
+        ImageDraw.Draw(base).rectangle([0, 0, 120, 120], fill=(255, 255, 255))
+        other = base.copy()
+        ImageDraw.Draw(other).rectangle([0, 0, 120, 120], fill=(0, 0, 0))
+        ImageDraw.Draw(other).rectangle([400, 300, 900, 700], fill=(0, 0, 0))
+        a, b = self.save(base, "a.png"), self.save(other, "b.png")
+
+        def lopsided(first, second):
+            return features.Alignment(features.EDITED, None, 0.05, 0.98, same_frame=first.grey[0, 0] > 128)
+
+        with mock.patch.object(features, "align", lopsided):
+            for files in ([str(a), str(b)], [str(b), str(a)]):
+                r = cmd.run(argparse.Namespace(files=[], output=None),
+                            Context(Emitter(io.StringIO()), CancelToken(), {"files": files}))
+                self.assertEqual(r["verdict"], "similar_only", files)
+            for bases, others in (([a], [b]), ([b], [a])):
+                found = cropped.find_cropped(bases, others, lambda: None, lambda *_: None)
+                self.assertEqual([m.verdict for _, m in found[0][1]], ["similar_only"], bases)
 
 
 if __name__ == "__main__":

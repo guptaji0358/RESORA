@@ -11,8 +11,9 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Callable
 
-from .features import Alignment, Described, align, describe, load_grey
+from .features import Alignment, Described, align_both, describe, load_grey
 from .perceptual import FingerprintError
+from .verify import SIMILAR_ONLY
 
 DIRECT_LIMIT = 60      # up to this many images every pair is compared
 CANDIDATES = 12        # per base image, when the index is used
@@ -77,8 +78,9 @@ def find_cropped(
         members = []
         for other in _candidates(base, described, free, index):
             check()
-            result = align(described[base], described[other])
+            result, verdict = align_both(described[base], described[other])
             if result is not None:
+                result.verdict = verdict or SIMILAR_ONLY
                 members.append((paths[other], result))
                 free.discard(other)
         if members:

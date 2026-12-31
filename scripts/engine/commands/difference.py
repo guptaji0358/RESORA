@@ -12,7 +12,7 @@ from typing import Any
 
 from ..command import Command, Context
 from ..duplicates.diffview import render, render_aligned
-from ..duplicates.features import align, describe, load_grey
+from ..duplicates.features import align_both, describe, load_grey
 from ..duplicates.perceptual import FingerprintError
 from ..duplicates.pixels import ORIENTATIONS, load
 from ..duplicates.verify import SIMILAR_ONLY, best_orientation, compare
@@ -58,9 +58,9 @@ def run(args: argparse.Namespace, ctx: Context) -> dict[str, Any]:
             base, other = (describe(load_grey(Path(name))) for name in files)
         except FingerprintError as exc:
             raise _invalid(exc.message) from exc
-        found = align(base, other)
-        if found is not None and not found.same_frame:
-            verdict, turn = found.verdict, 0
+        found, aligned = align_both(base, other)
+        if aligned is not None:
+            verdict, turn = aligned, 0
     changed = None
     if output is not None:
         try:

@@ -109,3 +109,15 @@ def align(first: Described, second: Described) -> Alignment | None:
     same_frame = coverage >= SAME_FRAME_SHARE and shared >= SAME_FRAME_SHARE * second_area
     verdict = CROPPED if changed <= CROP_CHANGED_MAX and not same_frame else EDITED
     return Alignment(verdict, matrix, changed, coverage, same_frame)
+
+
+def align_both(first: Described, second: Described) -> tuple[Alignment | None, str | None]:
+    """(alignment of `second` in `first`, verdict of the pair). Matching is lopsided, so both
+    directions are tried and the verdict is the same whichever picture comes first. The verdict
+    is None when the pictures are unrelated or when either direction finds the whole of each in
+    the other: that is not a crop, and the pixel comparison's verdict stands."""
+    forward = align(first, second)
+    found = [a for a in (forward, align(second, first)) if a is not None]
+    if not found or any(a.same_frame for a in found):
+        return forward, None
+    return forward, CROPPED if all(a.verdict == CROPPED for a in found) else EDITED
