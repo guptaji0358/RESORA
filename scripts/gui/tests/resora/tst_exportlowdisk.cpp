@@ -580,6 +580,52 @@ private slots:
 
     // ---------------- Finalizer flush seam ----------------
 
+    // Simulated transient sharing lock (ERROR_SHARING_VIOLATION 32, the kind an antivirus scan causes):
+    // the finalizer retries and succeeds once the lock is gone. Not a real antivirus test.
+    void finalizerTransientSharingLockRetriesThenSucceeds()
+    {
+        QVERIFY(put(p("t.resora.bbbb.tmp"), "new"));
+        int calls = 0;
+        detail::FinalizeOps o;
+        o.attempts = 4;
+        o.flush = [](const QString &) { return detail::FlushResult{0, false}; };
+        o.moveNew = [&](const QString &from, const QString &to) -> unsigned long {
+            ++calls;
+            if (calls <= 2)
+                return 32ul;  // locked twice
+            return QFile::rename(from, to) ? 0ul : 5ul;
+        };
+        o.replace = [](const QString &, const QString &, const QString &) -> unsigned long { return 1176ul; };
+        o.restore = o.moveNew;
+        const auto r = detail::finalizeWith(o, p("t.resora.bbbb.tmp"), p("t.resora"));
+        QVERIFY(r.ok());
+        QCOMPARE(calls, 3);
+        QCOMPARE(slurp(p("t.resora")), QByteArray("new"));
+        QCOMPARE(entries(p(".")), (QStringList{"t.resora"}));
+    }
+
+    // Lock never released: the finalizer gives up after its attempts, reports DestinationLocked, and
+    // leaves the temp file in place (nothing was moved).
+    void finalizerPersistentSharingLockKeepsTemp()
+    {
+        QVERIFY(put(p("u.resora.cccc.tmp"), "new"));
+        int calls = 0;
+        detail::FinalizeOps o;
+        o.attempts = 3;
+        o.flush = [](const QString &) { return detail::FlushResult{0, false}; };
+        o.moveNew = [&](const QString &, const QString &) -> unsigned long {
+            ++calls;
+            return 32ul;
+        };
+        o.replace = [](const QString &, const QString &, const QString &) -> unsigned long { return 1176ul; };
+        o.restore = o.moveNew;
+        const auto r = detail::finalizeWith(o, p("u.resora.cccc.tmp"), p("u.resora"));
+        QCOMPARE(r.status, FinalizeStatus::DestinationLocked);
+        QCOMPARE(calls, 3);
+        QCOMPARE(slurp(p("u.resora.cccc.tmp")), QByteArray("new"));
+        QVERIFY(!QFile::exists(p("u.resora")));
+    }
+
     void finalizerFlushOpenFailureMovesNothing()
     {
         QVERIFY(put(p("d.resora"), "old"));

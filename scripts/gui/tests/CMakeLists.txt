@@ -51,6 +51,7 @@ resora_add_test(resora tst_resorareliability)
 resora_add_test(resora tst_exportlowdisk)
 resora_add_test(resora tst_exportrealvolume)
 resora_add_test(resora tst_resorainterrupt)
+resora_add_test(resora tst_finalizerlocks)
 
 # tools/ - developer tool: renders windows/dialogs to PNG on the real platform plugin (not run by ctest).
 qt_add_executable(grab_screens tools/grab_screens.cpp)

@@ -3,6 +3,7 @@
 #include <QTableWidget>
 #include <QFile>
 #include <QJsonDocument>
+#include <QPushButton>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -378,6 +379,88 @@ private slots:
         QCOMPARE(dlg.state(), OpenResoraDialog::State::Done);
         QCOMPARE(dlg.session()->current()->removedRoles.size(), 4);
         QVERIFY(dlg.session()->current()->elementImages.isEmpty());
+    }
+
+    // The action buttons of one relink row, found by their visible text (the row's Actions cell).
+    static QPushButton *rowButton(RelinkPanel *rp, const QString &name, const QString &text)
+    {
+        for (int i = 0; i < rp->table()->rowCount(); ++i) {
+            if (rp->table()->item(i, 0)->text() != name)
+                continue;
+            for (QPushButton *b : rp->table()->cellWidget(i, 3)->findChildren<QPushButton *>())
+                if (b->text() == text)
+                    return b;
+        }
+        return nullptr;
+    }
+
+    // Choose Replacement opens a modal file dialog, so it is not clicked here: only its label, enabled
+    // state and accessible name are checked. Its acceptance path is covered by assign() above.
+    void chooseReplacementButtonLabelsAndStates()
+    {
+        OpenResoraDialog dlg;
+        blockBoth(dlg);
+        RelinkPanel *rp = dlg.relinkPanel();
+        QPushButton *choose = rowButton(rp, "big.png", "Choose Replacement");
+        QVERIFY(choose);
+        QVERIFY(choose->isEnabled());
+        QCOMPARE(choose->accessibleName(), QString("Choose replacement for big.png"));
+        QVERIFY(!rowButton(rp, "big.png", "Clear"));  // nothing chosen yet, nothing to clear
+        QVERIFY(rowButton(rp, "big.png", "Remove from Dashboard")->isEnabled());
+
+        rp->assign(idOf(rp, "big.png"), p("moved_big.png"));
+        QVERIFY(!rowButton(rp, "big.png", "Choose Replacement"));
+        QVERIFY(rowButton(rp, "big.png", "Change Replacement")->isEnabled());
+        QVERIFY(rowButton(rp, "big.png", "Clear")->isEnabled());
+
+        rp->setRemoveConfirmer([](const QString &, const QStringList &) { return true; });
+        QVERIFY(rp->requestRemove(idOf(rp, "big.png")));
+        // Removing drops the replacement: the row offers no Change/Clear, and nothing can be chosen.
+        QVERIFY(!rowButton(rp, "big.png", "Change Replacement"));
+        QVERIFY(!rowButton(rp, "big.png", "Clear"));
+        QVERIFY(rp->model().find(idOf(rp, "big.png"))->replacement.isEmpty());
+        QVERIFY(rp->chosen().isEmpty());
+        QVERIFY(rp->omitted().contains(idOf(rp, "big.png")));
+        QVERIFY(!rowButton(rp, "big.png", "Remove from Dashboard")->isEnabled());
+    }
+
+    // Clicking the row's Remove from Dashboard button goes through the confirmer: declined leaves the
+    // row alone, accepted removes it, and a removed row's button is disabled (a click does nothing).
+    void removeFromDashboardButtonClickConfirmsThenRemoves()
+    {
+        OpenResoraDialog dlg;
+        blockBoth(dlg);
+        RelinkPanel *rp = dlg.relinkPanel();
+        int asked = 0;
+        bool answer = false;
+        QString askedName;
+        QStringList askedRoles;
+        rp->setRemoveConfirmer([&](const QString &name, const QStringList &roles) {
+            ++asked;
+            askedName = name;
+            askedRoles = roles;
+            return answer;
+        });
+
+        rowButton(rp, "s.jpg", "Remove from Dashboard")->click();
+        QCOMPARE(asked, 1);
+        QCOMPARE(askedName, QString("s.jpg"));
+        QVERIFY(askedRoles.contains("smallest") && askedRoles.contains("lowest"));
+        QCOMPARE(rp->model().find(idOf(rp, "s.jpg"))->status, resoraui::RelinkModel::Status::Missing);
+        QVERIFY(rowButton(rp, "s.jpg", "Remove from Dashboard")->isEnabled());
+
+        answer = true;
+        rowButton(rp, "s.jpg", "Remove from Dashboard")->click();
+        QCOMPARE(asked, 2);
+        QCOMPARE(rp->model().find(idOf(rp, "s.jpg"))->status, resoraui::RelinkModel::Status::Removed);
+        for (int i = 0; i < rp->table()->rowCount(); ++i)
+            if (rp->table()->item(i, 0)->text() == "s.jpg")
+                QCOMPARE(rp->table()->item(i, 2)->text(), QString("Removed from Dashboard"));
+        QVERIFY(!rowButton(rp, "s.jpg", "Remove from Dashboard")->isEnabled());
+        rowButton(rp, "s.jpg", "Remove from Dashboard")->click();  // disabled: no second prompt
+        QCOMPARE(asked, 2);
+        QVERIFY(!rp->complete());  // big.png is still unresolved
+        QVERIFY(!dlg.retryWithRelinks());
     }
 
     void wrongReplacementRejectedAcceptedOneKeptAndClearRestores()
