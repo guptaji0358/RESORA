@@ -7,6 +7,8 @@
 #include <QScrollBar>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include <QTextDocument>
+#include <QTextEdit>
 #include <QtTest>
 
 #include "backend/dashboard/dashboardstate.h"
@@ -133,6 +135,32 @@ private slots:
         QVERIFY(dlg.outcome().fileBytes > 0);
         QCOMPARE(dlg.outcome().images, 2);
         QVERIFY(QFileInfo(p("d.resora")).isFile());
+    }
+
+    // A long destination path must not widen or cut off the result message.
+    void exportMessageFitsTheDialog()
+    {
+        const QString deep = p(QString("a_folder_name_without_any_spaces_") + QString(60, 'x'));
+        QVERIFY(QDir().mkpath(deep));
+        ExportDialog dlg(capture(), "t");
+        dlg.show();
+        dlg.setMode(resoraui::Mode::Linked);
+        dlg.setDestination(deep + "/linked_dashboard_with_a_long_name.resora");
+        QVERIFY(dlg.startExport());
+        QTRY_VERIFY(!dlg.isRunning());
+        QVERIFY2(dlg.outcome().ok, qPrintable(dlg.outcome().message));
+        QWidget *status = nullptr;
+        for (QWidget *w : dlg.findChildren<QWidget *>())
+            if (w->accessibleName() == "Export status")
+                status = w;
+        QVERIFY(status);
+        QTRY_VERIFY(status->minimumSizeHint().width() <= status->width());
+        QTRY_VERIFY(dlg.rect().contains(QRect(status->mapTo(&dlg, QPoint()), status->size())));
+        const int needed = status->heightForWidth(status->width());
+        if (auto *text = qobject_cast<QTextEdit *>(status))
+            QTRY_VERIFY(text->document()->size().height() <= text->height() + 1);
+        else
+            QVERIFY2(needed <= status->height(), qPrintable(QString::number(needed)));
     }
 
     void exportFailureKeepsDestination()

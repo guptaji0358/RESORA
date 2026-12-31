@@ -12,6 +12,7 @@
 
 #include "ui/theme.h"
 #include "widgets/controls/chamferbutton.h"
+#include "widgets/controls/wraptext.h"
 #include "widgets/dialogs/confirmdialog.h"
 
 using resoraui::Mode;
@@ -123,9 +124,7 @@ ExportDialog::ExportDialog(const dashboard::State &state, const QString &appVers
     bar_->setRange(0, 1000);
     bar_->setTextVisible(false);
     bar_->hide();
-    status_ = new QLabel;
-    status_->setWordWrap(true);
-    status_->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    status_ = new WrapText;
     status_->setAccessibleName(tr("Export status"));
     status_->hide();
     col->addWidget(bar_);
@@ -202,7 +201,7 @@ bool ExportDialog::startExport()
     outcome_ = {};
     if (!job_.start(state_, mode_, check_.path, appVersion_))
         return false;
-    status_->setStyleSheet(QString());
+    status_->setColor();
     status_->setText(tr("Starting…"));
     status_->show();
     bar_->setValue(0);
@@ -233,7 +232,7 @@ void ExportDialog::onFinished(const resoraui::ExportOutcome &o)
     bar_->hide();
     status_->show();
     if (o.ok) {
-        status_->setStyleSheet(QStringLiteral("color:%1;").arg(Theme::successColor()));
+        status_->setColor(Theme::successColor());
         status_->setText(tr("Exported %1 (%2). %3 of the dashboard's image(s) %4; other scanned images are not in the file.")
                              .arg(QDir::toNativeSeparators(o.path), QLocale().formattedDataSize(qint64(o.fileBytes)))
                              .arg(o.images)
@@ -241,8 +240,7 @@ void ExportDialog::onFinished(const resoraui::ExportOutcome &o)
         if (!o.message.isEmpty())  // warning: a leftover file the user may want to remove
             status_->setText(status_->text() + QLatin1Char('\n') + o.message);
     } else {
-        status_->setStyleSheet(QStringLiteral("color:%1;")
-                                   .arg(o.cancelled ? Theme::accentColor() : Theme::dangerColor()));
+        status_->setColor(o.cancelled ? Theme::accentColor() : Theme::dangerColor());
         status_->setText(o.message);
     }
     if (closeWhenDone_)

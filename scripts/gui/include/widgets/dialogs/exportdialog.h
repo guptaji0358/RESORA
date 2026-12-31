@@ -8,6 +8,7 @@
 #include "widgets/dialogs/framelessdialog.h"
 
 class QLabel;
+class WrapText;
 class QLineEdit;
 class QProgressBar;
 class QPushButton;
@@ -30,7 +31,7 @@ public:
     // Replaces the overwrite prompt (default: ConfirmDialog); lets tests answer without UI.
     void setOverwriteConfirmer(std::function<bool(const QString &)> fn) { confirm_ = std::move(fn); }
     QPushButton *exportButton() const { return exportBtn_; }
-    QLabel *statusLabel() const { return status_; }
+    WrapText *statusLabel() const { return status_; }
 
 protected:
     void reject() override;
@@ -53,7 +54,8 @@ private:
     bool closeWhenDone_ = false;
 
     QPushButton *bundled_ = nullptr, *linked_ = nullptr;
-    QLabel *modeNote_ = nullptr, *error_ = nullptr, *status_ = nullptr;
+    QLabel *modeNote_ = nullptr, *error_ = nullptr;
+    WrapText *status_ = nullptr;
     QLineEdit *dest_ = nullptr;
     QPushButton *browse_ = nullptr;
     QProgressBar *bar_ = nullptr;
