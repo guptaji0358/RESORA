@@ -402,3 +402,6 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 ## 2026-12-31 branch tests ported (TASK-024, 025, 026) [V, 7e372f9]
 - On `port-branch-tests` (PR #15 was merged first): new `tst_finalizerlocks`, two sharing-lock tests in `tst_exportlowdisk`, two relink button tests in `tst_resoraui`. `run.bat /nocommit /nolaunch`: ctest 26/26; new functions ran, none skipped.
 - Not ported: the old `editBetweenFinalRehashAndRenameRecordsVerifiedHash` (expects success; `main` now reports a source problem and tests that). Tracker 30/33.
+
+## 2026-12-31 TASK-028 closed as superseded [V, 7e610d5]
+- The fix on `backup/second-launch-fix-847df79` is not needed: `InstanceServer` acknowledges before reacting. Its test (`forwardCompletesWhileHandlerBlocks`) was ported; 14/14, five ctest runs. No live two-window check repeated. Tracker 31/33.
