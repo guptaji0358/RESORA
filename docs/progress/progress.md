@@ -2,15 +2,15 @@
 
 **Project:** RESORA  
 **Scope:** Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory  
-**Review:** `rev-20261231-203500` at 2026-12-31T20:35:00+05:30  
+**Review:** `rev-20261231-213000` at 2026-12-31T21:30:00+05:30  
 **Dashboard:** [progress.html](progress.html)
 
 ## Summary
 
 | Measure | Value |
 |---|---|
-| Completed (verified) | 31 / 31 (100.0%) |
-| Partial (not completed; finish the listed step, do not restart) | 0 (0.0%) |
+| Completed (verified) | 27 / 33 (81.8%) |
+| Partial (not completed; finish the listed step, do not restart) | 6 (18.2%) |
 | Needs verification | 0 (0.0%) |
 | Remaining | 0 (0.0%) |
 | Calculation method | equal |
@@ -38,11 +38,7 @@
 - [x] **TASK-020: Linked export: source edit during rename window** — 2026-12-24 Phase 7 decisions: linked rename-window gap recorded
 - [x] **TASK-021: .resora import: stale cache sweep** — sweepStaleCache declared in resoraimport.h:147
 - [x] **TASK-022: Real-volume export tests** — Fixed requireMode() from void to bool and moved QSKIP to each test slot.
-- [x] **TASK-024: Finalizer lock tests on real file locks (branch Claude/determined-hawking-05f05b)** — ctest 1/1 passed; QtTest 7/7 passed on Claude/determined-hawking-05f05b (6e76920)
-- [x] **TASK-025: Linked rename-window tests (branch Claude/pensive-boyd-be9e59)** — tst_linkedexport 13/13 and tst_exportlowdisk 32/32 passed on Claude/pensive-boyd-be9e59 (77fb0db)
-- [x] **TASK-026: Relink 'Choose Replacement' UI tests (branch Claude/practical-boyd-5b870c)** — 5/5 consecutive runs exited 0 on Claude/practical-boyd-5b870c (1003c5e)
 - [x] **TASK-027: Real-volume export test on a test VHD (branch Claude/realvolume-export-tests)** — Built tst_exportrealvolume.exe from Claude/realvolume-export-tests (02ab411) and ran elevated on 128 MiB (<= 256 MiB) NTFS VHD (Z:\): Totals 9 passed, 0 failed, 0 skipped (14474ms, exit 0); VHD detached and deleted.
-- [x] **TASK-028: Second-launch .resora handoff fix (branch backup/second-launch-fix-847df79)** — Built backup/second-launch-fix-847df79 (baeb84a) in isolated worktree; tst_mainwindow and tst_singleinstance passed.
 - [x] **TASK-029: Per-user .resora file association unregister** — test(resora): record known unregister gap for file association
 - [x] **TASK-019: Phase 7 file association registry entry** — 2026-12-29: Settings 'Remove association' run by UI Automation (agy, user-approved); both RESORA HKCU keys re-queried as absent. agy's before/after export showed no other association change (one Explorer BagMRU reorder).
 - [x] **TASK-023: Single-instance guard** — Cause: test race in missingFileIsForwardedButIgnored (fixed wait, then a blocking join), reproduced on the MSVC build; fixed in b751633; 100/100 repeat runs exit 0. That the old MinGW exit-1 was the same race is inference.
@@ -57,7 +53,12 @@
 
 Partial means some work and evidence exist, but the task is not complete. Do not restart these from scratch; finish the listed remaining step.
 
-- None.
+- [ ] **Partial: TASK-024: Finalizer lock tests on real file locks (branch Claude/determined-hawking-05f05b)** — Port the finalizer lock test from Claude/determined-hawking-05f05b onto current main; build and run it.
+- [ ] **Partial: TASK-025: Linked rename-window tests (branch Claude/pensive-boyd-be9e59)** — Port the rename-window tests from Claude/pensive-boyd-be9e59 onto current main; build and run them.
+- [ ] **Partial: TASK-026: Relink 'Choose Replacement' UI tests (branch Claude/practical-boyd-5b870c)** — Port the relink UI tests from Claude/practical-boyd-5b870c onto current main; build and run them.
+- [ ] **Partial: TASK-028: Second-launch .resora handoff fix (branch backup/second-launch-fix-847df79)** — Decide whether the fix on backup/second-launch-fix-847df79 is still needed beside the current single-instance code; it conflicts.
+- [ ] **Partial: TASK-032: Unmerged memory notes on old docs branches** — Review the notes and carry over what is still true, or delete the branches.
+- [ ] **Partial: TASK-033: Leftover changes on inspiring-herschel and kind-meninsky** — Compare the leftovers with main; port what is still needed, or delete the branches.
 
 ## Remaining Tasks
 
@@ -69,7 +70,7 @@ None.
 
 ## Branch Breakdown
 
-- **lias-stage5-6-and-phase7** (local, d03c96a): Checked-out branch, 38 commits ahead of its origin branch (not pushed). Includes visual duplicate verification.
+- **lias-stage5-6-and-phase7** (local, fe18362): Merged into main by PR #14.
 - **main** (local, 0b342d8): Local main is an ancestor of the lias branch. origin/main (90a0193, PR #12) is not in lias; it was not classified.
 - **origin/main** (remote, 9a34de3): Has 4 commits not in lias (PR #12 and #13 merges and memory notes); the file difference is CURRENT_STATE.md and implement.md only.
 - **Claude/* and resora-phase7-docs (about 20 branches)** (local, various): Most are ancestors of the lias branch (subsumed, no unique work). Each subsumed branch is redundant. The remaining ones are listed in tasks 24-29.
@@ -86,6 +87,7 @@ None.
 
 ## Review History
 
+- `rev-20261231-213000`: 27/33 completed
 - `rev-20261231-203500`: 31/31 completed
 - `rev-20261230-234208`: 30/31 completed
 - `rev-20261230-192648`: 29/29 completed
@@ -108,4 +110,4 @@ None.
 - Visually-the-same can miss very small changes; very small or plain crops and mirrored crops can be missed.
 - Not a full review: the other 29 tasks and other branches are carried from earlier reviews.
 - TASK-018 real-hardware cases remain untested (user decision).
-- TASK-024, TASK-027 and TASK-028 count as completed on other branches not merged into the checked-out branch.
+- Unmerged branches were not rebuilt or retested in this review.

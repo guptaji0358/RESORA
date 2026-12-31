@@ -395,3 +395,6 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 - User approved the fix. `features.align_both` aligns both directions; used by `difference` and the crop stage. Rule: whole picture on both sides in either direction = the pixel verdict stands; otherwise cropped/edited.
 - 148 engine tests pass (new one in `test_cropped.py`, align stubbed). On screen: Itachi pair reads "Looks similar only" in the list, the Duplicates dialog and the Compare dialog. `docs/progress` marks TASK-031 completed. Supersedes the "not fixed" line above.
 - Still open: pixel-check rows never consult alignment (a same-shape crop found by dHash could read "similar only" in the list and "cropped" in Differences; not observed); wording issues in KNOWN_ISSUES; camera photos untried.
+
+## 2026-12-31 branch audit [V]
+- PR #14 merged lias into main. User chose: merge only the two cleanly merging docs branches (confident-bose checklist, upbeat-curie Insights record); everything else unmerged is partial in `docs/progress` (TASK-024, 025, 026, 028, 032, 033). No branch deleted.

@@ -679,6 +679,65 @@
           "reason": "On-screen check on 40 wallpaper images (32 copies plus 8 altered): verdicts and Differences from Duplicate Finder and Compare. Found a verdict that depended on file order, fixed it (bcfaaca) and rechecked. Camera photos not tried."
         }
       ]
+    },
+    {
+      "review_id": "rev-20261231-213000",
+      "reviewed_at": "2026-12-31",
+      "scope": "Branch audit against main",
+      "calculation_method": "equal",
+      "statistics": {
+        "total_tasks": 33,
+        "completed_count": 27,
+        "partial_count": 6,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 81.8
+      },
+      "archive_path": null,
+      "status_changes": [
+        {
+          "task_id": "TASK-024",
+          "title": "Finalizer lock tests on real file locks (branch Claude/determined-hawking-05f05b)",
+          "from_status": "completed",
+          "to_status": "partial",
+          "reason": "Not on main (checked 2026-12-31)."
+        },
+        {
+          "task_id": "TASK-025",
+          "title": "Linked rename-window tests (branch Claude/pensive-boyd-be9e59)",
+          "from_status": "completed",
+          "to_status": "partial",
+          "reason": "Not on main (checked 2026-12-31)."
+        },
+        {
+          "task_id": "TASK-026",
+          "title": "Relink 'Choose Replacement' UI tests (branch Claude/practical-boyd-5b870c)",
+          "from_status": "completed",
+          "to_status": "partial",
+          "reason": "Not on main (checked 2026-12-31)."
+        },
+        {
+          "task_id": "TASK-028",
+          "title": "Second-launch .resora handoff fix (branch backup/second-launch-fix-847df79)",
+          "from_status": "completed",
+          "to_status": "partial",
+          "reason": "Not on main (checked 2026-12-31)."
+        },
+        {
+          "task_id": "TASK-032",
+          "title": "Unmerged memory notes on old docs branches",
+          "from_status": null,
+          "to_status": "partial",
+          "reason": "Branch audit 2026-12-31."
+        },
+        {
+          "task_id": "TASK-033",
+          "title": "Leftover changes on inspiring-herschel and kind-meninsky",
+          "from_status": null,
+          "to_status": "partial",
+          "reason": "Branch audit 2026-12-31."
+        }
+      ]
     }
   ]
 }
