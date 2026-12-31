@@ -6,38 +6,38 @@
     "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory"
   },
   "review": {
-    "review_id": "rev-20261231-203500",
-    "reviewed_at": "2026-12-31T20:35:00+05:30",
+    "review_id": "rev-20261231-213000",
+    "reviewed_at": "2026-12-31T21:30:00+05:30",
     "history_mode": "preserve",
     "dashboard_complexity": "detailed",
     "theme": "auto",
     "interaction_mode": "skipped_defaults",
     "assumptions": [
-      "Targeted update for TASK-031 only; settings reused from the previous review.",
-      "Other tasks are carried over unchanged."
+      "Branch audit against main; only task status for unmerged work changed.",
+      "Partial means the work exists on a branch but is not on main."
     ],
     "limitations": [
       "TASK-031: tried on AI-made wallpapers, not camera photos; the order fix is in bcfaaca.",
       "Visually-the-same can miss very small changes; very small or plain crops and mirrored crops can be missed.",
       "Not a full review: the other 29 tasks and other branches are carried from earlier reviews.",
       "TASK-018 real-hardware cases remain untested (user decision).",
-      "TASK-024, TASK-027 and TASK-028 count as completed on other branches not merged into the checked-out branch."
+      "Unmerged branches were not rebuilt or retested in this review."
     ]
   },
   "calculation": {
     "method": "equal",
-    "verified_completion_pct": 100.0,
+    "verified_completion_pct": 81.8,
     "estimated_progress_pct": null,
     "needs_verification_pct": 0.0,
-    "partial_pct": 0.0,
+    "partial_pct": 18.2,
     "remaining_pct": 0.0,
     "weights_source": "none",
     "notes": "Equal task weighting."
   },
   "statistics": {
-    "total_tasks": 31,
-    "completed_count": 31,
-    "partial_count": 0,
+    "total_tasks": 33,
+    "completed_count": 27,
+    "partial_count": 6,
     "remaining_count": 0,
     "needs_verification_count": 0,
     "categories": [
@@ -100,20 +100,29 @@
       {
         "name": ".resora",
         "total": 16,
-        "completed": 16,
-        "partial": 0,
+        "completed": 13,
+        "partial": 3,
         "remaining": 0,
         "needs_verification": 0,
-        "verified_completion_pct": 100.0
+        "verified_completion_pct": 81.2
       },
       {
         "name": "App",
-        "total": 2,
-        "completed": 2,
-        "partial": 0,
+        "total": 3,
+        "completed": 1,
+        "partial": 2,
         "remaining": 0,
         "needs_verification": 0,
-        "verified_completion_pct": 100.0
+        "verified_completion_pct": 33.3
+      },
+      {
+        "name": "Docs",
+        "total": 1,
+        "completed": 0,
+        "remaining": 0,
+        "needs_verification": 0,
+        "verified_completion_pct": 0.0,
+        "partial": 1
       }
     ]
   },
@@ -872,7 +881,7 @@
       "id": "TASK-024",
       "title": "Finalizer lock tests on real file locks (branch Claude/determined-hawking-05f05b)",
       "description": "tst_finalizerlocks added; not in lias branch.",
-      "status": "completed",
+      "status": "partial",
       "category": ".resora",
       "branch": "lias-stage5-6-and-phase7",
       "weight": null,
@@ -884,20 +893,20 @@
         }
       ],
       "verification": {
-        "verified": true,
+        "verified": false,
         "method": "test_run",
-        "detail": "Branch Claude/determined-hawking-05f05b (6e76920) in isolated worktree: ctest -R tst_finalizerlocks 1/1 passed (3.22s); tst_finalizerlocks.exe 7/7 passed (exit 0). Not merged into lias-stage5-6-and-phase7 (checked 2026-12-29).",
-        "what_needs_checking": null
+        "detail": "Branch Claude/determined-hawking-05f05b (6e76920) in isolated worktree: ctest -R tst_finalizerlocks 1/1 passed (3.22s); tst_finalizerlocks.exe 7/7 passed (exit 0). Not merged into lias-stage5-6-and-phase7 (checked 2026-12-29). Not on main (checked 2026-12-31).",
+        "what_needs_checking": "Port the finalizer lock test from Claude/determined-hawking-05f05b onto current main; build and run it."
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261229-203056"
+      "last_updated_review_id": "rev-20261231-213000"
     },
     {
       "id": "TASK-025",
       "title": "Linked rename-window tests (branch Claude/pensive-boyd-be9e59)",
       "description": "Rename-window and transient lock tests added on branch.",
-      "status": "completed",
+      "status": "partial",
       "category": ".resora",
       "branch": "lias-stage5-6-and-phase7",
       "weight": null,
@@ -909,20 +918,20 @@
         }
       ],
       "verification": {
-        "verified": true,
+        "verified": false,
         "method": "test_run",
-        "detail": "Branch Claude/pensive-boyd-be9e59 (77fb0db) in isolated worktree: ctest 2/2 passed (40.02s); tst_linkedexport.exe 13/13 passed; tst_exportlowdisk.exe 32/32 passed (exit 0).",
-        "what_needs_checking": null
+        "detail": "Branch Claude/pensive-boyd-be9e59 (77fb0db) in isolated worktree: ctest 2/2 passed (40.02s); tst_linkedexport.exe 13/13 passed; tst_exportlowdisk.exe 32/32 passed (exit 0). Not on main (checked 2026-12-31).",
+        "what_needs_checking": "Port the rename-window tests from Claude/pensive-boyd-be9e59 onto current main; build and run them."
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261227-175850"
+      "last_updated_review_id": "rev-20261231-213000"
     },
     {
       "id": "TASK-026",
       "title": "Relink 'Choose Replacement' UI tests (branch Claude/practical-boyd-5b870c)",
       "description": "83 lines added to tst_resoraui on branch; memory notes test flake findings.",
-      "status": "completed",
+      "status": "partial",
       "category": ".resora",
       "branch": "lias-stage5-6-and-phase7",
       "weight": null,
@@ -934,14 +943,14 @@
         }
       ],
       "verification": {
-        "verified": true,
+        "verified": false,
         "method": "test_run",
-        "detail": "Branch Claude/practical-boyd-5b870c (1003c5e) in isolated worktree: tst_resoraui.exe passed 5/5 consecutive runs (exit 0, 3m19s total, no flake).",
-        "what_needs_checking": null
+        "detail": "Branch Claude/practical-boyd-5b870c (1003c5e) in isolated worktree: tst_resoraui.exe passed 5/5 consecutive runs (exit 0, 3m19s total, no flake). Not on main (checked 2026-12-31).",
+        "what_needs_checking": "Port the relink UI tests from Claude/practical-boyd-5b870c onto current main; build and run them."
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261227-175850"
+      "last_updated_review_id": "rev-20261231-213000"
     },
     {
       "id": "TASK-027",
@@ -972,7 +981,7 @@
       "id": "TASK-028",
       "title": "Second-launch .resora handoff fix (branch backup/second-launch-fix-847df79)",
       "description": "Hands off a second-launch .resora before the modal dashboard opens; not on lias branch.",
-      "status": "completed",
+      "status": "partial",
       "category": "App",
       "branch": "lias-stage5-6-and-phase7",
       "weight": null,
@@ -989,14 +998,14 @@
         }
       ],
       "verification": {
-        "verified": true,
+        "verified": false,
         "method": "runtime_observation",
-        "detail": "Live second-launch and third-launch .resora handoff verified on backup/second-launch-fix-847df79. Not merged into lias-stage5-6-and-phase7 (checked 2026-12-29).",
-        "what_needs_checking": null
+        "detail": "Live second-launch and third-launch .resora handoff verified on backup/second-launch-fix-847df79. Not merged into lias-stage5-6-and-phase7 (checked 2026-12-29). Not on main (checked 2026-12-31).",
+        "what_needs_checking": "Decide whether the fix on backup/second-launch-fix-847df79 is still needed beside the current single-instance code; it conflicts."
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261227-162209",
-      "last_updated_review_id": "rev-20261229-203056"
+      "last_updated_review_id": "rev-20261231-213000"
     },
     {
       "id": "TASK-029",
@@ -1102,27 +1111,77 @@
       ],
       "first_seen_review_id": "rev-20261230-234208",
       "last_updated_review_id": "rev-20261231-203500"
+    },
+    {
+      "id": "TASK-032",
+      "title": "Unmerged memory notes on old docs branches",
+      "description": "Claude/heuristic-bose-da274e, Claude/infallible-mendel-d21e7d, Claude/optimistic-murdock-ad3b79, Claude/priceless-einstein-c6de06 and docs/sync-merged-state conflict with main.",
+      "status": "partial",
+      "category": "Docs",
+      "branch": "main",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "commit",
+          "location": "git cherry origin/main <branch>",
+          "detail": "Commits not on main; merge-tree reports conflicts (2026-12-31)"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "method": "code_inspection",
+        "detail": "Branch audit 2026-12-31.",
+        "what_needs_checking": "Review the notes and carry over what is still true, or delete the branches."
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261231-213000",
+      "last_updated_review_id": "rev-20261231-213000"
+    },
+    {
+      "id": "TASK-033",
+      "title": "Leftover changes on inspiring-herschel and kind-meninsky",
+      "description": "Claude/inspiring-herschel-83c8e5 and Claude/kind-meninsky-1de22c are partly applied on main; the rest conflicts.",
+      "status": "partial",
+      "category": "App",
+      "branch": "main",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "commit",
+          "location": "git cherry origin/main <branch>",
+          "detail": "Commits not on main; merge-tree reports conflicts (2026-12-31)"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "method": "code_inspection",
+        "detail": "Branch audit 2026-12-31.",
+        "what_needs_checking": "Compare the leftovers with main; port what is still needed, or delete the branches."
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20261231-213000",
+      "last_updated_review_id": "rev-20261231-213000"
     }
   ],
   "branches": [
     {
       "name": "lias-stage5-6-and-phase7",
       "ref_type": "local",
-      "commit_sha": "d03c96a",
+      "commit_sha": "fe18362",
       "is_default": false,
       "synced_refs": [
         "origin/lias-stage5-6-and-phase7"
       ],
       "statistics": {
-        "total_tasks": 31,
-        "completed_count": 31,
-        "partial_count": 0,
+        "total_tasks": 33,
+        "completed_count": 27,
+        "partial_count": 6,
         "remaining_count": 0,
         "needs_verification_count": 0,
-        "verified_completion_pct": 100.0
+        "verified_completion_pct": 81.8
       },
       "tasks": [],
-      "summary": "Checked-out branch, 38 commits ahead of its origin branch (not pushed). Includes visual duplicate verification."
+      "summary": "Merged into main by PR #14."
     },
     {
       "name": "main",
