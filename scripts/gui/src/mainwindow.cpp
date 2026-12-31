@@ -245,6 +245,7 @@ void MainWindow::buildUi()
     aSource_->setLocationStore(locations_);
     aRecursive_ = new ToggleSwitch(tr("Include subfolders"));
     aRecursive_->setChecked(true);
+    aRecursive_->setObjectName(QStringLiteral("analyticsRecursive"));
     auto *useLast = new ChamferButton(tr("Use Analyzer import"));
     useLast->setGlyph(QStringLiteral("import"));
     useLast->setCompact(true);
@@ -333,6 +334,8 @@ void MainWindow::buildUi()
         analytics_->setStale(true);
         updateAnalyticsControls();
     });
+    // The shown numbers belong to the old setting until refreshed.
+    connect(aRecursive_, &QCheckBox::toggled, this, [this] { analytics_->setStale(true); });
     connect(header_, &AppHeader::settingsRequested, this, &MainWindow::openSettings);
     auto addKey = [this](const QKeySequence &k, auto fn) {
         auto *sc = new QShortcut(k, this);
@@ -510,6 +513,8 @@ void MainWindow::openDashboard(const QString &path)
         return;
     }
     analytics_->setViewIndex(r->state.viewIndex);
+    if (r->state.result.value(QLatin1String("source")).toString() == QLatin1String("folder"))
+        aRecursive_->setChecked(r->state.result.value(QLatin1String("recursive")).toBool());  // match the caption
     analytics_->setStale(false);
     session_ = fresh;  // the replaced session is released here: its failed folder is registered, not lost
     retryPendingCleanup();

@@ -116,7 +116,7 @@ AnalyticsPanel::AnalyticsPanel(QWidget *parent)
       empty_(makeLabel(tr("No analytics yet. Import images (Ctrl+O) and run a scan; the statistics of that "
                           "collection appear here. Nothing is scanned just by opening this view."), "muted", this)),
       sourceLabel_(makeLabel(QString(), "muted", this)),
-      staleLabel_(makeLabel(tr("A different collection is imported now. Refresh to analyze it."), "muted", this)),
+      staleLabel_(makeLabel(tr("The source or its options changed. Refresh to analyze it."), "muted", this)),
       basis_(makeLabel(QString(), "muted", this)),
       content_(new QWidget(this))
 {

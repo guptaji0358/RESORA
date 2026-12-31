@@ -1,5 +1,6 @@
 // MainWindow integration + session-replacement lifecycle tests (Phase 6). Offscreen; drives the modal
 // dialogs from a zero-delay timer inside exec(); no coordinates, no animation timing.
+#include <QCheckBox>
 #include <QDir>
 #include <QFile>
 #include <QJsonDocument>
@@ -192,6 +193,32 @@ private slots:
         QVERIFY(!QFileInfo(aFile).exists());
         QVERIFY(QFileInfo(pathOf(b)).isFile());
         QVERIFY(w.analyticsPanel()->hasData());
+    }
+
+    // The "Include subfolders" toggle follows an opened file, and changing it marks the numbers stale.
+    void subfolderToggleMatchesOpenedDashboard()
+    {
+        {
+            AnalyticsPanel panel;
+            QJsonObject d = data();
+            d.insert("recursive", false);
+            panel.showAnalytics(d);
+            ExportDialog dlg(State{panel.result(), panel.viewIndex()}, "t");
+            dlg.setMode(resoraui::Mode::Bundled);
+            dlg.setDestination(p("flat.resora"));
+            QVERIFY(dlg.startExport());
+            QTRY_VERIFY(!dlg.isRunning());
+            QVERIFY2(dlg.outcome().ok, qPrintable(dlg.outcome().message));
+        }
+        MainWindow w(nullptr, p("loc.json"));
+        auto *toggle = w.findChild<QCheckBox *>("analyticsRecursive");
+        QVERIFY(toggle && toggle->isChecked());
+        openVia(w, p("flat.resora"));
+        QVERIFY(w.dashboardSession());
+        QVERIFY(!toggle->isChecked());
+        QVERIFY(!w.analyticsPanel()->isStale());
+        toggle->setChecked(true);
+        QVERIFY(w.analyticsPanel()->isStale());
     }
 
     void failedCancelledAndRelinkFailureKeepActiveDashboard()
