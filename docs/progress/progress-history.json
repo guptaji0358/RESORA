@@ -800,6 +800,37 @@
           "reason": "Old fix is superseded: main acknowledges before reacting. Its test was added to tst_singleinstance; 14/14 passed, five ctest runs."
         }
       ]
+    },
+    {
+      "review_id": "rev-20261231-234500",
+      "reviewed_at": "2026-12-31",
+      "scope": "TASK-032/033 branch review",
+      "calculation_method": "equal",
+      "statistics": {
+        "total_tasks": 33,
+        "completed_count": 33,
+        "partial_count": 0,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 100.0
+      },
+      "archive_path": null,
+      "status_changes": [
+        {
+          "task_id": "TASK-032",
+          "title": "Unmerged memory notes on old docs branches",
+          "from_status": "partial",
+          "to_status": "completed",
+          "reason": "Old docs branches reviewed against main: content already covered or out of date. User chose to delete them."
+        },
+        {
+          "task_id": "TASK-033",
+          "title": "Leftover changes on inspiring-herschel and kind-meninsky",
+          "from_status": "partial",
+          "to_status": "completed",
+          "reason": "Leftovers reviewed: code superseded on main; the per-step timeout decision was added to DECISIONS.md; runbook dropped by user choice."
+        }
+      ]
     }
   ]
 }

@@ -126,3 +126,6 @@ Reasons behind some earlier choices (e.g. why phase rail structure) were presuma
 - User chose all four match types (pixel-identical, visually the same, rotated/mirrored, cropped/edited), checked during the scan, with a difference view in both Compare and Duplicate Finder.
 - Implementation choice (mine): verdicts are against the group's first image; comparison logic stays in the engine; limits mean <= 6 and worst of 32x32 tiles <= 24 (0..255) at <= 1024 px, calibrated on synthetic images only.
 - 2026-12-30 [U] Approved adding OpenCV + NumPy dependencies for cropped/edited matching.
+
+## 2026-12-27 Single-instance sender keeps per-step timeouts [V, carried over 2026-12-31]
+- Decision: each socket step in `forwardOpenRequest` / `forwardActivateRequest` (connect, then each wait for the reply) gets its own timeout, not one shared deadline, so the sender can take longer than one timeout. Why: a shared deadline made the sender report `Failed` under load, which starts a second window. Recorded on the old branch `Claude/inspiring-herschel-83c8e5` (`8a8c6fa`); still how `instanceclient.cpp` behaves.
