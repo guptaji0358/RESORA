@@ -31,6 +31,7 @@ public:
 protected:
     void done(int result) override;
     void showEvent(QShowEvent *e) override;
+    void resizeEvent(QResizeEvent *e) override;
     void setVisible(bool visible) override;
     void paintEvent(QPaintEvent *e) override;
 
