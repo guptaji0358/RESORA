@@ -4,6 +4,7 @@
 #include <QFile>
 #include <QJsonDocument>
 #include <QPushButton>
+#include <QScrollBar>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -330,6 +331,29 @@ private slots:
         const auto *big = rp->model().find(idOf(rp, "big.png"));
         QVERIFY(big && big->roles.contains("largest") && big->roles.contains("highest"));
         QCOMPARE(rp->table()->item(0, 2)->text(), QString("Missing"));
+    }
+
+    // Every column, including all action buttons, is visible without horizontal scrolling.
+    // Set RESORA_GRAB_DIR to also save a picture of the dialog.
+    void relinkTableFitsTheDialog()
+    {
+        OpenResoraDialog dlg;
+        dlg.show();
+        blockBoth(dlg);
+        RelinkPanel *rp = dlg.relinkPanel();
+        const QString grabDir = qEnvironmentVariable("RESORA_GRAB_DIR");
+        auto fits = [&](const char *name) {
+            QCoreApplication::processEvents();
+            if (!grabDir.isEmpty())
+                dlg.grab().save(grabDir + QLatin1Char('/') + QLatin1String(name));
+            QVERIFY2(rp->table()->horizontalScrollBar()->maximum() == 0,
+                     qPrintable(QStringLiteral("%1: %2 px hidden, dialog %3 px")
+                                    .arg(QLatin1String(name)).arg(rp->table()->horizontalScrollBar()->maximum())
+                                    .arg(dlg.width())));
+        };
+        fits("relink-missing.png");
+        rp->assign(idOf(rp, "big.png"), p("moved_big.png"));  // widest row: Change + Clear + Remove
+        fits("relink-chosen.png");
     }
 
     void removeOneThenResolveOtherOpensWithoutIt()

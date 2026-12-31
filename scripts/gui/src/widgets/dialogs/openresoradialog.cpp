@@ -18,7 +18,7 @@ OpenResoraDialog::OpenResoraDialog(const QString &startDir, QWidget *parent,
     : FramelessDialog(tr("Open dashboard"), parent), startDir_(startDir), cleanup_(std::move(cleanup))
 {
     setObjectName(QStringLiteral("openResoraDialog"));
-    setMinimumWidth(640);
+    setMinimumWidth(760);  // room for the relink table without sideways scrolling
     auto *col = bodyLayout();
     auto *eyebrow = new QLabel(tr("OPEN"));
     eyebrow->setProperty("role", QStringLiteral("eyebrow"));
