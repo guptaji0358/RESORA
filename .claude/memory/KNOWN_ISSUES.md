@@ -115,3 +115,13 @@ Minor wording issues seen on screen (same date): group header "≥ 100.0% match"
 - Relink table: action buttons stacked, one role per line, dialog minimum width 760 px (was clipped by 128-252 px at 640).
 - Automated: build OK, ctest 26/26, engine 149 OK; relink dialog rendered and inspected. App not launched; no manual check; `run.bat` not used.
 - Test note: offscreen ctest has no fonts without `QT_QPA_FONTDIR` (set for `tst_resoraui` only).
+
+## 2027-01-01 Analytics "Include subfolders" greyed out after "Open in Analytics" [V on screen + code, not fixed]
+- Analyzer scan of a folder, then "Open in Analytics": the toggle is shown but disabled until "Refresh Analytics" runs.
+- `mainwindow.cpp` enables `aRecursive_` only in `setRunning()`; the `aSource_` selectionChanged handler does not (the Analyzer's `recursive_` handler does). Whether "Use Analyzer import" and opening a `.resora` are affected too was not checked.
+- Update 2027-01-01 [V]: the same greyed-out toggle also happens after importing a folder directly on the Analytics page (until Refresh Analytics).
+
+## 2027-01-01 two layout issues seen on screen [V, not fixed]
+- Export dialog: the success message is clipped at the right edge and bottom (long destination path).
+- Open dialog with the relink table (2 rows): 826 px tall, opened at y=299 on a 1080p screen, so Close and "Check and open" sit below the taskbar. The dialog can presumably be dragged up (not tried). The stacked buttons may have made it taller [I].
+- FIXED 2027-01-01 (automated tests only, not yet seen in the running app): the greyed-out toggle, the clipped export message and the Open dialog below the taskbar.
