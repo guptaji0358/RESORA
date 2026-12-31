@@ -2,6 +2,7 @@
 report. Pure; size formatting is injected so this module imports nothing."""
 from __future__ import annotations
 
+import math
 from typing import Any, Callable, Mapping
 
 
@@ -9,14 +10,23 @@ def _pct(value: float | None) -> str:
     return "-" if value is None else f"{value:.1f}%"
 
 
-def _num(value: float | None, unit: str = "") -> str:
-    return "n/a" if value is None else f"{value:,.2f}{unit}"
+def _num(value: float | None) -> str:
+    return "n/a" if value is None else f"{value:,.2f}"
+
+
+def _mp(value: float | None) -> str:
+    """Two decimals, or two significant digits below 0.01 MP so it never reads 0.00."""
+    if value is None:
+        return "n/a"
+    if 0 < value < 0.01:
+        return f"{value:.{1 - math.floor(math.log10(value))}f} MP"
+    return f"{value:,.2f} MP"
 
 
 def _img(entry: Mapping[str, Any] | None, size: Callable[[int | None], str]) -> str:
     if not entry:
         return "n/a"
-    return f"{entry['width']}x{entry['height']} ({entry['megapixels']:.2f} MP, {size(entry.get('file_size'))})  {entry['path']}"
+    return f"{entry['width']}x{entry['height']} ({_mp(entry['megapixels'])}, {size(entry.get('file_size'))})  {entry['path']}"
 
 
 def analytics_lines(a: Mapping[str, Any], size: Callable[[int | None], str]) -> list[str]:
@@ -27,8 +37,8 @@ def analytics_lines(a: Mapping[str, Any], size: Callable[[int | None], str]) -> 
            f"Largest file:        {_img(c['largest'], size)}",
            f"Smallest file:       {_img(c['smallest'], size)}",
            f"Average width x height: {_num(r['average_width'])} x {_num(r['average_height'])} px",
-           f"Average megapixels:  {_num(r['average_megapixels'], ' MP')}",
-           f"Total megapixels:    {_num(r['total_megapixels'], ' MP')}",
+           f"Average megapixels:  {_mp(r['average_megapixels'])}",
+           f"Total megapixels:    {_mp(r['total_megapixels'])}",
            f"Highest resolution:  {_img(r['highest'], size)}",
            f"Lowest resolution:   {_img(r['lowest'], size)}"]
     m = r["most_common"]

@@ -57,7 +57,7 @@ def _percent(count: int, denominator: int) -> float | None:
 def _image(r: Mapping[str, Any]) -> dict[str, Any]:
     w, h = r["width"], r["height"]
     return {"path": r["path"], "name": os.path.basename(r["path"]), "width": w, "height": h,
-            "megapixels": round(w * h / 1_000_000, 3), "file_size": r.get("file_size"),
+            "megapixels": round(w * h / 1_000_000, 6), "file_size": r.get("file_size"),
             "format": r.get("format"), "resolution": r.get("resolution")}
 
 
@@ -161,10 +161,10 @@ def compute_analytics(records: Iterable[Mapping[str, Any]], duplicates_ignored: 
         },
         "resolution": {
             "total_pixels": sum_px,
-            "total_megapixels": round(sum_px / 1_000_000, 3),
+            "total_megapixels": round(sum_px / 1_000_000, 6),
             "average_width": round(sum_w / analyzed, 1) if analyzed else None,
             "average_height": round(sum_h / analyzed, 1) if analyzed else None,
-            "average_megapixels": round(sum_px / analyzed / 1_000_000, 3) if analyzed else None,
+            "average_megapixels": round(sum_px / analyzed / 1_000_000, 6) if analyzed else None,
             "highest": extreme(hi, hi_n), "lowest": extreme(lo, lo_n), "most_common": common,
         },
         "categories": _rows(categories, CATEGORY_ORDER, analyzed),

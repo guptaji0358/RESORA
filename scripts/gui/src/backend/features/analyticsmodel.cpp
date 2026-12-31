@@ -1,5 +1,6 @@
 #include "backend/features/analyticsmodel.h"
 
+#include <cmath>
 #include <QJsonArray>
 #include <QJsonValue>
 #include <QLocale>
@@ -138,7 +139,11 @@ QString percentText(double percent)
 
 QString megapixelsText(double mp)
 {
-    return mp < 0 ? notAvailable() : QStringLiteral("%1 MP").arg(QLocale(QLocale::English).toString(mp, 'f', 2));
+    if (mp < 0)
+        return notAvailable();
+    // Under 0.01 MP two decimals would read "0.00": keep two significant digits instead.
+    const int decimals = mp > 0 && mp < 0.01 ? int(std::ceil(-std::log10(mp))) + 1 : 2;
+    return QStringLiteral("%1 MP").arg(QLocale(QLocale::English).toString(mp, 'f', decimals));
 }
 
 QString sizeText(int width, int height)
