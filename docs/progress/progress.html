@@ -354,14 +354,14 @@
     "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory"
   },
   "review": {
-    "review_id": "rev-20261231-230000",
-    "reviewed_at": "2026-12-31T23:00:00+05:30",
+    "review_id": "rev-20261231-234500",
+    "reviewed_at": "2026-12-31T23:45:00+05:30",
     "history_mode": "preserve",
     "dashboard_complexity": "detailed",
     "theme": "auto",
     "interaction_mode": "skipped_defaults",
     "assumptions": [
-      "Targeted update for TASK-028 only.",
+      "Targeted update for TASK-032 and 033 after reviewing the old branches.",
       "Other tasks are carried over unchanged."
     ],
     "limitations": [
@@ -374,18 +374,18 @@
   },
   "calculation": {
     "method": "equal",
-    "verified_completion_pct": 93.9,
+    "verified_completion_pct": 100.0,
     "estimated_progress_pct": null,
     "needs_verification_pct": 0.0,
-    "partial_pct": 6.1,
+    "partial_pct": 0.0,
     "remaining_pct": 0.0,
     "weights_source": "none",
     "notes": "Equal task weighting."
   },
   "statistics": {
     "total_tasks": 33,
-    "completed_count": 31,
-    "partial_count": 2,
+    "completed_count": 33,
+    "partial_count": 0,
     "remaining_count": 0,
     "needs_verification_count": 0,
     "categories": [
@@ -457,20 +457,20 @@
       {
         "name": "App",
         "total": 3,
-        "completed": 2,
-        "partial": 1,
+        "completed": 3,
+        "partial": 0,
         "remaining": 0,
         "needs_verification": 0,
-        "verified_completion_pct": 66.7
+        "verified_completion_pct": 100.0
       },
       {
         "name": "Docs",
         "total": 1,
-        "completed": 0,
+        "completed": 1,
         "remaining": 0,
         "needs_verification": 0,
-        "verified_completion_pct": 0.0,
-        "partial": 1
+        "verified_completion_pct": 100.0,
+        "partial": 0
       }
     ]
   },
@@ -1484,7 +1484,7 @@
       "id": "TASK-032",
       "title": "Unmerged memory notes on old docs branches",
       "description": "Claude/heuristic-bose-da274e, Claude/infallible-mendel-d21e7d, Claude/optimistic-murdock-ad3b79, Claude/priceless-einstein-c6de06 and docs/sync-merged-state conflict with main.",
-      "status": "partial",
+      "status": "completed",
       "category": "Docs",
       "branch": "main",
       "weight": null,
@@ -1493,23 +1493,28 @@
           "type": "commit",
           "location": "git cherry origin/main <branch>",
           "detail": "Commits not on main; merge-tree reports conflicts (2026-12-31)"
+        },
+        {
+          "type": "review",
+          "location": ".claude/memory/DECISIONS.md",
+          "detail": "Old docs branches reviewed against main: content already covered or out of date. User chose to delete them."
         }
       ],
       "verification": {
-        "verified": false,
+        "verified": true,
         "method": "code_inspection",
-        "detail": "Branch audit 2026-12-31.",
-        "what_needs_checking": "Review the notes and carry over what is still true, or delete the branches."
+        "detail": "Old docs branches reviewed against main: content already covered or out of date. User chose to delete them.",
+        "what_needs_checking": null
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261231-213000",
-      "last_updated_review_id": "rev-20261231-213000"
+      "last_updated_review_id": "rev-20261231-234500"
     },
     {
       "id": "TASK-033",
       "title": "Leftover changes on inspiring-herschel and kind-meninsky",
       "description": "Claude/inspiring-herschel-83c8e5 and Claude/kind-meninsky-1de22c are partly applied on main; the rest conflicts.",
-      "status": "partial",
+      "status": "completed",
       "category": "App",
       "branch": "main",
       "weight": null,
@@ -1518,17 +1523,22 @@
           "type": "commit",
           "location": "git cherry origin/main <branch>",
           "detail": "Commits not on main; merge-tree reports conflicts (2026-12-31)"
+        },
+        {
+          "type": "review",
+          "location": ".claude/memory/DECISIONS.md",
+          "detail": "Leftovers reviewed: code superseded on main; the per-step timeout decision was added to DECISIONS.md; runbook dropped by user choice."
         }
       ],
       "verification": {
-        "verified": false,
+        "verified": true,
         "method": "code_inspection",
-        "detail": "Branch audit 2026-12-31.",
-        "what_needs_checking": "Compare the leftovers with main; port what is still needed, or delete the branches."
+        "detail": "Leftovers reviewed: code superseded on main; the per-step timeout decision was added to DECISIONS.md; runbook dropped by user choice.",
+        "what_needs_checking": null
       },
       "dependencies": [],
       "first_seen_review_id": "rev-20261231-213000",
-      "last_updated_review_id": "rev-20261231-213000"
+      "last_updated_review_id": "rev-20261231-234500"
     }
   ],
   "branches": [
@@ -1542,11 +1552,11 @@
       ],
       "statistics": {
         "total_tasks": 33,
-        "completed_count": 31,
-        "partial_count": 2,
+        "completed_count": 33,
+        "partial_count": 0,
         "remaining_count": 0,
         "needs_verification_count": 0,
-        "verified_completion_pct": 93.9
+        "verified_completion_pct": 100.0
       },
       "tasks": [],
       "summary": "Merged into main by PR #14."
@@ -2565,6 +2575,37 @@
           "from_status": "partial",
           "to_status": "completed",
           "reason": "Old fix is superseded: main acknowledges before reacting. Its test was added to tst_singleinstance; 14/14 passed, five ctest runs."
+        }
+      ]
+    },
+    {
+      "review_id": "rev-20261231-234500",
+      "reviewed_at": "2026-12-31",
+      "scope": "TASK-032/033 branch review",
+      "calculation_method": "equal",
+      "statistics": {
+        "total_tasks": 33,
+        "completed_count": 33,
+        "partial_count": 0,
+        "remaining_count": 0,
+        "needs_verification_count": 0,
+        "verified_completion_pct": 100.0
+      },
+      "archive_path": null,
+      "status_changes": [
+        {
+          "task_id": "TASK-032",
+          "title": "Unmerged memory notes on old docs branches",
+          "from_status": "partial",
+          "to_status": "completed",
+          "reason": "Old docs branches reviewed against main: content already covered or out of date. User chose to delete them."
+        },
+        {
+          "task_id": "TASK-033",
+          "title": "Leftover changes on inspiring-herschel and kind-meninsky",
+          "from_status": "partial",
+          "to_status": "completed",
+          "reason": "Leftovers reviewed: code superseded on main; the per-step timeout decision was added to DECISIONS.md; runbook dropped by user choice."
         }
       ]
     }
