@@ -28,6 +28,13 @@ def _invalid(message: str) -> BackendError:
     return BackendError("invalid_input", message, EXIT_INVALID_INPUT)
 
 
+def _same_file(a: str, b: str) -> bool:
+    try:
+        return os.path.samefile(a, b)  # hard links, links and other spellings
+    except OSError:
+        return False
+
+
 def run(args: argparse.Namespace, ctx: Context) -> dict[str, Any]:
     files = list(args.files) or ctx.params.get("files")
     output = args.output or ctx.params.get("output")
@@ -37,7 +44,7 @@ def run(args: argparse.Namespace, ctx: Context) -> dict[str, Any]:
         if not isinstance(output, str) or not output.lower().endswith(".png"):
             raise _invalid("'output' must be a .png path")
         target = os.path.normcase(os.path.abspath(output))
-        if target in [os.path.normcase(os.path.abspath(f)) for f in files]:
+        if any(target == os.path.normcase(os.path.abspath(f)) or _same_file(output, f) for f in files):
             raise _invalid("'output' must not be one of the compared images")
     ctx.emit.progress(0, 2, "Reading images")
     pictures = []
