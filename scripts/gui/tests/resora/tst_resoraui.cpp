@@ -361,6 +361,25 @@ private slots:
         QCOMPARE(rp->table()->item(0, 2)->text(), QString("Missing"));
     }
 
+    // A retry that fails for another reason (file briefly unreadable) must not forget accepted replacements.
+    void reopenAfterFailedRetryKeepsChosenReplacements()
+    {
+        OpenResoraDialog dlg;
+        blockBoth(dlg);
+        RelinkPanel *rp = dlg.relinkPanel();
+        rp->assign(idOf(rp, "big.png"), p("moved_big.png"));
+        rp->assign(idOf(rp, "s.jpg"), p("moved_s.jpg"));
+        const QByteArray good = slurp(p("l.resora"));
+        put(p("l.resora"), QByteArray(300, 'q'));
+        QVERIFY(dlg.retryWithRelinks());
+        QTRY_VERIFY(!dlg.isRunning());
+        QCOMPARE(dlg.state(), OpenResoraDialog::State::Failed);
+        put(p("l.resora"), good);
+        dlg.openButton()->click();
+        QTRY_VERIFY(!dlg.isRunning());
+        QCOMPARE(dlg.state(), OpenResoraDialog::State::Done);
+    }
+
     // Every column, including all action buttons, is visible without horizontal scrolling.
     // Set RESORA_GRAB_DIR to also save a picture of the dialog.
     void relinkTableFitsTheDialog()

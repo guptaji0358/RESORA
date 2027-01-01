@@ -152,7 +152,11 @@ bool OpenResoraDialog::startOpen()
 {
     if (job_.isRunning() || state_ == State::NeedsRelink || !QFileInfo(file_).isFile())
         return false;
-    begin(resora::OpenOptions());
+    // After a retry that failed for another reason, keep the accepted choices (empty for a fresh file).
+    resora::OpenOptions o;
+    o.relinks = relink_->chosen();
+    o.omitImages = relink_->omitted();
+    begin(o);
     return job_.isRunning();
 }
 
