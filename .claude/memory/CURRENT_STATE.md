@@ -430,3 +430,8 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 - Export/Open message text: new `widgets/controls/wraptext.{h,cpp}` (read-only QTextEdit, wraps anywhere, height follows text) replaces the QLabel status.
 - Dialog off screen: `FramelessDialog::resizeEvent` moves a grown dialog back inside the screen (also covers the export dialog).
 - One new test each (red before, green after). `run.bat /nolaunch /nocommit`: engine 149 OK, ctest 26/26. Export dialog rendered offscreen and inspected. NOT checked in the running app; not committed or pushed.
+
+## 2027-01-01 PR #19 merged; the three newest fixes checked on screen [V]
+- Supersedes "uncommitted / not checked" above: fixes committed (42e07ff, a9afeef, 27a721b), pushed, PR #19 merged.
+- `.\run.bat /nocommit`, 1920x1080 maximized, generated test images: toggle enabled right after a folder import in Analytics; the Linked export success message wrapped in full with a long path; the Open dialog with 2 missing images stayed above the taskbar (Close and Check and open visible).
+- Not checked on screen: "Open in Analytics" path for the toggle, long error messages in the Open dialog, other display scaling.
