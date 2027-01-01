@@ -4,6 +4,7 @@
 #include <QDir>
 #include <QFile>
 #include <QJsonDocument>
+#include <QLabel>
 #include <QShortcut>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -112,6 +113,16 @@ class TstMainWindow : public QObject
     }
 
 private slots:
+    void exportWithoutDataSaysSoOnAnalytics()
+    {
+        MainWindow w;
+        fire(w, kExport);
+        auto *notice = w.findChild<QLabel *>(QStringLiteral("analyticsNotice"));
+        QVERIFY(notice);
+        QVERIFY(notice->isVisibleTo(&w));
+        QVERIFY(notice->text().contains(QLatin1String("Nothing to export")));
+    }
+
     void initTestCase() { QStandardPaths::setTestModeEnabled(true); }
     void init()
     {

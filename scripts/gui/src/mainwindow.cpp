@@ -265,6 +265,11 @@ void MainWindow::buildUi()
     aRow->addWidget(aRecursive_);
     aRow->addStretch(1);
     aRow->addWidget(useLast);
+    aNotice_ = makeLabel(QString(), "error");
+    aNotice_->setObjectName(QStringLiteral("analyticsNotice"));
+    aNotice_->setAccessibleName(tr("Problem"));
+    aNotice_->hide();
+    ana->addWidget(aNotice_);
     ana->addWidget(aSource_);
     ana->addLayout(aRow);
     ana->addWidget(aProgress_);
@@ -469,6 +474,7 @@ void MainWindow::exportDashboard()  // Ctrl+Shift+E
     }
     if (dashboardDialogOpen_)  // a modal dashboard dialog is already up: never stack a second one
         return;
+    setNotice(QString());
     dashboardDialogOpen_ = true;
     {
         ExportDialog dlg(dashboard::State{analytics_->result(), analytics_->viewIndex(), analytics_->removedRoles(),
@@ -546,8 +552,12 @@ ProgressPanel *MainWindow::activeProgress() const
 
 void MainWindow::setNotice(const QString &text)
 {
-    notice_->setText(text);
-    notice_->setVisible(!text.isEmpty());
+    // Shown on the tool in front; an empty text clears both places.
+    QLabel *front = currentTool() == Tool::Analytics ? aNotice_ : notice_;
+    for (QLabel *label : {notice_, aNotice_}) {
+        label->setText(label == front ? text : QString());
+        label->setVisible(!label->text().isEmpty());
+    }
 }
 
 #ifdef Q_OS_WIN

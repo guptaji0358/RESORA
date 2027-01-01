@@ -104,6 +104,7 @@ private:
     PhaseRail *rail_ = nullptr;
     QStackedWidget *stack_ = nullptr;
     QLabel *notice_ = nullptr;
+    QLabel *aNotice_ = nullptr;  // the same messages while Analytics is in front
     QPushButton *again_ = nullptr;
     SourcePicker *source_ = nullptr;
     QCheckBox *recursive_ = nullptr;
