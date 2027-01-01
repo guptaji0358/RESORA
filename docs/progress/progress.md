@@ -1,15 +1,15 @@
 # RESORA — Project Progress
 
 **Project:** RESORA  
-**Scope:** Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory  
-**Review:** `rev-20261231-234500` at 2026-12-31T23:45:00+05:30  
+**Scope:** Branch main (through PR #19) and the documented roadmap in .claude/memory  
+**Review:** `rev-20270101-180000` at 2027-01-01T18:00:00+05:30  
 **Dashboard:** [progress.html](progress.html)
 
 ## Summary
 
 | Measure | Value |
 |---|---|
-| Completed (verified) | 33 / 33 (100.0%) |
+| Completed (verified) | 39 / 39 (100.0%) |
 | Partial (not completed; finish the listed step, do not restart) | 0 (0.0%) |
 | Needs verification | 0 (0.0%) |
 | Remaining | 0 (0.0%) |
@@ -50,6 +50,12 @@
 - [x] **TASK-033: Leftover changes on inspiring-herschel and kind-meninsky** — Leftovers reviewed: code superseded on main; the per-step timeout decision was added to DECISIONS.md; runbook dropped by user choice.
 - [x] **TASK-030: Visual duplicate verification engine** — 147 engine tests OK. Tested on generated images only.
 - [x] **TASK-031: Match verdicts and difference view on screen** — On-screen check on 40 wallpaper images (32 copies plus 8 altered): verdicts and Differences from Duplicate Finder and Compare. Found a verdict that depended on file order, fixed it (bcfaaca) and rechecked. Camera photos not tried.
+- [x] **TASK-034: Tiny images no longer read as 0.00 MP** — A 10x10 image showed 0.00010 MP in the running app; the TXT analytics summary was not checked on screen.
+- [x] **TASK-035: Subfolder toggle and caption stay consistent** — In the running app, turning the toggle off marked the result stale and opening a saved .resora switched it back on.
+- [x] **TASK-036: Subfolder toggle enabled once a folder is selected** — In the running app the toggle was enabled straight after a folder import; the Open in Analytics path was not re-checked on screen.
+- [x] **TASK-037: Relink table action buttons no longer clipped** — Both buttons were fully visible on each row in the running app; they were not clicked.
+- [x] **TASK-038: Export and Open messages wrap long paths** — A long export success message wrapped in full in the running app; long Open error messages were not checked on screen.
+- [x] **TASK-039: A grown dialog is kept on screen** — The Open dialog with two missing images stayed above the taskbar at 1920x1080; other display scaling was not checked.
 
 ## Needs Verification
 
@@ -87,6 +93,7 @@ None.
 
 ## Review History
 
+- `rev-20270101-180000`: 39/39 completed
 - `rev-20261231-234500`: 33/33 completed
 - `rev-20261231-230000`: 31/33 completed
 - `rev-20261231-220000`: 30/33 completed

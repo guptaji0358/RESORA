@@ -132,3 +132,8 @@ fix(gui): enable the subfolder toggle and keep dialogs readable and on screen
 - Export and Open status messages wrap long paths instead of being cut off.
 - A dialog that grows after opening is moved back inside the screen.
 - One test for each.
+
+docs(progress): add the six UI fixes merged by PR #19
+
+Tracker goes from 33 to 39 completed tasks, with what was and was not checked
+on screen. Targeted update, not a full review.

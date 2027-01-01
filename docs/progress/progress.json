@@ -3,25 +3,25 @@
   "project": {
     "name": "RESORA",
     "root_path": "D:/Apps/MyApps/Pendiing/projects/desktop-app/RESORA",
-    "scope": "Checked-out branch lias-stage5-6-and-phase7 and the documented roadmap in .claude/memory"
+    "scope": "Branch main (through PR #19) and the documented roadmap in .claude/memory"
   },
   "review": {
-    "review_id": "rev-20261231-234500",
-    "reviewed_at": "2026-12-31T23:45:00+05:30",
+    "review_id": "rev-20270101-180000",
+    "reviewed_at": "2027-01-01T18:00:00+05:30",
     "history_mode": "preserve",
     "dashboard_complexity": "detailed",
     "theme": "auto",
     "interaction_mode": "skipped_defaults",
     "assumptions": [
-      "Targeted update for TASK-032 and 033 after reviewing the old branches.",
-      "Other tasks are carried over unchanged."
+      "Targeted update for the six UI fixes merged by PR #19.",
+      "Earlier tasks are carried over unchanged."
     ],
     "limitations": [
       "TASK-031: tried on AI-made wallpapers, not camera photos; the order fix is in bcfaaca.",
       "Visually-the-same can miss very small changes; very small or plain crops and mirrored crops can be missed.",
-      "Not a full review: the other 29 tasks and other branches are carried from earlier reviews.",
       "TASK-018 real-hardware cases remain untested (user decision).",
-      "Unmerged branches were not rebuilt or retested in this review."
+      "Not a full review: TASK-001 to 033 are carried from earlier reviews.",
+      "Known limits not tracked as tasks: Compare From collection and relink folder search can freeze the window on very large folders."
     ]
   },
   "calculation": {
@@ -35,8 +35,8 @@
     "notes": "Equal task weighting."
   },
   "statistics": {
-    "total_tasks": 33,
-    "completed_count": 33,
+    "total_tasks": 39,
+    "completed_count": 39,
     "partial_count": 0,
     "remaining_count": 0,
     "needs_verification_count": 0,
@@ -67,8 +67,8 @@
       },
       {
         "name": "Analytics",
-        "total": 2,
-        "completed": 2,
+        "total": 5,
+        "completed": 5,
         "remaining": 0,
         "needs_verification": 0,
         "verified_completion_pct": 100.0
@@ -91,16 +91,16 @@
       },
       {
         "name": "UI",
-        "total": 1,
-        "completed": 1,
+        "total": 2,
+        "completed": 2,
         "remaining": 0,
         "needs_verification": 0,
         "verified_completion_pct": 100.0
       },
       {
         "name": ".resora",
-        "total": 16,
-        "completed": 16,
+        "total": 18,
+        "completed": 18,
         "partial": 0,
         "remaining": 0,
         "needs_verification": 0,
@@ -1191,6 +1191,216 @@
       "dependencies": [],
       "first_seen_review_id": "rev-20261231-213000",
       "last_updated_review_id": "rev-20261231-234500"
+    },
+    {
+      "id": "TASK-034",
+      "title": "Tiny images no longer read as 0.00 MP",
+      "description": "Tiny images no longer read as 0.00 MP.",
+      "status": "completed",
+      "category": "Analytics",
+      "branch": "main",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "commit",
+          "location": "0dbbaaa",
+          "detail": "Merged into main by PR #19"
+        },
+        {
+          "type": "test",
+          "location": "tst_analytics",
+          "detail": "run.bat /nolaunch /nocommit: 149 engine tests and ctest 26/26 passed (2027-01-01)"
+        },
+        {
+          "type": "manual",
+          "location": "running app",
+          "detail": "A 10x10 image showed 0.00010 MP in the running app; the TXT analytics summary was not checked on screen."
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "method": "runtime",
+        "detail": "A 10x10 image showed 0.00010 MP in the running app; the TXT analytics summary was not checked on screen.",
+        "what_needs_checking": null
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20270101-180000",
+      "last_updated_review_id": "rev-20270101-180000"
+    },
+    {
+      "id": "TASK-035",
+      "title": "Subfolder toggle and caption stay consistent",
+      "description": "Subfolder toggle and caption stay consistent.",
+      "status": "completed",
+      "category": "Analytics",
+      "branch": "main",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "commit",
+          "location": "4d5d7bc",
+          "detail": "Merged into main by PR #19"
+        },
+        {
+          "type": "test",
+          "location": "tst_mainwindow",
+          "detail": "run.bat /nolaunch /nocommit: 149 engine tests and ctest 26/26 passed (2027-01-01)"
+        },
+        {
+          "type": "manual",
+          "location": "running app",
+          "detail": "In the running app, turning the toggle off marked the result stale and opening a saved .resora switched it back on."
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "method": "runtime",
+        "detail": "In the running app, turning the toggle off marked the result stale and opening a saved .resora switched it back on.",
+        "what_needs_checking": null
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20270101-180000",
+      "last_updated_review_id": "rev-20270101-180000"
+    },
+    {
+      "id": "TASK-036",
+      "title": "Subfolder toggle enabled once a folder is selected",
+      "description": "Subfolder toggle enabled once a folder is selected.",
+      "status": "completed",
+      "category": "Analytics",
+      "branch": "main",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "commit",
+          "location": "42e07ff",
+          "detail": "Merged into main by PR #19"
+        },
+        {
+          "type": "test",
+          "location": "tst_mainwindow",
+          "detail": "run.bat /nolaunch /nocommit: 149 engine tests and ctest 26/26 passed (2027-01-01)"
+        },
+        {
+          "type": "manual",
+          "location": "running app",
+          "detail": "In the running app the toggle was enabled straight after a folder import; the Open in Analytics path was not re-checked on screen."
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "method": "runtime",
+        "detail": "In the running app the toggle was enabled straight after a folder import; the Open in Analytics path was not re-checked on screen.",
+        "what_needs_checking": null
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20270101-180000",
+      "last_updated_review_id": "rev-20270101-180000"
+    },
+    {
+      "id": "TASK-037",
+      "title": "Relink table action buttons no longer clipped",
+      "description": "Relink table action buttons no longer clipped.",
+      "status": "completed",
+      "category": ".resora",
+      "branch": "main",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "commit",
+          "location": "a2e491e",
+          "detail": "Merged into main by PR #19"
+        },
+        {
+          "type": "test",
+          "location": "tst_resoraui",
+          "detail": "run.bat /nolaunch /nocommit: 149 engine tests and ctest 26/26 passed (2027-01-01)"
+        },
+        {
+          "type": "manual",
+          "location": "running app",
+          "detail": "Both buttons were fully visible on each row in the running app; they were not clicked."
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "method": "runtime",
+        "detail": "Both buttons were fully visible on each row in the running app; they were not clicked.",
+        "what_needs_checking": null
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20270101-180000",
+      "last_updated_review_id": "rev-20270101-180000"
+    },
+    {
+      "id": "TASK-038",
+      "title": "Export and Open messages wrap long paths",
+      "description": "Export and Open messages wrap long paths.",
+      "status": "completed",
+      "category": ".resora",
+      "branch": "main",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "commit",
+          "location": "27a721b",
+          "detail": "Merged into main by PR #19"
+        },
+        {
+          "type": "test",
+          "location": "tst_resoraui",
+          "detail": "run.bat /nolaunch /nocommit: 149 engine tests and ctest 26/26 passed (2027-01-01)"
+        },
+        {
+          "type": "manual",
+          "location": "running app",
+          "detail": "A long export success message wrapped in full in the running app; long Open error messages were not checked on screen."
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "method": "runtime",
+        "detail": "A long export success message wrapped in full in the running app; long Open error messages were not checked on screen.",
+        "what_needs_checking": null
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20270101-180000",
+      "last_updated_review_id": "rev-20270101-180000"
+    },
+    {
+      "id": "TASK-039",
+      "title": "A grown dialog is kept on screen",
+      "description": "A grown dialog is kept on screen.",
+      "status": "completed",
+      "category": "UI",
+      "branch": "main",
+      "weight": null,
+      "evidence": [
+        {
+          "type": "commit",
+          "location": "a9afeef",
+          "detail": "Merged into main by PR #19"
+        },
+        {
+          "type": "test",
+          "location": "tst_dialogs",
+          "detail": "run.bat /nolaunch /nocommit: 149 engine tests and ctest 26/26 passed (2027-01-01)"
+        },
+        {
+          "type": "manual",
+          "location": "running app",
+          "detail": "The Open dialog with two missing images stayed above the taskbar at 1920x1080; other display scaling was not checked."
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "method": "runtime",
+        "detail": "The Open dialog with two missing images stayed above the taskbar at 1920x1080; other display scaling was not checked.",
+        "what_needs_checking": null
+      },
+      "dependencies": [],
+      "first_seen_review_id": "rev-20270101-180000",
+      "last_updated_review_id": "rev-20270101-180000"
     }
   ],
   "branches": [
