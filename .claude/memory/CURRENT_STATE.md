@@ -439,3 +439,7 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 ## 2027-01-01 bugsmith detection-only audit [V]
 - Partial coverage; no source changed. `run.bat /nolaunch /nocommit`: 149 Python tests, ctest 26/26. Open: BS-1 notice_ invisible outside Analyzer source page; BS-2 60 s stall timeout during discovery (not reproduced); BS-3..6 low engine issues. Report: out/bugsmith/report.md (git-ignored). Nothing seen on screen.
 - 2027-01-01 later: BS-1..BS-6 fixed on user request, uncommitted (aNotice_ on Analytics page; discovery heartbeat; flag/text/heartbeat in protocol.py). run.bat /nolaunch /nocommit: 155 Python tests, ctest 26/26. Not launched or seen on screen.
+
+## 2027-01-01 bugsmith second pass, detection-only [V]
+- Code reading only, nothing reproduced, no source changed. Open: BS-7 refresh overwrites an opened .resora; BS-8 second .resora ignored while Open dialog is up; BS-9 matchByName same-name collision; BS-10 folder search on GUI thread. Report: out/bugsmith/report-2.md (git-ignored). Coverage partial.
+- 2027-01-01 later: BS-7..BS-10 fixed and committed on user request (not pushed) (late refresh discarded; second .resora fills/queues the Open dialog; same-name match by recorded folders; MatchJob runs folder search off the GUI thread with Stop). run.bat /nolaunch /nocommit: 155 Python tests, ctest 26/26; the BS-7 test was seen failing without its fix. Not launched or seen on screen.

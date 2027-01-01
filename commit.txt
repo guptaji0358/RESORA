@@ -146,3 +146,11 @@ fix: resolve six audit findings
 - Send progress during long folder discovery so the GUI does not time out.
 - Ignore damaged cache entries, refuse a difference output aliasing an input,
   keep existing .tmp files and reject wrong parameter types.
+
+fix(gui): keep opened dashboards and make the relink folder search reliable
+
+- A refresh that finishes late no longer replaces an opened dashboard.
+- A .resora received while a dashboard dialog is up fills the Open dialog or
+  opens afterwards.
+- Same-named images are matched by their recorded folders.
+- The folder search runs in the background and can be stopped.
