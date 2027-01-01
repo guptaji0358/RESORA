@@ -447,3 +447,8 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 ## 2027-01-01 bugsmith third pass [V automated] (uncommitted)
 - Fixed BS-11 (Duplicates "Use imported collection" stayed disabled if the collection changed during a scan; test seen failing without the fix) and BS-12 (Duplicates "Folder" button opened Documents for paths with spaces; both argument forms tried with explorer.exe, button itself not clicked). run.bat: 155 Python tests, ctest 26/26. Report: out/bugsmith/report-3.md.
 - Trap: from Git Bash, `./run.bat /nolaunch /nocommit` has its switches rewritten into paths, so it commits and launches. Run it from PowerShell. It happened once here; undone with `reset --mixed HEAD~1`, app closed.
+
+## 2027-01-01 bugsmith fourth pass [V automated] (committed, not pushed)
+- Fixed BS-13: single/multi-file import rejected 44 extensions a folder scan analyses (e.g. qoi, sgi, apng, jpx, psd). GUI list in `importselection.cpp` now matches the engine; new `scripts/tests/test_import_extensions.py` (failed before the fix) guards drift. Supersedes the 2026-12-30 "open observation, not changed".
+- run.bat /nolaunch /nocommit: 156 Python tests, ctest 26/26. App not launched; previews of the added formats not checked. Report: out/bugsmith/report-4.md.
+- Exporters, writer, finalizer, remaining dialogs/panels, charts and insight widgets read: no other defect confirmed. Unconfirmed observations are in the report.
