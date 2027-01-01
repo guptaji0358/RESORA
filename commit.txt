@@ -137,3 +137,12 @@ docs(progress): add the six UI fixes merged by PR #19
 
 Tracker goes from 33 to 39 completed tasks, with what was and was not checked
 on screen. Targeted update, not a full review.
+
+chore(skills): add the bugsmith and progcheck project skills
+
+fix: resolve six audit findings
+
+- Show messages on the Analytics tool, not only the Analyzer source page.
+- Send progress during long folder discovery so the GUI does not time out.
+- Ignore damaged cache entries, refuse a difference output aliasing an input,
+  keep existing .tmp files and reject wrong parameter types.

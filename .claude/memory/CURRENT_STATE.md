@@ -435,3 +435,7 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 - Supersedes "uncommitted / not checked" above: fixes committed (42e07ff, a9afeef, 27a721b), pushed, PR #19 merged.
 - `.\run.bat /nocommit`, 1920x1080 maximized, generated test images: toggle enabled right after a folder import in Analytics; the Linked export success message wrapped in full with a long path; the Open dialog with 2 missing images stayed above the taskbar (Close and Check and open visible).
 - Not checked on screen: "Open in Analytics" path for the toggle, long error messages in the Open dialog, other display scaling.
+
+## 2027-01-01 bugsmith detection-only audit [V]
+- Partial coverage; no source changed. `run.bat /nolaunch /nocommit`: 149 Python tests, ctest 26/26. Open: BS-1 notice_ invisible outside Analyzer source page; BS-2 60 s stall timeout during discovery (not reproduced); BS-3..6 low engine issues. Report: out/bugsmith/report.md (git-ignored). Nothing seen on screen.
+- 2027-01-01 later: BS-1..BS-6 fixed on user request, uncommitted (aNotice_ on Analytics page; discovery heartbeat; flag/text/heartbeat in protocol.py). run.bat /nolaunch /nocommit: 155 Python tests, ctest 26/26. Not launched or seen on screen.
