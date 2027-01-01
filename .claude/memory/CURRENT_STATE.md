@@ -408,3 +408,25 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 
 ## 2026-12-31 TASK-032 and 033 closed [U chose, V reviewed]
 - Reviewed against `main` and deleted by user choice (tip commits, in case one is needed): `Claude/heuristic-bose-da274e` c9d25ac, `Claude/infallible-mendel-d21e7d` af14445, `Claude/optimistic-murdock-ad3b79` 78607d6, `Claude/priceless-einstein-c6de06` 3c7d319, `docs/sync-merged-state` 6bdf6e8, `Claude/inspiring-herschel-83c8e5` 8a8c6fa (also on origin), `Claude/kind-meninsky-1de22c` 30f99fe. The unrun real-volume runbook was not carried over. Tracker 33/33.
+
+## 2027-01-01 three December UI findings fixed [V automated] (uncommitted)
+- Details in KNOWN_ISSUES.md (2027-01-01). ctest 26/26, engine 149 OK. Not manually verified.
+
+## 2027-01-01 on-screen check of the three UI fixes (partial) [V on screen, stopped early]
+- `.\run.bat /nocommit` from a terminal: 149 engine tests, ctest 26/26, launched. Launching it from a background task left no running app.
+- Subfolder toggle: after Refresh Analytics the toggle could be switched off and a red stale warning appeared (only its upper part was visible). Restored `.resora` toggle state not checked.
+- Megapixels under 0.01 and the relink table: NOT checked on screen (stopped when other windows took the screen).
+- New bug found, see KNOWN_ISSUES. Nothing committed or pushed.
+- Computer use: background clicks do not reach RESORA's controls; a granted-app screenshot paints ungranted windows (here Task Manager, behind RESORA) as a grey rectangle. This is probably the 2026-12-23 "grey rectangle" [I].
+
+## 2027-01-01 (later) three UI fixes checked on screen [V, supersedes the partial entry above]
+- MP: Analytics "Megapixel span" shows lowest 0.00010 MP for a 10x10 image. TXT analytics summary not checked.
+- Subfolder toggle: turning it off marks the result stale; opening a Linked `.resora` of a recursive folder switched it back on.
+- Relink table (2 missing images): stacked buttons fully visible, one role per line. Buttons were not clicked.
+- Test data: generated PNGs in the session scratchpad. Screen 1920x1080, maximized. Two new layout issues in KNOWN_ISSUES. Nothing committed or pushed.
+
+## 2027-01-01 three problems from the on-screen check fixed [V automated] (uncommitted)
+- Toggle: `aSource_` selectionChanged now enables `aRecursive_` for folder sources.
+- Export/Open message text: new `widgets/controls/wraptext.{h,cpp}` (read-only QTextEdit, wraps anywhere, height follows text) replaces the QLabel status.
+- Dialog off screen: `FramelessDialog::resizeEvent` moves a grown dialog back inside the screen (also covers the export dialog).
+- One new test each (red before, green after). `run.bat /nolaunch /nocommit`: engine 149 OK, ctest 26/26. Export dialog rendered offscreen and inspected. NOT checked in the running app; not committed or pushed.

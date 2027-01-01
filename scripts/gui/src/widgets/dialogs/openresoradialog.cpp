@@ -11,6 +11,7 @@
 
 #include "ui/theme.h"
 #include "widgets/controls/chamferbutton.h"
+#include "widgets/controls/wraptext.h"
 #include "widgets/panels/relinkpanel.h"
 
 OpenResoraDialog::OpenResoraDialog(const QString &startDir, QWidget *parent,
@@ -18,7 +19,7 @@ OpenResoraDialog::OpenResoraDialog(const QString &startDir, QWidget *parent,
     : FramelessDialog(tr("Open dashboard"), parent), startDir_(startDir), cleanup_(std::move(cleanup))
 {
     setObjectName(QStringLiteral("openResoraDialog"));
-    setMinimumWidth(640);
+    setMinimumWidth(760);  // room for the relink table without sideways scrolling
     auto *col = bodyLayout();
     auto *eyebrow = new QLabel(tr("OPEN"));
     eyebrow->setProperty("role", QStringLiteral("eyebrow"));
@@ -49,9 +50,7 @@ OpenResoraDialog::OpenResoraDialog(const QString &startDir, QWidget *parent,
     bar_->setRange(0, 1000);
     bar_->setTextVisible(false);
     bar_->hide();
-    status_ = new QLabel;
-    status_->setWordWrap(true);
-    status_->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    status_ = new WrapText;
     status_->setAccessibleName(tr("Open status"));
     status_->hide();
     col->addWidget(bar_);
@@ -168,7 +167,7 @@ void OpenResoraDialog::begin(const resora::OpenOptions &opts)
 {
     if (!job_.start(file_, opts, cleanup_))
         return;
-    status_->setStyleSheet(QString());
+    status_->setColor();
     status_->setText(tr("Starting…"));
     status_->show();
     bar_->setValue(0);
@@ -190,14 +189,14 @@ void OpenResoraDialog::onFinished(const resoraui::ImportOutcome &o)
     }
     if (o.ok) {
         session_ = o.session;
-        status_->setStyleSheet(QStringLiteral("color:%1;").arg(Theme::successColor()));
+        status_->setColor(Theme::successColor());
         status_->setText(tr("Dashboard ready."));
         setState(State::Done);
         accept();
         return;
     }
     if (o.error == resora::OpenError::LinksBlocked && !o.problems.isEmpty()) {
-        status_->setStyleSheet(QStringLiteral("color:%1;").arg(Theme::accentColor()));
+        status_->setColor(Theme::accentColor());
         status_->setText(tr("%1 of %2 linked image(s) could not be verified. Choose the original files, or remove them from the dashboard, to continue.")
                              .arg(o.problems.size()).arg(o.linkCount));
         // The table keeps every image: replacements that passed become Resolved (and stay accepted across
@@ -206,7 +205,7 @@ void OpenResoraDialog::onFinished(const resoraui::ImportOutcome &o)
         setState(State::NeedsRelink);
         return;
     }
-    status_->setStyleSheet(QStringLiteral("color:%1;").arg(o.cancelled ? Theme::accentColor() : Theme::dangerColor()));
+    status_->setColor(o.cancelled ? Theme::accentColor() : Theme::dangerColor());
     status_->setText(o.message.isEmpty() ? tr("The file could not be opened.") : o.message);
     setState(State::Failed);
 }

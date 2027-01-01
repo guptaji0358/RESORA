@@ -4,8 +4,11 @@
 #include <QFile>
 #include <QJsonDocument>
 #include <QPushButton>
+#include <QScrollBar>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include <QTextDocument>
+#include <QTextEdit>
 #include <QtTest>
 
 #include "backend/dashboard/dashboardstate.h"
@@ -132,6 +135,32 @@ private slots:
         QVERIFY(dlg.outcome().fileBytes > 0);
         QCOMPARE(dlg.outcome().images, 2);
         QVERIFY(QFileInfo(p("d.resora")).isFile());
+    }
+
+    // A long destination path must not widen or cut off the result message.
+    void exportMessageFitsTheDialog()
+    {
+        const QString deep = p(QString("a_folder_name_without_any_spaces_") + QString(60, 'x'));
+        QVERIFY(QDir().mkpath(deep));
+        ExportDialog dlg(capture(), "t");
+        dlg.show();
+        dlg.setMode(resoraui::Mode::Linked);
+        dlg.setDestination(deep + "/linked_dashboard_with_a_long_name.resora");
+        QVERIFY(dlg.startExport());
+        QTRY_VERIFY(!dlg.isRunning());
+        QVERIFY2(dlg.outcome().ok, qPrintable(dlg.outcome().message));
+        QWidget *status = nullptr;
+        for (QWidget *w : dlg.findChildren<QWidget *>())
+            if (w->accessibleName() == "Export status")
+                status = w;
+        QVERIFY(status);
+        QTRY_VERIFY(status->minimumSizeHint().width() <= status->width());
+        QTRY_VERIFY(dlg.rect().contains(QRect(status->mapTo(&dlg, QPoint()), status->size())));
+        const int needed = status->heightForWidth(status->width());
+        if (auto *text = qobject_cast<QTextEdit *>(status))
+            QTRY_VERIFY(text->document()->size().height() <= text->height() + 1);
+        else
+            QVERIFY2(needed <= status->height(), qPrintable(QString::number(needed)));
     }
 
     void exportFailureKeepsDestination()
@@ -330,6 +359,29 @@ private slots:
         const auto *big = rp->model().find(idOf(rp, "big.png"));
         QVERIFY(big && big->roles.contains("largest") && big->roles.contains("highest"));
         QCOMPARE(rp->table()->item(0, 2)->text(), QString("Missing"));
+    }
+
+    // Every column, including all action buttons, is visible without horizontal scrolling.
+    // Set RESORA_GRAB_DIR to also save a picture of the dialog.
+    void relinkTableFitsTheDialog()
+    {
+        OpenResoraDialog dlg;
+        dlg.show();
+        blockBoth(dlg);
+        RelinkPanel *rp = dlg.relinkPanel();
+        const QString grabDir = qEnvironmentVariable("RESORA_GRAB_DIR");
+        auto fits = [&](const char *name) {
+            QCoreApplication::processEvents();
+            if (!grabDir.isEmpty())
+                dlg.grab().save(grabDir + QLatin1Char('/') + QLatin1String(name));
+            QVERIFY2(rp->table()->horizontalScrollBar()->maximum() == 0,
+                     qPrintable(QStringLiteral("%1: %2 px hidden, dialog %3 px")
+                                    .arg(QLatin1String(name)).arg(rp->table()->horizontalScrollBar()->maximum())
+                                    .arg(dlg.width())));
+        };
+        fits("relink-missing.png");
+        rp->assign(idOf(rp, "big.png"), p("moved_big.png"));  // widest row: Change + Clear + Remove
+        fits("relink-chosen.png");
     }
 
     void removeOneThenResolveOtherOpensWithoutIt()

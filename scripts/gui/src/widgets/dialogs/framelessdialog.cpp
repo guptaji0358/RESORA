@@ -139,6 +139,20 @@ void FramelessDialog::showEvent(QShowEvent *e)
         placeOnScreen();
 }
 
+// Content that appears after opening (a result message, the relink table) makes the dialog grow downwards.
+// Pull it back into the screen without re-centring, so a dialog the user dragged stays where it fits.
+void FramelessDialog::resizeEvent(QResizeEvent *e)
+{
+    QDialog::resizeEvent(e);
+    if (embedded_ || !isVisible() || !screen())
+        return;
+    const QRect avail = screen()->availableGeometry().adjusted(kScreenMargin, kScreenMargin, -kScreenMargin, -kScreenMargin);
+    const QPoint tl(qMax(avail.left(), qMin(x(), avail.right() - width() + 1)),
+                    qMax(avail.top(), qMin(y(), avail.bottom() - height() + 1)));
+    if (tl != pos())
+        move(tl);
+}
+
 // QDialog focuses the first focusable child on show, which may be an action button. Opening a dialog
 // must never leave a button armed, so button focus is dropped; text fields keep theirs.
 void FramelessDialog::setVisible(bool visible)

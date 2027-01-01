@@ -107,3 +107,28 @@ test(singleinstance): cover handoff while the open handler blocks
 
 
 docs: carry over the single-instance timeout note and close TASK-032/033
+
+
+fix(analytics): stop tiny images reading as 0.00 MP
+
+Values under 0.01 MP keep two significant digits in the Analytics view and
+the TXT report, and the engine rounds analytics megapixels to six places.
+
+
+fix(gui): keep the Analytics subfolder toggle and caption consistent
+
+Changing "Include subfolders" marks the shown result stale, and opening a
+folder .resora sets the toggle to match the file.
+
+
+fix(gui): stop the relink table clipping its action buttons
+
+Stack the row's buttons, show one role per line and widen the Open dialog to
+760 px. The offscreen layout test gets the Windows fonts so it measures text.
+
+fix(gui): enable the subfolder toggle and keep dialogs readable and on screen
+
+- Analytics "Include subfolders" is enabled as soon as a folder is selected.
+- Export and Open status messages wrap long paths instead of being cut off.
+- A dialog that grows after opening is moved back inside the screen.
+- One test for each.

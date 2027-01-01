@@ -3,7 +3,6 @@
 #include <QAbstractItemView>
 #include <QDir>
 #include <QFileDialog>
-#include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
 #include <QTableWidget>
@@ -56,8 +55,8 @@ RelinkPanel::RelinkPanel(QWidget *parent) : QWidget(parent)
     table_->setShowGrid(false);
     table_->setFrameShape(QFrame::NoFrame);
     table_->verticalHeader()->hide();
-    table_->verticalHeader()->setDefaultSectionSize(44);
-    table_->setMinimumHeight(150);
+    table_->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);  // buttons are stacked
+    table_->setMinimumHeight(260);
     QHeaderView *h = table_->horizontalHeader();
     h->setSectionResizeMode(ColImage, QHeaderView::Stretch);
     h->setSectionResizeMode(ColRole, QHeaderView::ResizeToContents);
@@ -179,7 +178,8 @@ void RelinkPanel::rebuild()
             tip += tr("\nRemoved from this dashboard. The image file itself is untouched.");
         name->setToolTip(tip);
         table_->setItem(row, ColImage, name);
-        auto *role = new QTableWidgetItem(roleText(r.roles));
+        // One role per line: an image can hold all four, which would not fit side by side.
+        auto *role = new QTableWidgetItem(roleText(r.roles).replace(QStringLiteral(", "), QStringLiteral("\n")));
         role->setToolTip(tip);
         table_->setItem(row, ColRole, role);
         auto *st = new QTableWidgetItem(RelinkModel::statusText(r.status));
@@ -188,9 +188,9 @@ void RelinkPanel::rebuild()
         table_->setItem(row, ColStatus, st);
 
         auto *cell = new QWidget;
-        auto *hl = new QHBoxLayout(cell);
-        hl->setContentsMargins(4, 4, 4, 4);
-        hl->setSpacing(6);
+        auto *actions = new QVBoxLayout(cell);
+        actions->setContentsMargins(4, 4, 4, 4);
+        actions->setSpacing(4);
         const QString id = r.imageId;
         const bool removed = r.status == S::Removed;
         auto addButton = [&](const QString &text, const QString &accessible, bool enabled, auto &&fn) {
@@ -200,7 +200,7 @@ void RelinkPanel::rebuild()
             b->setEnabled(enabled);
             b->setAccessibleName(accessible.arg(r.name));
             connect(b, &QPushButton::clicked, this, fn);
-            hl->addWidget(b);
+            actions->addWidget(b);
             return b;
         };
         addButton(r.replacement.isEmpty() ? tr("Choose Replacement") : tr("Change Replacement"),

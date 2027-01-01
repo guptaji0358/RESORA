@@ -103,3 +103,25 @@ None confirmed (per docs). Insights redesign unassessed [?].
 ## 2026-12-31 `difference` verdict depends on file order [V, FIXED 2026-12-31 in bcfaaca]
 `commands/difference.py` keeps `similar_only` when alignment of (first, second) is `same_frame`; reversed order can align as not same_frame and return `edited`. Seen on a real pair (two Itachi wallpapers): the Duplicate Finder row says edited (crop stage, `croppedgroups.py`), while Differences calls (anchor, member) and returns `similar_only`. Reproduced by CLI in both orders; Confirmed on screen: Duplicates row "Same picture, edited", its Differences dialog "Looks similar only (pixels differ), 5.50% marked". Related: a painted-box edit found by the dHash stage is labelled "similar only", while the crop stage would call it edited.
 Minor wording issues seen on screen (same date): group header "≥ 100.0% match"; rotated copy is "Pixel-identical" with "98.4% match"; crop dialog says "0.00% of the picture marked" while about half is tinted blue.
+
+## 2027-01-01 recheck of the 2026-12-24 UI findings [V code reading only, app not run, nothing fixed]
+- 0.00 MP: still present. `megapixelsText` (analyticsmodel.cpp) formats with 2 decimals, so anything under 0.005 MP reads "0.00 MP".
+- Relink table width: probably still present. relinkpanel.cpp / openresoradialog.cpp have no later commit; dialog minimum 640 px, three columns ResizeToContents. Width not measured.
+- "subfolders included" with toggle off: partly fixed (`c3886a8`, "Open in Analytics" now restores the scanned toggle). The caption describes the analyzed result; flipping the Analytics toggle afterwards does not mark it stale (no `aRecursive_` toggled handler), and a restored `.resora` does not set the toggle (code reading).
+
+## 2027-01-01 the three UI findings fixed [V automated] (uncommitted; supersedes the recheck above)
+- MP under 0.01 keeps two significant digits (GUI and TXT report); engine analytics rounds megapixels to 6 places. CSV, Properties and Compare still use two decimals (not part of the finding).
+- Analytics: toggling "Include subfolders" marks the result stale; opening a folder `.resora` sets the toggle to match.
+- Relink table: action buttons stacked, one role per line, dialog minimum width 760 px (was clipped by 128-252 px at 640).
+- Automated: build OK, ctest 26/26, engine 149 OK; relink dialog rendered and inspected. App not launched; no manual check; `run.bat` not used.
+- Test note: offscreen ctest has no fonts without `QT_QPA_FONTDIR` (set for `tst_resoraui` only).
+
+## 2027-01-01 Analytics "Include subfolders" greyed out after "Open in Analytics" [V on screen + code, not fixed]
+- Analyzer scan of a folder, then "Open in Analytics": the toggle is shown but disabled until "Refresh Analytics" runs.
+- `mainwindow.cpp` enables `aRecursive_` only in `setRunning()`; the `aSource_` selectionChanged handler does not (the Analyzer's `recursive_` handler does). Whether "Use Analyzer import" and opening a `.resora` are affected too was not checked.
+- Update 2027-01-01 [V]: the same greyed-out toggle also happens after importing a folder directly on the Analytics page (until Refresh Analytics).
+
+## 2027-01-01 two layout issues seen on screen [V, not fixed]
+- Export dialog: the success message is clipped at the right edge and bottom (long destination path).
+- Open dialog with the relink table (2 rows): 826 px tall, opened at y=299 on a 1080p screen, so Close and "Check and open" sit below the taskbar. The dialog can presumably be dragged up (not tried). The stacked buttons may have made it taller [I].
+- FIXED 2027-01-01 (automated tests only, not yet seen in the running app): the greyed-out toggle, the clipped export message and the Open dialog below the taskbar.

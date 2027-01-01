@@ -43,6 +43,10 @@ imgan_add_test(dashboard tst_dashboardstate)
 
 # resora/ - .resora container, export/import, reliability
 imgan_add_test(resora tst_resoraui)
+# Its layout check measures text, so give the offscreen platform real fonts.
+if(WIN32)
+    set_property(TEST tst_resoraui APPEND PROPERTY ENVIRONMENT "QT_QPA_FONTDIR=$ENV{SystemRoot}/Fonts")
+endif()
 resora_add_test(resora tst_resorafile)
 resora_add_test(resora tst_bundledexport)
 resora_add_test(resora tst_linkedexport)

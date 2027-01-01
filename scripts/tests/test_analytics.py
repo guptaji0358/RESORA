@@ -16,6 +16,7 @@ from scripts.engine.imaging.analytics import CATEGORY_ORDER, compute_analytics
 from scripts.engine.imaging.analyzer import analyze_file
 from scripts.engine.imaging.classification import classify
 from scripts.engine.protocol import BackendError, CancelToken, Emitter
+from scripts.engine.reports.analytics_text import analytics_lines
 
 
 def rec(path, w, h, size=1000, fmt="PNG", status="ok", **extra):
@@ -63,6 +64,13 @@ class Calculations(unittest.TestCase):
         self.assertNotAlmostEqual(r["total_megapixels"], r["average_megapixels"])
         self.assertEqual((r["highest"]["name"], r["highest"]["width"], r["highest"]["height"]), ("b.jpg", 3840, 2160))
         self.assertEqual(r["lowest"]["name"], "d.webp")
+
+    def test_tiny_images_do_not_read_as_zero_megapixels(self):
+        a = compute_analytics([rec("a.png", 64, 64)])
+        self.assertAlmostEqual(a["resolution"]["average_megapixels"], 0.004096, places=6)
+        text = "\n".join(analytics_lines(a, str))
+        self.assertIn("Average megapixels:  0.0041 MP", text)
+        self.assertNotIn("0.00 MP", text)
 
     def test_most_common_prefers_count_then_pixels(self):
         a = compute_analytics([rec("1", 100, 100), rec("2", 100, 100), rec("3", 200, 200), rec("4", 200, 200), rec("5", 50, 50)])

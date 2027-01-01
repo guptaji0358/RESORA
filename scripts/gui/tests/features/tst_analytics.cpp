@@ -73,6 +73,9 @@ private slots:
         QCOMPARE(AnalyticsModel::bytesText(0), QStringLiteral("0 B"));
         QCOMPARE(AnalyticsModel::percentText(33.333), QStringLiteral("33.3%"));
         QCOMPARE(AnalyticsModel::megapixelsText(2.0736), QStringLiteral("2.07 MP"));
+        QCOMPARE(AnalyticsModel::megapixelsText(0.004096), QStringLiteral("0.0041 MP"));  // 64x64
+        QCOMPARE(AnalyticsModel::megapixelsText(0.000001), QStringLiteral("0.0000010 MP"));
+        QCOMPARE(AnalyticsModel::megapixelsText(0.0), QStringLiteral("0.00 MP"));
         QCOMPARE(AnalyticsModel::sizeText(1920, 1080), QStringLiteral("1,920 × 1,080"));
         QCOMPARE(AnalyticsModel::statusText("invalid_metadata"), QStringLiteral("Invalid dimensions"));
     }

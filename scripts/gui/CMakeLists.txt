@@ -93,6 +93,7 @@ add_library(imgan_core STATIC
     src/widgets/chrome/phaserail.cpp
     src/widgets/chrome/toolnav.cpp
     src/widgets/controls/elidedlabel.cpp
+    src/widgets/controls/wraptext.cpp
     src/widgets/controls/flowlayout.cpp
     src/widgets/dialogs/framelessdialog.cpp
     src/widgets/dialogs/importdialog.cpp

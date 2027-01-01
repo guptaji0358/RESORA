@@ -8,6 +8,7 @@
 #include <QShortcut>
 #include <QSignalSpy>
 #include <QTemporaryDir>
+#include <QVBoxLayout>
 #include <QtTest>
 
 #include "locations/locationstore.h"
@@ -51,6 +52,22 @@ private:
     }
 
 private slots:
+    // Content that appears after the dialog opened (relink table, status text) must not push it off screen.
+    void grownDialogStaysOnScreen()
+    {
+        FramelessDialog dlg("t");
+        dlg.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&dlg));
+        const QRect avail = dlg.screen()->availableGeometry();
+        dlg.move(dlg.x(), avail.bottom() - dlg.height());
+        auto *tall = new QWidget;
+        tall->setMinimumHeight(avail.height() * 2 / 3);
+        dlg.bodyLayout()->addWidget(tall);
+        QTRY_VERIFY(dlg.height() >= tall->minimumHeight());
+        QTRY_VERIFY2(dlg.geometry().bottom() <= avail.bottom(),
+                     qPrintable(QString::number(dlg.geometry().bottom())));
+    }
+
     void settingsStaysOnScreenNearEdges()
     {
         QTemporaryDir dir;

@@ -12,6 +12,7 @@ class QLabel;
 class QLineEdit;
 class QProgressBar;
 class QPushButton;
+class WrapText;
 class RelinkPanel;
 
 class OpenResoraDialog : public FramelessDialog
@@ -54,7 +55,7 @@ private:
     bool closeWhenDone_ = false;
 
     QLineEdit *path_ = nullptr;
-    QLabel *status_ = nullptr;
+    WrapText *status_ = nullptr;
     QProgressBar *bar_ = nullptr;
     RelinkPanel *relink_ = nullptr;
     QWidget *relinkTools_ = nullptr;
