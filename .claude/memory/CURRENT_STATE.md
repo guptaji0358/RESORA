@@ -456,3 +456,7 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 ## 2027-01-01 bugsmith pass: EXIF-rotated preview size [V]
 - Fixed (uncommitted): `previewloader.cpp` reported the stored size for EXIF 90/270 images, so the Compare pane drew them stretched. New `tst_comparison::previewLoaderReportsRotatedSize` failed before the fix, passes after; ctest 26/26, engine 156 OK (direct Ninja build). Not launched or seen on screen. Coverage partial.
 - Test note: `QImageWriter::setTransformation` rotates JPEG pixels instead of writing the EXIF tag; splice the APP1 block in by hand.
+
+## 2027-01-01 bugsmith fifth pass [V automated] (uncommitted)
+- Fixed BS-14 (Low): in the Open dialog, if a relink retry failed for a non-link reason, pressing Open again sent no replacements, so correct files turned into "Wrong Image". `OpenResoraDialog::startOpen` now sends the panel's choices and removals. New `tst_resoraui::reopenAfterFailedRetryKeepsChosenReplacements` (suite failed before the fix).
+- run.bat /nolaunch /nocommit: 156 Python tests, ctest 26/26. App not launched. Report: out/bugsmith/report-5.md. Coverage partial.

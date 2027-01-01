@@ -168,3 +168,8 @@ Single and multiple file import rejected formats that a folder scan analyses
 fix(gui): report the displayed size of rotated photos in Compare
 
 An EXIF-rotated image was reported with its stored size and drawn stretched.
+
+fix(gui): keep chosen replacements when reopening after a failed retry
+
+Opening again after a relink retry failed for another reason sent no
+replacements, so correct files were reported as the wrong image.
