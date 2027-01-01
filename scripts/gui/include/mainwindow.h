@@ -34,6 +34,8 @@ class PropertiesDialog;
 class ChamferButton;
 class QCheckBox;
 
+class OpenResoraDialog;
+
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
@@ -81,6 +83,8 @@ private:
     void exportDashboard();    // Ctrl+Shift+E
     void openDashboardFile();  // Ctrl+Shift+O
     void openDashboard(const QString &path);  // shared body; empty path = no pre-filled file
+    void openPendingDashboard();
+    void discardRunningAnalytics();
     void openInAnalytics();  // Readout hand-off: reuse the scan's analytics
     void retryPendingCleanup();  // one non-blocking pass over failed cache removals (application-level owner)
     void syncCollections();
@@ -139,4 +143,7 @@ private:
     bool closing_ = false;
     bool dashboardDialogOpen_ = false;  // an export/open dialog is up (re-entrancy guard)
     bool analyticsJob_ = false;  // the running job is an analytics refresh, not a scan
+    bool discardAnalytics_ = false;  // newer content replaced the panel: drop the running refresh's result
+    QPointer<OpenResoraDialog> openDialog_;  // the Open dialog while it is up
+    QString pendingDashboard_;  // .resora received while a dashboard dialog could not take it
 };

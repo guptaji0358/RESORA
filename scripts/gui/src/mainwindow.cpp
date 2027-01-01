@@ -27,6 +27,7 @@
 #include <QPushButton>
 #include <QScrollArea>
 #include <QTemporaryFile>
+#include <QTimer>
 #include <QVBoxLayout>
 
 #include "backend/process/backendprocess.h"
@@ -483,6 +484,7 @@ void MainWindow::exportDashboard()  // Ctrl+Shift+E
         dlg.exec();
     }
     dashboardDialogOpen_ = false;
+    openPendingDashboard();
 }
 
 void MainWindow::openDashboardFile()  // Ctrl+Shift+O
@@ -498,12 +500,22 @@ void MainWindow::openDashboardPath(const QString &path)
 void MainWindow::openDashboard(const QString &path)
 {
     showTool(Tool::Analytics);
-    if (dashboardDialogOpen_)
+    if (dashboardDialogOpen_) {
+        // A second launch handed over a file: fill the waiting Open dialog, else open it afterwards.
+        if (path.isEmpty())
+            return;
+        if (openDialog_ && (openDialog_->state() == OpenResoraDialog::State::Idle
+                            || openDialog_->state() == OpenResoraDialog::State::Failed))
+            openDialog_->setFile(path);
+        else
+            pendingDashboard_ = path;
         return;
+    }
     dashboardDialogOpen_ = true;
     std::shared_ptr<dashboard::Session> fresh;
     {
         OpenResoraDialog dlg(QString(), this, cleanup_);
+        openDialog_ = &dlg;
         if (!path.isEmpty())
             dlg.setFile(path);
         if (dlg.exec() == QDialog::Accepted)
@@ -511,6 +523,7 @@ void MainWindow::openDashboard(const QString &path)
     }  // dialog (and its worker) destroyed before the session is adopted
     dashboardDialogOpen_ = false;
     retryPendingCleanup();  // the dialog may have dropped a session whose folder could not be removed
+    openPendingDashboard();  // queued, so the dialog's own result is presented first
     if (!fresh || !fresh->current())
         return;
     const dashboard::Restored *r = fresh->current();
@@ -520,6 +533,7 @@ void MainWindow::openDashboard(const QString &path)
         setNotice(tr("The dashboard could not be shown: %1").arg(why));
         return;
     }
+    discardRunningAnalytics();
     analytics_->setViewIndex(r->state.viewIndex);
     if (r->state.result.value(QLatin1String("source")).toString() == QLatin1String("folder"))
         aRecursive_->setChecked(r->state.result.value(QLatin1String("recursive")).toBool());  // match the caption
@@ -538,11 +552,30 @@ void MainWindow::openInAnalytics()
     // The source that was scanned, not whatever has been imported since.
     aSource_->setSelection(scannedSelection_);
     aRecursive_->setChecked(scannedRecursive_);
+    discardRunningAnalytics();
     analytics_->showAnalytics(lastScan_);
     session_.reset();
     retryPendingCleanup();
     analytics_->setStale(false);
     updateAnalyticsControls();
+}
+
+void MainWindow::openPendingDashboard()
+{
+    if (pendingDashboard_.isEmpty())
+        return;
+    const QString path = pendingDashboard_;
+    pendingDashboard_.clear();
+    QTimer::singleShot(0, this, [this, path] { openDashboard(path); });
+}
+
+// A refresh still running would otherwise replace what was just shown when it finishes.
+void MainWindow::discardRunningAnalytics()
+{
+    if (!analyticsJob_ || !isScanning())
+        return;
+    discardAnalytics_ = true;
+    cancelScan();
 }
 
 ProgressPanel *MainWindow::activeProgress() const
@@ -714,6 +747,7 @@ void MainWindow::launch(ScanRequest request)
     }
 
     request_ = request;
+    discardAnalytics_ = false;
     setNotice(QString());
     if (!analyticsJob_) {
         results_->clear();
@@ -769,6 +803,10 @@ void MainWindow::jobEnded()
 
 void MainWindow::onSucceeded(const QJsonValue &data)
 {
+    if (analyticsJob_ && discardAnalytics_) {  // finished before the cancel reached it
+        onCancelled();
+        return;
+    }
     if (analyticsJob_) {  // Analytics refresh: the Analyzer's readout and reports stay as they were
         analytics_->showAnalytics(data.toObject());
         session_.reset();  // fresh numbers: the opened .resora's cache is no longer shown
