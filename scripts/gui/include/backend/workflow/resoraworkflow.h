@@ -6,6 +6,7 @@
 #include <QList>
 #include <QString>
 #include <QStringList>
+#include <functional>
 
 #include "backend/dashboard/dashboardstate.h"
 
@@ -42,8 +43,10 @@ QString describe(const resora::ExportResult &r);
 
 // Relink helpers -----------------------------------------------------------------------------------
 // Candidate replacements for `problems` found by file name under `folder` (recursive). Candidates are
-// only proposals: the import engine still checks size and SHA-256 of every one.
-QHash<QString, QString> matchByName(const QList<resora::LinkStatus> &problems, const QString &folder);
+// only proposals: the import engine still checks size and SHA-256 of every one. Among same-named files
+// the one sharing the most trailing folders with the recorded path wins. `cancelled` stops the walk.
+QHash<QString, QString> matchByName(const QList<resora::LinkStatus> &problems, const QString &folder,
+                                    const std::function<bool()> &cancelled = {});
 // True when every problem has a chosen replacement (necessary, not sufficient, to try opening).
 bool allAssigned(const QList<resora::LinkStatus> &problems, const QHash<QString, QString> &chosen);
 QString stateText(resora::LinkState s);

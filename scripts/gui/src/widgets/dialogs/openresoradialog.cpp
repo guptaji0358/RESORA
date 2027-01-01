@@ -120,6 +120,10 @@ void OpenResoraDialog::browse()
 
 void OpenResoraDialog::chooseFolder()
 {
+    if (relink_->isSearching()) {
+        relink_->cancelSearch();
+        return;
+    }
     const QString d = QFileDialog::getExistingDirectory(this, tr("Folder containing the original images"));
     if (!d.isEmpty())
         relink_->assignFolder(d);
@@ -137,7 +141,9 @@ void OpenResoraDialog::setState(State s)
     bar_->setVisible(busy);
     open_->setText(relinking ? tr("Check and open") : tr("Open"));
     // Opening is blocked until every image has a replacement or is removed; the engine then revalidates ALL.
-    open_->setEnabled(!busy && s != State::Done &&
+    const bool searching = relink_->isSearching();
+    folder_->setText(searching ? tr("Stop searching") : tr("Search a folder…"));
+    open_->setEnabled(!busy && !searching && s != State::Done &&
                       (relinking ? relink_->complete() : QFileInfo(file_).isFile()));
     close_->setText(busy ? tr("Cancel") : tr("Close"));
 }

@@ -515,6 +515,45 @@ private slots:
         QVERIFY(!dlg.retryWithRelinks());
     }
 
+    void folderSearchMatchesSameNamesByRecordedFolder()
+    {
+        put(p("found/a/IMG.jpg"), "a");
+        put(p("found/b/IMG.jpg"), "b");
+        QList<resora::LinkStatus> problems(2);
+        for (int i = 0; i < 2; ++i) {
+            problems[i].imageId = QString::number(i);
+            problems[i].name = "IMG.jpg";
+            problems[i].recordedPath = QStringLiteral("C:/old/%1/IMG.jpg").arg(i ? "a" : "b");
+        }
+        const auto m = resoraui::matchByName(problems, p("found"));
+        QCOMPARE(m.value("0"), p("found/b/IMG.jpg"));
+        QCOMPARE(m.value("1"), p("found/a/IMG.jpg"));
+        QVERIFY(QDir(p("found")).removeRecursively());
+    }
+
+    void folderSearchRunsInTheBackgroundAndCanBeDiscarded()
+    {
+        OpenResoraDialog dlg;
+        blockBoth(dlg);
+        RelinkPanel *rp = dlg.relinkPanel();
+        QVERIFY(QDir().mkpath(p("search")));
+        QVERIFY(QFile::copy(p("moved_big.png"), p("search/big.png")));
+        QVERIFY(QFile::copy(p("moved_s.jpg"), p("search/s.jpg")));
+        rp->assignFolder(p("search"));
+        QVERIFY(rp->isSearching());  // returned before the walk was delivered
+        QVERIFY(!dlg.openButton()->isEnabled());
+        QTRY_VERIFY(!rp->isSearching());
+        QVERIFY(rp->complete());
+        // a cancelled search assigns nothing
+        for (const auto &row : rp->model().rows())
+            QVERIFY(rp->clearReplacement(row.imageId));
+        rp->assignFolder(p("search"));
+        rp->cancelSearch();
+        QTRY_VERIFY(!rp->isSearching());
+        QVERIFY(rp->chosen().isEmpty());
+        QVERIFY(QDir(p("search")).removeRecursively());
+    }
+
     void wrongReplacementRejectedAcceptedOneKeptAndClearRestores()
     {
         OpenResoraDialog dlg;

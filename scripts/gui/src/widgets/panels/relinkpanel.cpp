@@ -76,6 +76,13 @@ RelinkPanel::RelinkPanel(QWidget *parent) : QWidget(parent)
     detail_->setProperty("role", QStringLiteral("muted"));
     detail_->setTextInteractionFlags(Qt::TextSelectableByMouse);
     outer->addWidget(detail_);
+    connect(&search_, &resoraui::MatchJob::finished, this, [this](const QHash<QString, QString> &m) {
+        for (const resora::LinkStatus &p : model_.unresolved())  // never override a choice made meanwhile
+            if (m.contains(p.imageId))
+                model_.assign(p.imageId, m.value(p.imageId));
+        rebuild();
+        emit changed();
+    });
     connect(table_, &QTableWidget::currentCellChanged, this, [this](int row) {
         const QTableWidgetItem *it = row >= 0 ? table_->item(row, ColImage) : nullptr;
         detail_->setText(it ? it->toolTip() : QString());
@@ -93,12 +100,14 @@ RelinkPanel::RelinkPanel(QWidget *parent) : QWidget(parent)
 
 void RelinkPanel::setProblems(const QList<resora::LinkStatus> &problems)
 {
+    search_.cancel();
     model_.update(problems);
     rebuild();
 }
 
 void RelinkPanel::reset()
 {
+    search_.cancel();  // its result belongs to the forgotten file
     model_.clear();
     rebuild();
 }
@@ -114,11 +123,8 @@ bool RelinkPanel::assign(const QString &imageId, const QString &path)
 
 void RelinkPanel::assignFolder(const QString &folder)
 {
-    const QHash<QString, QString> m = resoraui::matchByName(model_.unresolved(), folder);
-    for (auto it = m.begin(); it != m.end(); ++it)
-        model_.assign(it.key(), it.value());
-    rebuild();
-    emit changed();
+    if (search_.start(model_.unresolved(), folder))
+        emit changed();
 }
 
 bool RelinkPanel::clearReplacement(const QString &imageId)
