@@ -31,7 +31,11 @@ void revealInFolder(const QString &path)
 {
     const QString native = QDir::toNativeSeparators(path);
 #ifdef Q_OS_WIN
-    QProcess::startDetached(QStringLiteral("explorer.exe"), {QStringLiteral("/select,") + native});
+    // Only the path may be quoted: Explorer opens Documents when the whole argument is.
+    QProcess explorer;
+    explorer.setProgram(QStringLiteral("explorer.exe"));
+    explorer.setNativeArguments(QStringLiteral("/select,\"%1\"").arg(native));
+    explorer.startDetached();
 #else
     QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(path).absolutePath()));
 #endif
