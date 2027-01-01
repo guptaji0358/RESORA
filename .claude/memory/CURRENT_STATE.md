@@ -452,3 +452,7 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 - Fixed BS-13: single/multi-file import rejected 44 extensions a folder scan analyses (e.g. qoi, sgi, apng, jpx, psd). GUI list in `importselection.cpp` now matches the engine; new `scripts/tests/test_import_extensions.py` (failed before the fix) guards drift. Supersedes the 2026-12-30 "open observation, not changed".
 - run.bat /nolaunch /nocommit: 156 Python tests, ctest 26/26. App not launched; previews of the added formats not checked. Report: out/bugsmith/report-4.md.
 - Exporters, writer, finalizer, remaining dialogs/panels, charts and insight widgets read: no other defect confirmed. Unconfirmed observations are in the report.
+
+## 2027-01-01 bugsmith pass: EXIF-rotated preview size [V]
+- Fixed (uncommitted): `previewloader.cpp` reported the stored size for EXIF 90/270 images, so the Compare pane drew them stretched. New `tst_comparison::previewLoaderReportsRotatedSize` failed before the fix, passes after; ctest 26/26, engine 156 OK (direct Ninja build). Not launched or seen on screen. Coverage partial.
+- Test note: `QImageWriter::setTransformation` rotates JPEG pixels instead of writing the EXIF tag; splice the APP1 block in by hand.

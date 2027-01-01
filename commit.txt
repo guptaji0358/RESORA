@@ -164,3 +164,7 @@ fix(gui): accept every scannable format in file import
 
 Single and multiple file import rejected formats that a folder scan analyses
 (for example qoi, sgi, apng, jpx and psd). A test keeps the two lists in step.
+
+fix(gui): report the displayed size of rotated photos in Compare
+
+An EXIF-rotated image was reported with its stored size and drawn stretched.
