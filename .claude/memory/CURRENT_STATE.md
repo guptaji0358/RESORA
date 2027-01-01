@@ -443,3 +443,7 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 ## 2027-01-01 bugsmith second pass, detection-only [V]
 - Code reading only, nothing reproduced, no source changed. Open: BS-7 refresh overwrites an opened .resora; BS-8 second .resora ignored while Open dialog is up; BS-9 matchByName same-name collision; BS-10 folder search on GUI thread. Report: out/bugsmith/report-2.md (git-ignored). Coverage partial.
 - 2027-01-01 later: BS-7..BS-10 fixed and committed on user request (not pushed) (late refresh discarded; second .resora fills/queues the Open dialog; same-name match by recorded folders; MatchJob runs folder search off the GUI thread with Stop). run.bat /nolaunch /nocommit: 155 Python tests, ctest 26/26; the BS-7 test was seen failing without its fix. Not launched or seen on screen.
+
+## 2027-01-01 bugsmith third pass [V automated] (uncommitted)
+- Fixed BS-11 (Duplicates "Use imported collection" stayed disabled if the collection changed during a scan; test seen failing without the fix) and BS-12 (Duplicates "Folder" button opened Documents for paths with spaces; both argument forms tried with explorer.exe, button itself not clicked). run.bat: 155 Python tests, ctest 26/26. Report: out/bugsmith/report-3.md.
+- Trap: from Git Bash, `./run.bat /nolaunch /nocommit` has its switches rewritten into paths, so it commits and launches. Run it from PowerShell. It happened once here; undone with `reset --mixed HEAD~1`, app closed.

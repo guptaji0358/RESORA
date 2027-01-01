@@ -154,3 +154,8 @@ fix(gui): keep opened dashboards and make the relink folder search reliable
   opens afterwards.
 - Same-named images are matched by their recorded folders.
 - The folder search runs in the background and can be stopped.
+
+fix(gui): fix two Duplicate Finder defects
+
+- The Folder button selects files whose paths contain spaces.
+- The imported collection stays selectable after a scan during which it changed.
