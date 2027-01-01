@@ -1,4 +1,6 @@
 #include <QImage>
+#include <QImageReader>
+#include <QBuffer>
 #include <QProcess>
 #include <QJsonArray>
 #include <QJsonObject>
@@ -119,6 +121,34 @@ private slots:
         QVERIFY(!PreviewLoader::load(junk.fileName()).ok());
         QVERIFY(!PreviewLoader::load(junk.fileName()).error.isEmpty());
         QVERIFY(!PreviewLoader::load(dir.filePath("missing.png")).ok());
+    }
+
+    void previewLoaderReportsRotatedSize()
+    {
+        QTemporaryDir dir;
+        const QString path = dir.filePath("rotated.jpg");
+        QImage stored(800, 400, QImage::Format_RGB32);
+        stored.fill(Qt::red);
+        QByteArray jpeg;
+        QBuffer buffer(&jpeg);
+        QVERIFY(buffer.open(QIODevice::WriteOnly) && stored.save(&buffer, "jpg"));
+        // Splice in an EXIF block (orientation 6) by hand: QImageWriter would rotate the pixels instead.
+        jpeg.insert(2, QByteArray::fromHex("ffe10022457869660000" "4d4d002a00000008" "0001"
+                                           "011200030000000100060000" "00000000"));
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(jpeg);
+        file.close();
+        QImageReader header(path);
+        QCOMPARE(header.transformation(), QImageIOHandler::TransformationRotate90);  // stored rotated by tag only
+        QCOMPARE(header.size(), QSize(800, 400));
+
+        for (const int maxEdge : {PreviewLoader::kDefaultMaxEdge, 100}) {
+            const PreviewResult r = PreviewLoader::load(path, maxEdge);
+            QVERIFY(r.ok());
+            QCOMPARE(r.fullSize, QSize(400, 800));
+            QVERIFY(r.image.height() > r.image.width());
+        }
     }
 
     void paneFitZoomPanReset()

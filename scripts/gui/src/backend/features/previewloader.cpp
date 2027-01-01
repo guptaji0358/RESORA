@@ -27,6 +27,9 @@ PreviewResult load(const QString &path, int maxEdge)
         reader.setScaledSize(target);
         out.downscaled = true;
     }
+    // size() is the stored size; auto-transform turns the decoded image, so turn the reported size too.
+    if (reader.transformation() & QImageIOHandler::TransformationRotate90)
+        out.fullSize.transpose();
     out.image = reader.read();
     if (out.image.isNull()) {
         out.error = reader.errorString().isEmpty() ? QObject::tr("The image could not be decoded (corrupted?).") : reader.errorString();
