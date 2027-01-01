@@ -1,7 +1,9 @@
+#include <QCheckBox>
 #include <QJsonDocument>
 #include <QLabel>
 #include <QPushButton>
 #include <QSignalSpy>
+#include <QTemporaryDir>
 #include <QtTest>
 
 #include "backend/features/duplicatesmodel.h"
@@ -150,6 +152,29 @@ private slots:
         DuplicateFinder none({}, QString(), QString());
         none.setUseCollection(true);  // no collection: stays off
         QVERIFY(none.request().files.isEmpty());
+    }
+
+    void collectionImportedDuringScanStaysSelectable()
+    {
+        QTemporaryDir dir;
+        DuplicateFinder dlg({}, QString(), QString());
+        dlg.addFolder(dir.path());
+        QPushButton *start = nullptr;
+        for (auto *b : dlg.findChildren<QPushButton *>())
+            if (b->text() == "Find duplicates")
+                start = b;
+        QVERIFY(start);
+        start->click();
+        if (!dlg.isRunning())
+            QSKIP("backend not available");
+        dlg.setCollection({"C:/x/a.png"}, QString());
+        QTRY_VERIFY_WITH_TIMEOUT(!dlg.isRunning(), 30000);
+        QCheckBox *toggle = nullptr;
+        for (auto *c : dlg.findChildren<QCheckBox *>())
+            if (c->text().startsWith("Use imported collection"))
+                toggle = c;
+        QVERIFY(toggle);
+        QVERIFY(toggle->isEnabled());
     }
 };
 
