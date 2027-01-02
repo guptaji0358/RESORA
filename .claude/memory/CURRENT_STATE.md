@@ -460,3 +460,11 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 ## 2027-01-01 bugsmith fifth pass [V automated] (uncommitted)
 - Fixed BS-14 (Low): in the Open dialog, if a relink retry failed for a non-link reason, pressing Open again sent no replacements, so correct files turned into "Wrong Image". `OpenResoraDialog::startOpen` now sends the panel's choices and removals. New `tst_resoraui::reopenAfterFailedRetryKeepsChosenReplacements` (suite failed before the fix).
 - run.bat /nolaunch /nocommit: 156 Python tests, ctest 26/26. App not launched. Report: out/bugsmith/report-5.md. Coverage partial.
+
+## 2027-01-02 four sub-agent pass on the known limits [V automated] (committed, not pushed)
+- Compare "From collection" lists folders on a worker with Cancel (`CollectionListJob`).
+- Visual duplicates: mirrored crops found; list and Differences share `duplicates/pairverdict.py`; three wording issues fixed; alignment scale outside 0.1x-10x rejected (a false match between unrelated pictures).
+- Open dialog names interrupted-export files when the chosen `.resora` is missing. Overwrite window unchanged (recorded decision).
+- Combined tree: `run.bat /nolaunch /nocommit` exit 0, 162 engine tests, ctest 26/26.
+- On screen (tester, build of d77f81d, BEFORE these changes): only BS-8 passed; BS-3..6 checked by command line; the other UI items NOT checked (full-screen control approval timed out). None of today's changes seen on screen.
+- Not pushed. Agent build folders `out/build-a1..a3` remain.
