@@ -468,3 +468,20 @@ Branch `lias-stage5-6-and-phase7` (HEAD 0fef597), working tree clean at audit st
 - Combined tree: `run.bat /nolaunch /nocommit` exit 0, 162 engine tests, ctest 26/26.
 - On screen (tester, build of d77f81d, BEFORE these changes): only BS-8 passed; BS-3..6 checked by command line; the other UI items NOT checked (full-screen control approval timed out). None of today's changes seen on screen.
 - Not pushed. Agent build folders `out/build-a1..a3` remain.
+
+## 2027-01-02 linked source hold and single-instance timeout [V automated] (uncommitted)
+- Linked export holds each source (share-read only) from the final rehash to return, so it cannot be edited or deleted during the rename. A source already open for writing cannot be held; the post-publish re-check still applies.
+- Single-instance client per-step timeout 1500 -> 5000 ms. Not proven to fix the 1-in-200 `Failed` flake (it was not reproduced either way).
+- Build + 162 engine tests + ctest 26/26 passed. `tst_singleinstance` then: 181 direct runs passed; under `ctest --repeat until-fail` one run hung >120 s after about 100 passes, no output, cause unknown.
+- Running that test exe by hand needs `QT_PLUGIN_PATH`, else it blocks on a Qt error dialog.
+- Unchanged by earlier decision: overwrite kill window, leftover temp files, "visually the same" thresholds.
+
+## 2027-01-02 screen check (Claude, build with the uncommitted fixes; not user verification)
+- Seen working: Analytics "Include subfolders" enabled after folder import; populated Analytics with "0.0041 MP"; Duplicates exact group and a mirrored-crop group on generated images.
+- Found, not fixed: Analytics "Based on:" line wraps in a narrow column and cuts the folder path (1440-wide capture).
+- Not checked on screen: export dialog, Open dialog, Compare, populated Dashboard interaction, real photos.
+- The Windows folder chooser refuses computer-use typing; import via the app's folder path field instead.
+
+## 2027-01-02 Analytics "Based on:" clipping fixed (uncommitted)
+- The line has its own full-width row above the buttons and wraps at path separators (`analyticspanel.cpp`). run.bat /nolaunch /nocommit: 162 engine tests, ctest 26/26.
+- Verified by offscreen `grab_screens` render at 960x640 (full path visible); not re-checked in the running app.

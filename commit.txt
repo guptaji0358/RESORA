@@ -184,3 +184,13 @@ The result list and Differences now agree, collapsed alignments are rejected,
 and the match wording is clearer.
 
 fix(gui): name interrupted-export files when the chosen dashboard is missing
+
+fix: hold linked sources during the swap and wait longer for the running instance
+
+Linked export now denies writes and deletes to its source images from the
+final rehash until it returns. The single-instance sender's per-step
+timeout is 5 s instead of 1.5 s.
+
+fix(gui): show the whole source path in the Analytics "Based on" line
+
+The line gets its own full-width row and can wrap at path separators.
