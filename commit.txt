@@ -173,3 +173,14 @@ fix(gui): keep chosen replacements when reopening after a failed retry
 
 Opening again after a relink retry failed for another reason sent no
 replacements, so correct files were reported as the wrong image.
+
+fix(gui): list the Compare collection off the GUI thread
+
+"From collection" walks the folder on a worker and can be cancelled.
+
+fix(duplicates): find mirrored crops and share one pair verdict
+
+The result list and Differences now agree, collapsed alignments are rejected,
+and the match wording is clearer.
+
+fix(gui): name interrupted-export files when the chosen dashboard is missing
