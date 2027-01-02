@@ -189,20 +189,29 @@ void ComparisonWorkspace::setCollection(const ImportSelection &selection, bool r
 {
     collection_ = selection;
     collectionRecursive_ = recursive;
+    emit collectionReplaced();
 }
 
-QStringList ComparisonWorkspace::collectionFiles() const
+bool CollectionListJob::start(const ImportSelection &selection, bool recursive)
 {
-    if (!collection_.isValid())
-        return {};
-    if (collection_.kind != ImportSelection::Folder)
-        return collection_.files;
-    QStringList out;  // names only: nothing is opened here
-    folderwalk::walk(collection_.folder, collectionRecursive_, [&out](const QFileInfo &file) {
-        if (ImportSelection::isSupportedExtension(file.filePath()))
-            out << QDir::toNativeSeparators(file.filePath());
-        return out.size() < kMaxCollectionFiles;
-    });
-    out.sort(Qt::CaseInsensitive);
-    return out;
+    return launch(
+        [this, selection, recursive] {
+            if (selection.kind != ImportSelection::Folder) {
+                result_ = selection.files;
+                return;
+            }
+            QStringList out;  // names only: nothing is opened here
+            const auto cancelled = [this] { return cancel_.load(); };
+            folderwalk::walk(
+                selection.folder, recursive,
+                [&](const QFileInfo &file) {
+                    if (ImportSelection::isSupportedExtension(file.filePath()))
+                        out << QDir::toNativeSeparators(file.filePath());
+                    return out.size() < kMaxCollectionFiles && !cancelled();
+                },
+                cancelled);
+            out.sort(Qt::CaseInsensitive);
+            result_ = out;
+        },
+        [this] { emit finished(cancel_.load() ? QStringList() : result_); });
 }

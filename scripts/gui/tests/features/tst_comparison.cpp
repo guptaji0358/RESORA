@@ -1,4 +1,8 @@
+#include <QDialog>
 #include <QImage>
+#include <QListWidget>
+#include <QSignalSpy>
+#include <QTimer>
 #include <QImageReader>
 #include <QBuffer>
 #include <QProcess>
@@ -276,12 +280,76 @@ private slots:
         sel.folder = d.path();
         ComparisonWorkspace w;
         w.setCollection(sel, true);
-        const int found = w.collectionFiles().size();
+        CollectionListJob job;
+        QSignalSpy done(&job, &CollectionListJob::finished);
+        QVERIFY(job.start(sel, true));
+        QVERIFY(done.wait(10000));
+        const int found = done.first().first().toStringList().size();
         for (const QString &link : links)
             QVERIFY(QDir().rmdir(link));  // removes the link only
         QCOMPARE(found, 2);
     }
 #endif
+    // The folder is listed off the GUI thread: the picker is back at once with an empty list.
+    void collectionPickerListsWithoutBlocking()
+    {
+        QTemporaryDir d;
+        makePng(d, "a.png", 4, 4);
+        makePng(d, "b.png", 4, 4);
+        ImportSelection sel;
+        sel.kind = ImportSelection::Folder;
+        sel.folder = d.path();
+        ComparisonWorkspace w;
+        w.setCollection(sel, true);
+        const auto picker = [&w] { return w.findChild<QDialog *>("collectionPicker"); };
+        // A blocking (exec) picker is closed here so that this fails instead of hanging.
+        QTimer::singleShot(3000, &w, [] {
+            if (auto *modal = qobject_cast<QDialog *>(QApplication::activeModalWidget()))
+                modal->reject();
+        });
+        w.replaceFromCollection(ComparisonWorkspace::Left);
+        QVERIFY(picker());
+        auto *list = picker()->findChild<QListWidget *>();
+        QCOMPARE(list->count(), 0);
+        QTRY_COMPARE_WITH_TIMEOUT(list->count(), 2, 10000);
+        // The list stays usable after the job is gone.
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        QVERIFY(w.findChildren<CollectionListJob *>().isEmpty());
+        list->setCurrentRow(1);
+        picker()->accept();
+        QCOMPARE(QFileInfo(w.path(ComparisonWorkspace::Left)).fileName(), QString("b.png"));
+        QTRY_VERIFY_WITH_TIMEOUT(!w.isBusy(), 20000);
+    }
+    void collectionListingStopsAndDropsStaleResults()
+    {
+        QTemporaryDir d;
+        makePng(d, "a.png", 4, 4);
+        ImportSelection sel;
+        sel.kind = ImportSelection::Folder;
+        sel.folder = d.path();
+
+        CollectionListJob job;
+        QSignalSpy done(&job, &CollectionListJob::finished);
+        QVERIFY(job.start(sel, true));
+        job.cancel();  // before delivery
+        QVERIFY(done.wait(10000));
+        QVERIFY(done.first().first().toStringList().isEmpty());
+
+        auto *w = new ComparisonWorkspace;
+        w->setCollection(sel, true);
+        w->replaceFromCollection(ComparisonWorkspace::Left);
+        QPointer<QDialog> dlg = w->findChild<QDialog *>("collectionPicker");
+        QVERIFY(dlg);
+        w->setCollection(sel, false);  // another import: the open picker is stale
+        QTRY_VERIFY(!dlg);
+        QVERIFY(w->path(ComparisonWorkspace::Left).isEmpty());
+
+        w->replaceFromCollection(ComparisonWorkspace::Left);
+        dlg = w->findChild<QDialog *>("collectionPicker");
+        delete w;  // while listing
+        QVERIFY(!dlg);
+        QTest::qWait(100);  // a late delivery must not reach anything destroyed
+    }
 };
 
 QTEST_MAIN(TstComparison)

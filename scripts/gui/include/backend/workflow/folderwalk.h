@@ -10,14 +10,18 @@
 
 namespace folderwalk {
 
-// Calls `visit` for every readable file; stops as soon as it returns false.
-inline void walk(const QString &root, bool recursive, const std::function<bool(const QFileInfo &)> &visit)
+// Calls `visit` for every readable file; stops as soon as it returns false. `cancelled` (optional) is
+// checked before each folder, so a tree without files can be stopped too.
+inline void walk(const QString &root, bool recursive, const std::function<bool(const QFileInfo &)> &visit,
+                 const std::function<bool()> &cancelled = {})
 {
     const auto identity = [](const QString &path) { return QFileInfo(path).canonicalFilePath().toCaseFolded(); };
     const QString top = identity(root);
     QStringList pending{root}, junctions;
     QSet<QString> listed;
     while (!pending.isEmpty() || !junctions.isEmpty()) {
+        if (cancelled && cancelled())
+            return;
         const QString dir = pending.isEmpty() ? junctions.takeLast() : pending.takeLast();
         const QFileInfo info(dir);
         const QString key = identity(info.isJunction() ? info.junctionTarget() : dir);
