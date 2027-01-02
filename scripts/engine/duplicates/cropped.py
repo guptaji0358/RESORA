@@ -37,11 +37,17 @@ def _candidates(base: int, described: list[Described], free: set[int], index) ->
     if index is None:
         return sorted(free - {base})
     matcher, positions = index
-    votes: Counter[int] = Counter()
-    for found in matcher.knnMatch(described[base].descriptors, k=NEIGHBOURS):
-        votes.update({positions[m.imgIdx] for m in found if m.distance < CLOSE})
-    ranked = (i for i, n in votes.most_common() if i in free and i != base and n >= MIN_VOTES)
-    return [i for _, i in zip(range(CANDIDATES), ranked)]
+    chosen: list[int] = []
+    mirrored = described[base].mirror().descriptors  # the index holds the pictures as they are
+    for descriptors in (described[base].descriptors, mirrored):
+        if descriptors is None:
+            continue
+        votes: Counter[int] = Counter()
+        for found in matcher.knnMatch(descriptors, k=NEIGHBOURS):
+            votes.update({positions[m.imgIdx] for m in found if m.distance < CLOSE})
+        ranked = (i for i, n in votes.most_common() if i in free and i != base and n >= MIN_VOTES)
+        chosen.extend(i for _, i in zip(range(CANDIDATES), ranked) if i not in chosen)
+    return chosen
 
 
 def find_cropped(

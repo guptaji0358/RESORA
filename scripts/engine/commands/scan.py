@@ -38,7 +38,7 @@ from typing import Any
 from ..command import Command, Context
 from ..imaging.analytics import compute_analytics
 from ..imaging.collection import analyze_all, gather
-from ..protocol import EXIT_INVALID_INPUT, BackendError
+from ..protocol import EXIT_INVALID_INPUT, BackendError, flag, heartbeat, text
 from ..reports.csv_report import write_csv
 from ..reports.summary import summarize
 from ..reports.txt_report import write_txt
@@ -54,9 +54,9 @@ def add_arguments(p: argparse.ArgumentParser) -> None:
     p.add_argument("--txt-analytics", action="store_true", default=None, help="add the analytics summary to the TXT report")
 
 
-def _option(args: argparse.Namespace, ctx: Context, name: str) -> Any:
+def _option(args: argparse.Namespace, ctx: Context, name: str, read=text) -> Any:
     value = getattr(args, name)
-    return value if value is not None else ctx.params.get(name)
+    return value if value is not None else read(ctx.params, name)
 
 
 def _report_path(value: Any) -> Path | None:
@@ -88,12 +88,15 @@ def _write_report(kind: str, write) -> None:
 
 def run(args: argparse.Namespace, ctx: Context) -> dict[str, Any]:
     files_arg = ctx.params.get("files")
-    recursive = bool(_option(args, ctx, "recursive")) and files_arg is None
+    recursive = _option(args, ctx, "recursive", flag) and files_arg is None
     csv_path, txt_path = _report_path(_option(args, ctx, "csv")), _report_path(_option(args, ctx, "txt"))
 
+    with_analytics = _option(args, ctx, "txt_analytics", flag)
+
     ctx.emit.progress(0, None, "discovering files")
+    tick = heartbeat(ctx.cancel.check, ctx.emit.progress, "discovering files")
     try:
-        found = gather(_option(args, ctx, "folder"), files_arg, recursive, ctx.cancel.check)
+        found = gather(_option(args, ctx, "folder"), files_arg, recursive, tick)
     except ValueError as exc:
         raise BackendError("invalid_input", str(exc), EXIT_INVALID_INPUT) from exc
     files, root = found.files, found.root
@@ -109,7 +112,7 @@ def run(args: argparse.Namespace, ctx: Context) -> dict[str, Any]:
         _write_report("TXT", lambda: write_txt(
             records, summary, txt_path, str(root) if root else "", recursive, generated,
             selected_files=None if root else len(files),
-            analytics=analytics if _option(args, ctx, "txt_analytics") else None))
+            analytics=analytics if with_analytics else None))
 
     return {
         "source": "folder" if root else "files",

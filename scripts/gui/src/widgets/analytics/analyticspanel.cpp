@@ -142,7 +142,7 @@ AnalyticsPanel::AnalyticsPanel(QWidget *parent)
     connect(openFile_, &QPushButton::clicked, this, &AnalyticsPanel::openRequested);
 
     auto *top = new QHBoxLayout;
-    top->addWidget(sourceLabel_, 1);
+    top->addStretch(1);  // the "Based on" line has its own full-width row: a long path needs the width
     top->addWidget(openFile_, 0, Qt::AlignTop);
     top->addWidget(export_, 0, Qt::AlignTop);
     top->addWidget(refresh_, 0, Qt::AlignTop);
@@ -254,6 +254,7 @@ AnalyticsPanel::AnalyticsPanel(QWidget *parent)
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(14);
+    layout->addWidget(sourceLabel_);
     layout->addLayout(top);
     layout->addWidget(staleLabel_);
     layout->addWidget(emptyArt_, 0, Qt::AlignLeft | Qt::AlignTop);
@@ -364,7 +365,8 @@ void AnalyticsPanel::present(const QJsonObject &result, const AnalyticsData &d)
     runtimePaths_.clear();
     export_->setEnabled(d.valid);
     source_ = describeSource(result);
-    sourceLabel_->setText(tr("Based on: %1").arg(source_));
+    // Zero-width breaks let a path without spaces wrap at its separators instead of being cut off.
+    sourceLabel_->setText(tr("Based on: %1").arg(QString(source_).replace(QLatin1Char('\\'), QStringLiteral("\\\u200B")).replace(QLatin1Char('/'), QStringLiteral("/\u200B"))));
     staleLabel_->setProperty("stale", false);
     staleLabel_->hide();
     populate();

@@ -15,9 +15,9 @@ enum class ForwardResult {
 // Each socket step (connect, write, disconnect) waits at most `timeoutMs`, so the call returns within
 // about three times `timeoutMs` and never waits indefinitely. A single shared deadline was tried and
 // rejected: under load it reports Failed, which makes the caller start a second window.
-ForwardResult forwardOpenRequest(const QString &serverName, const QString &absolutePath, int timeoutMs = 1500);
+ForwardResult forwardOpenRequest(const QString &serverName, const QString &absolutePath, int timeoutMs = 5000);
 
 // Asks the running instance to bring its window forward (a launch with nothing to open).
-ForwardResult forwardActivateRequest(const QString &serverName, int timeoutMs = 1500);
+ForwardResult forwardActivateRequest(const QString &serverName, int timeoutMs = 5000);
 
 }  // namespace singleinstance

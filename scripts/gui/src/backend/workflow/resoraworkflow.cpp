@@ -116,7 +116,8 @@ QString describe(const resora::ExportResult &r)
     return text;
 }
 
-QHash<QString, QString> matchByName(const QList<resora::LinkStatus> &problems, const QString &folder)
+QHash<QString, QString> matchByName(const QList<resora::LinkStatus> &problems, const QString &folder,
+                                    const std::function<bool()> &cancelled)
 {
     QHash<QString, QString> out;
     if (problems.isEmpty() || !QFileInfo(folder).isDir())
@@ -124,16 +125,30 @@ QHash<QString, QString> matchByName(const QList<resora::LinkStatus> &problems, c
     QSet<QString> wanted;
     for (const resora::LinkStatus &p : problems)
         wanted.insert(p.name.toLower());
-    QHash<QString, QString> found;  // lower-case name -> first file
+    QHash<QString, QStringList> found;  // lower-case name -> every file with that name
     folderwalk::walk(folder, true, [&](const QFileInfo &file) {
         const QString key = file.fileName().toLower();
-        if (wanted.contains(key) && !found.contains(key))
-            found.insert(key, file.filePath());
-        return true;
+        if (wanted.contains(key))
+            found[key] << file.filePath();
+        return !(cancelled && cancelled());
     });
-    for (const resora::LinkStatus &p : problems)
-        if (found.contains(p.name.toLower()))
-            out.insert(p.imageId, found.value(p.name.toLower()));
+    const auto parts = [](const QString &path) {
+        return QDir::fromNativeSeparators(path).toLower().split(QLatin1Char('/'), Qt::SkipEmptyParts);
+    };
+    for (const resora::LinkStatus &p : problems) {
+        const QStringList recorded = parts(p.recordedPath);
+        int best = -1;
+        for (const QString &candidate : found.value(p.name.toLower())) {
+            const QStringList c = parts(candidate);
+            int same = 0;
+            while (same < c.size() && same < recorded.size() && c[c.size() - 1 - same] == recorded[recorded.size() - 1 - same])
+                ++same;
+            if (same > best) {
+                best = same;
+                out.insert(p.imageId, candidate);
+            }
+        }
+    }
     return out;
 }
 

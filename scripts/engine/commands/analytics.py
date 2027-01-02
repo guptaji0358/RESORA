@@ -15,7 +15,7 @@ from typing import Any
 from ..command import Command, Context
 from ..imaging.analytics import compute_analytics
 from ..imaging.collection import analyze_all, gather
-from ..protocol import EXIT_INVALID_INPUT, BackendError
+from ..protocol import EXIT_INVALID_INPUT, BackendError, flag, heartbeat, text
 
 MAX_DISCOVERY_ERRORS = 50
 
@@ -27,11 +27,12 @@ def add_arguments(p: argparse.ArgumentParser) -> None:
 
 def run(args: argparse.Namespace, ctx: Context) -> dict[str, Any]:
     files_arg = ctx.params.get("files")
-    recursive = bool(args.recursive if args.recursive is not None else ctx.params.get("recursive")) and files_arg is None
-    folder = args.folder or ctx.params.get("folder")
+    recursive = (args.recursive if args.recursive is not None else flag(ctx.params, "recursive")) and files_arg is None
+    folder = args.folder or text(ctx.params, "folder")
     ctx.emit.progress(0, None, "discovering files")
+    tick = heartbeat(ctx.cancel.check, ctx.emit.progress, "discovering files")
     try:
-        found = gather(folder, files_arg, recursive, ctx.cancel.check)
+        found = gather(folder, files_arg, recursive, tick)
     except ValueError as exc:
         raise BackendError("invalid_input", str(exc), EXIT_INVALID_INPUT) from exc
     records = analyze_all(found.files, ctx.cancel.check, ctx.emit.progress)

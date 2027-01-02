@@ -4,6 +4,8 @@
 #include <QDir>
 #include <QFile>
 #include <QJsonDocument>
+#include <QLabel>
+#include <QLineEdit>
 #include <QShortcut>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -112,6 +114,16 @@ class TstMainWindow : public QObject
     }
 
 private slots:
+    void exportWithoutDataSaysSoOnAnalytics()
+    {
+        MainWindow w;
+        fire(w, kExport);
+        auto *notice = w.findChild<QLabel *>(QStringLiteral("analyticsNotice"));
+        QVERIFY(notice);
+        QVERIFY(notice->isVisibleTo(&w));
+        QVERIFY(notice->text().contains(QLatin1String("Nothing to export")));
+    }
+
     void initTestCase() { QStandardPaths::setTestModeEnabled(true); }
     void init()
     {
@@ -119,6 +131,65 @@ private slots:
             QFile::remove(p(f));  // exports must not hit the overwrite prompt
         put(p("pics/big.png"), QByteArray(5000, 'a'));
         put(p("pics/s.jpg"), QByteArray(900, 'b'));
+    }
+
+    void lateRefreshDoesNotReplaceAnOpenedDashboard()
+    {
+        // A stand-in engine that ignores cancel and answers after the dashboard has been opened.
+        QVERIFY(put(p("fake/scripts/__init__.py"), ""));
+        QVERIFY(put(p("fake/scripts/engine/__init__.py"), ""));
+        QVERIFY(put(p("fake/scripts/engine/__main__.py"),
+                    "import time\ntime.sleep(1.5)\n"
+                    "print('{\"v\":1,\"type\":\"result\",\"data\":{}}', flush=True)\n"));
+        exportFile(p("a.resora"), resoraui::Mode::Bundled);
+        const QByteArray oldDir = qgetenv("IMGAN_BACKEND_DIR");
+        qputenv("IMGAN_BACKEND_DIR", p("fake").toUtf8());
+        {
+            MainWindow w(nullptr, p("loc.json"));
+            auto *source = w.analyticsPanel()->parentWidget()->findChild<SourcePicker *>();
+            QVERIFY(source);
+            ImportSelection sel;
+            sel.kind = ImportSelection::Folder;
+            sel.folder = p("pics");
+            source->setSelection(sel);
+            emit w.analyticsPanel()->refreshRequested();
+            QVERIFY(w.isScanning());
+            openVia(w, p("a.resora"));
+            const auto opened = w.dashboardSession();
+            QVERIFY(opened && opened->current());
+            QTRY_VERIFY_WITH_TIMEOUT(!w.isScanning(), 15000);
+            QCOMPARE(w.dashboardSession(), opened);
+        }
+        oldDir.isEmpty() ? qunsetenv("IMGAN_BACKEND_DIR") : qputenv("IMGAN_BACKEND_DIR", oldDir);
+    }
+
+    void secondFileFillsTheWaitingOpenDialog()
+    {
+        MainWindow w(nullptr, p("loc.json"));
+        drive<OpenResoraDialog>([&](OpenResoraDialog *d) {
+            w.openDashboardPath(p("second.resora"));
+            QCOMPARE(d->findChild<QLineEdit *>()->text(), QDir::toNativeSeparators(p("second.resora")));
+            d->close();
+        });
+        fire(w, kOpen);
+    }
+
+    void fileReceivedDuringExportOpensAfterwards()
+    {
+        MainWindow w(nullptr, p("loc.json"));
+        w.analyticsPanel()->showAnalytics(data());
+        QString shown;
+        drive<ExportDialog>([&](ExportDialog *d) {
+            w.openDashboardPath(p("later.resora"));
+            QVERIFY(dialogs<OpenResoraDialog>().isEmpty());
+            d->close();
+        });
+        fire(w, kExport);
+        drive<OpenResoraDialog>([&](OpenResoraDialog *d) {  // runs once the queued open is up
+            shown = d->findChild<QLineEdit *>()->text();
+            d->close();
+        });
+        QTRY_COMPARE(shown, QDir::toNativeSeparators(p("later.resora")));
     }
 
     void exportShortcutOpensOneDialog()

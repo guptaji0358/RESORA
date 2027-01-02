@@ -48,7 +48,11 @@ class FingerprintCache:
             return None
         if row is None:
             return None
-        hashes = tuple(int(part, 16) for part in row[1].split(",")) if row[1] else None
+        try:
+            hashes = tuple(int(part, 16) for part in row[1].split(",")) if row[1] else None
+        except (ValueError, AttributeError) as exc:  # damaged entry: a miss, overwritten by the next put
+            self.warning = f"ignored a damaged cache entry: {exc}"
+            return None
         return {"sha": row[0], "dhash": hashes, "dstatus": row[2]}
 
     def put(self, path: Path, size: int, mtime: int, sha: str | None = None,

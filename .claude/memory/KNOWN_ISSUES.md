@@ -125,3 +125,9 @@ Minor wording issues seen on screen (same date): group header "≥ 100.0% match"
 - Export dialog: the success message is clipped at the right edge and bottom (long destination path).
 - Open dialog with the relink table (2 rows): 826 px tall, opened at y=299 on a 1080p screen, so Close and "Check and open" sit below the taskbar. The dialog can presumably be dragged up (not tried). The stacked buttons may have made it taller [I].
 - FIXED 2027-01-01 (automated tests only, not yet seen in the running app): the greyed-out toggle, the clipped export message and the Open dialog below the taskbar.
+
+## 2027-01-02 updates [V automated unless noted]
+- Supersedes the notes that mirrored crops are not found and the three 2026-12-31 wording issues: fixed (not seen on screen). Compare "From collection" no longer walks on the GUI thread.
+- "Visually the same" measured limit (generated images): edits under about 0.03-0.12% of the picture (mid-contrast 24-28 px at 1000x750, 80 px at 3000x2000) can pass. Threshold unchanged: tighter would add false "similar only".
+- Mirrored-crop search made a 150-image scan about 20% slower (83.7 s to 100.6 s, measured before the scale fix).
+- `tst_singleinstance` flake reproduced 1 in 200 under load: `forward` returned `Failed` in `missingFileIsForwardedButIgnored` and `senderIsAcknowledgedEvenWhileReceiverIsBusy`. Fixed client timeouts suspected [I]; a busy machine might then open a second window [I]. Not fixed.

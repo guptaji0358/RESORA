@@ -13,6 +13,7 @@
 #include "backend/features/comparison.h"
 #include "backend/workflow/importselection.h"
 #include "backend/features/previewloader.h"
+#include "backend/workflow/resorajobs.h"
 
 class BackendProcess;
 class ChamferButton;
@@ -22,6 +23,21 @@ class ElidedLabel;
 class QLabel;
 class QTemporaryFile;
 class ToggleSwitch;
+
+// Names of the imported images for "From collection", listed off the GUI thread (cancellable).
+class CollectionListJob : public resoraui::JobBase
+{
+    Q_OBJECT
+public:
+    explicit CollectionListJob(QObject *parent = nullptr) : JobBase(parent) {}
+    ~CollectionListJob() override { shutdown(); }
+    bool start(const ImportSelection &selection, bool recursive);
+signals:
+    void finished(const QStringList &files);  // empty when cancelled
+
+private:
+    QStringList result_;
+};
 
 class ComparisonWorkspace : public QWidget
 {
@@ -42,7 +58,6 @@ public:
 
     // The imported collection ("From collection…"); a folder import is listed lazily (names only).
     void setCollection(const ImportSelection &selection, bool recursive);
-    QStringList collectionFiles() const;
 
     ComparisonViewer *viewer() const { return viewer_; }
     ComparisonTable *table() const { return table_; }
@@ -51,9 +66,10 @@ public:
     QString notice() const;
 
     void replaceFromDisk(Side side);        // file dialog
-    void replaceFromCollection(Side side);  // collection picker
+    void replaceFromCollection(Side side);  // collection picker; returns at once, the list fills in later
 
 signals:
+    void collectionReplaced();  // an open picker shows the old collection
     void changed();  // selection, previews or comparison updated
 
 private:

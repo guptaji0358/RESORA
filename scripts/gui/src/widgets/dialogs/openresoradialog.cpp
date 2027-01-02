@@ -9,6 +9,7 @@
 #include <QProgressBar>
 #include <QVBoxLayout>
 
+#include "resora/exportcommon.h"
 #include "ui/theme.h"
 #include "widgets/controls/chamferbutton.h"
 #include "widgets/controls/wraptext.h"
@@ -90,6 +91,7 @@ OpenResoraDialog::OpenResoraDialog(const QString &startDir, QWidget *parent,
             file_ = QDir::fromNativeSeparators(t.trimmed());
             relink_->reset();  // choices and removals belong to one file and one open operation
             setState(State::Idle);
+            showLeftovers();
         }
     });
     connect(relink_, &RelinkPanel::changed, this, [this] { setState(state_); });
@@ -113,13 +115,38 @@ void OpenResoraDialog::setFile(const QString &path) { path_->setText(QDir::toNat
 void OpenResoraDialog::browse()
 {
     const QString f = QFileDialog::getOpenFileName(this, tr("Open dashboard"), startDir_,
-                                                   tr("RESORA dashboard (*.resora)"));
+                                                   tr("RESORA dashboard (*.resora);;"
+                                                      "Interrupted export files (*.resora.*.tmp)"));
     if (!f.isEmpty())
         setFile(f);
 }
 
+// A process killed while replacing a file can leave nothing under its name, with the old and new exports
+// beside it. They are only listed: which one is right is the user's call.
+void OpenResoraDialog::showLeftovers()
+{
+    QString note;
+    if (file_.endsWith(QLatin1String(".resora"), Qt::CaseInsensitive) && !QFileInfo::exists(file_))
+        note = resora::detail::earlierLeftoverNote(file_, resora::detail::exportLeftovers(file_));
+    if (!note.isEmpty()) {
+        status_->setColor(Theme::accentColor());
+        status_->setText(tr("There is no file with this name. %1 To check one, open it here (paste its full path, or "
+                            "choose \"Interrupted export files\" in Browse). To keep it, copy it and give the copy "
+                            "the .resora name.").arg(note));
+        status_->show();
+    } else if (leftoversShown_) {
+        status_->hide();
+        status_->setText(QString());
+    }
+    leftoversShown_ = !note.isEmpty();
+}
+
 void OpenResoraDialog::chooseFolder()
 {
+    if (relink_->isSearching()) {
+        relink_->cancelSearch();
+        return;
+    }
     const QString d = QFileDialog::getExistingDirectory(this, tr("Folder containing the original images"));
     if (!d.isEmpty())
         relink_->assignFolder(d);
@@ -137,7 +164,9 @@ void OpenResoraDialog::setState(State s)
     bar_->setVisible(busy);
     open_->setText(relinking ? tr("Check and open") : tr("Open"));
     // Opening is blocked until every image has a replacement or is removed; the engine then revalidates ALL.
-    open_->setEnabled(!busy && s != State::Done &&
+    const bool searching = relink_->isSearching();
+    folder_->setText(searching ? tr("Stop searching") : tr("Search a folder…"));
+    open_->setEnabled(!busy && !searching && s != State::Done &&
                       (relinking ? relink_->complete() : QFileInfo(file_).isFile()));
     close_->setText(busy ? tr("Cancel") : tr("Close"));
 }
@@ -146,7 +175,11 @@ bool OpenResoraDialog::startOpen()
 {
     if (job_.isRunning() || state_ == State::NeedsRelink || !QFileInfo(file_).isFile())
         return false;
-    begin(resora::OpenOptions());
+    // After a retry that failed for another reason, keep the accepted choices (empty for a fresh file).
+    resora::OpenOptions o;
+    o.relinks = relink_->chosen();
+    o.omitImages = relink_->omitted();
+    begin(o);
     return job_.isRunning();
 }
 
@@ -167,6 +200,7 @@ void OpenResoraDialog::begin(const resora::OpenOptions &opts)
 {
     if (!job_.start(file_, opts, cleanup_))
         return;
+    leftoversShown_ = false;
     status_->setColor();
     status_->setText(tr("Starting…"));
     status_->show();

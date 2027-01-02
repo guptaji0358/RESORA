@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .cropped import find_cropped
+from .pixels import ORIENTATIONS
 
 CATEGORY_CROPPED = "Cropped or edited"
 
@@ -28,7 +29,8 @@ def add_cropped(groups: list[dict[str, Any]], images: list[Path], entry: Callabl
             groups.append(group)
         for path, found in members:
             row = entry(path)
-            row.update({"similarity": -1, "category": CATEGORY_CROPPED, "anchor": False, "transform": "",
+            row.update({"similarity": -1, "category": CATEGORY_CROPPED, "anchor": False,
+                        "transform": ORIENTATIONS[1][1] if found.mirrored else "",
                         "verdict": found.verdict, "coverage": round(100.0 * found.coverage, 1)})
             group["files"].append(row)
         group["count"] = len(group["files"])

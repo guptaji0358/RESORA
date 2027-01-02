@@ -137,3 +137,60 @@ docs(progress): add the six UI fixes merged by PR #19
 
 Tracker goes from 33 to 39 completed tasks, with what was and was not checked
 on screen. Targeted update, not a full review.
+
+chore(skills): add the bugsmith and progcheck project skills
+
+fix: resolve six audit findings
+
+- Show messages on the Analytics tool, not only the Analyzer source page.
+- Send progress during long folder discovery so the GUI does not time out.
+- Ignore damaged cache entries, refuse a difference output aliasing an input,
+  keep existing .tmp files and reject wrong parameter types.
+
+fix(gui): keep opened dashboards and make the relink folder search reliable
+
+- A refresh that finishes late no longer replaces an opened dashboard.
+- A .resora received while a dashboard dialog is up fills the Open dialog or
+  opens afterwards.
+- Same-named images are matched by their recorded folders.
+- The folder search runs in the background and can be stopped.
+
+fix(gui): fix two Duplicate Finder defects
+
+- The Folder button selects files whose paths contain spaces.
+- The imported collection stays selectable after a scan during which it changed.
+
+fix(gui): accept every scannable format in file import
+
+Single and multiple file import rejected formats that a folder scan analyses
+(for example qoi, sgi, apng, jpx and psd). A test keeps the two lists in step.
+
+fix(gui): report the displayed size of rotated photos in Compare
+
+An EXIF-rotated image was reported with its stored size and drawn stretched.
+
+fix(gui): keep chosen replacements when reopening after a failed retry
+
+Opening again after a relink retry failed for another reason sent no
+replacements, so correct files were reported as the wrong image.
+
+fix(gui): list the Compare collection off the GUI thread
+
+"From collection" walks the folder on a worker and can be cancelled.
+
+fix(duplicates): find mirrored crops and share one pair verdict
+
+The result list and Differences now agree, collapsed alignments are rejected,
+and the match wording is clearer.
+
+fix(gui): name interrupted-export files when the chosen dashboard is missing
+
+fix: hold linked sources during the swap and wait longer for the running instance
+
+Linked export now denies writes and deletes to its source images from the
+final rehash until it returns. The single-instance sender's per-step
+timeout is 5 s instead of 1.5 s.
+
+fix(gui): show the whole source path in the Analytics "Based on" line
+
+The line gets its own full-width row and can wrap at path separators.

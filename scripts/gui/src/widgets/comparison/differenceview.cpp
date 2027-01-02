@@ -83,6 +83,9 @@ void DifferenceView::showResult(const QJsonObject &data)
     const QJsonValue changed = data.value(QStringLiteral("changed_percent"));
     if (changed.isDouble())
         text += tr("  ·  %1% of the picture marked").arg(changed.toDouble(), 0, 'f', 2);
+    // The red share alone reads as "nothing" for a crop whose tinted part is large.
+    if (const double outside = data.value(QStringLiteral("outside_percent")).toDouble(); outside >= 0.5)
+        text += tr(" red, %1% tinted blue (not shown by the first image)").arg(outside, 0, 'f', 2);
     verdict_->setText(text);
     const QImage image(data.value(QStringLiteral("image")).toString());
     if (!image.isNull())

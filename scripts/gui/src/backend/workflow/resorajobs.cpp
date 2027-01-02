@@ -79,6 +79,17 @@ bool ExportJob::start(const dashboard::State &state, Mode mode, const QString &d
         [this] { emit finished(result_); });
 }
 
+// ---- relink search --------------------------------------------------------------------------------
+
+bool MatchJob::start(const QList<resora::LinkStatus> &problems, const QString &folder)
+{
+    return launch(
+        [this, problems, folder] {
+            result_ = matchByName(problems, folder, [this] { return cancel_.load(); });
+        },
+        [this] { emit finished(cancel_.load() ? QHash<QString, QString>() : result_); });
+}
+
 // ---- import ---------------------------------------------------------------------------------------
 
 bool ImportJob::start(const QString &path, const resora::OpenOptions &opts,

@@ -241,22 +241,21 @@ void ComparisonWorkspace::replaceFromDisk(Side side)
 
 void ComparisonWorkspace::replaceFromCollection(Side side)
 {
-    const QStringList files = collectionFiles();
-    if (files.isEmpty()) {
-        setNotice(tr("There is no imported collection yet. Import images first, or use Replace… to browse."));
+    const QString none = tr("There is no imported collection yet. Import images first, or use Replace… to browse.");
+    if (!collection_.isValid()) {
+        setNotice(none);
         return;
     }
-    FramelessDialog dlg(tr("Choose from collection"), this);
-    dlg.setMinimumSize(560, 460);
+    // Not exec(): nothing here lives on the stack, so destroying the workspace simply destroys the picker.
+    auto *dlg = new FramelessDialog(tr("Choose from collection"), this);
+    dlg->setAttribute(Qt::WA_DeleteOnClose);
+    dlg->setObjectName(QStringLiteral("collectionPicker"));
+    dlg->setMinimumSize(560, 460);
+    auto *status = new QLabel(tr("Listing images…"));
+    status->setProperty("role", QStringLiteral("muted"));
     auto *filter = new QLineEdit;
     filter->setPlaceholderText(tr("Filter by name…"));
     auto *list = new QListWidget;
-    for (const QString &f : files) {
-        auto *item = new QListWidgetItem(QFileInfo(f).fileName());
-        item->setData(Qt::UserRole, f);
-        item->setToolTip(f);
-        list->addItem(item);
-    }
     connect(filter, &QLineEdit::textChanged, list, [list](const QString &t) {
         for (int i = 0; i < list->count(); ++i)
             list->item(i)->setHidden(!list->item(i)->text().contains(t, Qt::CaseInsensitive));
@@ -264,12 +263,46 @@ void ComparisonWorkspace::replaceFromCollection(Side side)
     auto *ok = button(tr("Use image"), QString(), QString(), false);
     ok->setProperty("variant", QStringLiteral("primary"));
     ok->setEnabled(false);
-    connect(list, &QListWidget::currentItemChanged, &dlg, [ok](QListWidgetItem *c) { ok->setEnabled(c != nullptr); });
-    connect(ok, &QPushButton::clicked, &dlg, &QDialog::accept);
-    connect(list, &QListWidget::itemDoubleClicked, &dlg, &QDialog::accept);
-    dlg.bodyLayout()->addWidget(filter);
-    dlg.bodyLayout()->addWidget(list, 1);
-    dlg.bodyLayout()->addWidget(ok, 0, Qt::AlignRight);
-    if (dlg.exec() == QDialog::Accepted && list->currentItem())
-        setImage(side, list->currentItem()->data(Qt::UserRole).toString());
+    connect(list, &QListWidget::currentItemChanged, dlg, [ok](QListWidgetItem *c) { ok->setEnabled(c != nullptr); });
+    connect(ok, &QPushButton::clicked, dlg, &QDialog::accept);
+    connect(list, &QListWidget::itemDoubleClicked, dlg, &QDialog::accept);
+    auto *cancel = button(tr("Cancel"), QString(), tr("Stop and close"), false);
+    connect(cancel, &QPushButton::clicked, dlg, &QDialog::reject);
+    auto *buttons = new QHBoxLayout;
+    buttons->addStretch(1);
+    buttons->addWidget(cancel);
+    buttons->addWidget(ok);
+    dlg->bodyLayout()->addWidget(filter);
+    dlg->bodyLayout()->addWidget(status);
+    dlg->bodyLayout()->addWidget(list, 1);
+    dlg->bodyLayout()->addLayout(buttons);
+
+    // The job belongs to the workspace, not the dialog: closing the picker only cancels and never waits.
+    auto *job = new CollectionListJob(this);
+    connect(job, &CollectionListJob::finished, job, &QObject::deleteLater);
+    connect(job, &CollectionListJob::finished, dlg, [this, dlg, list, filter, status, job, none](const QStringList &files) {
+        if (job->cancelRequested())
+            return;
+        if (files.isEmpty()) {
+            setNotice(none);
+            dlg->reject();
+            return;
+        }
+        for (const QString &f : files) {
+            auto *item = new QListWidgetItem(QFileInfo(f).fileName(), list);
+            item->setData(Qt::UserRole, f);
+            item->setToolTip(f);
+            item->setHidden(!item->text().contains(filter->text(), Qt::CaseInsensitive));
+        }
+        status->hide();
+    });
+    connect(dlg, &QDialog::finished, this, [this, side, list, running = QPointer<CollectionListJob>(job)](int result) {
+        if (running)
+            running->cancel();
+        if (result == QDialog::Accepted && list->currentItem())
+            setImage(side, list->currentItem()->data(Qt::UserRole).toString());
+    });
+    connect(this, &ComparisonWorkspace::collectionReplaced, dlg, &QDialog::reject);
+    job->start(collection_, collectionRecursive_);
+    dlg->open();
 }

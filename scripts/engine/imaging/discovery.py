@@ -47,7 +47,7 @@ def discover(
     exclude: Collection[str] = (),
 ) -> Discovery:
     """`extensions` are lowercase with a leading dot. `check` is called per
-    directory so the caller can cancel. `exclude`: absolute directory paths
+    directory and per entry so the caller can cancel. `exclude`: absolute directory paths
     (os.path.normcase) that are not entered, nor anything below them."""
     result = Discovery()
     excluded = frozenset(exclude)
@@ -64,11 +64,13 @@ def discover(
             visited.add(identity)
         try:
             with os.scandir(directory) as it:
-                entries = sorted(it, key=lambda e: e.name.casefold())
+                # check() per entry while listing too: one huge folder must not stay silent
+                entries = sorted((check() or e for e in it), key=lambda e: e.name.casefold())
         except OSError as exc:
             result.errors.append(f"{directory}: {exc.strerror or exc}")
             continue
         for entry in entries:
+            check()
             try:
                 if entry.is_dir(follow_symlinks=False):
                     if not recursive or os.path.normcase(os.path.abspath(entry.path)) in excluded:

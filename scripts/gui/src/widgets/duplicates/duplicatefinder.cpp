@@ -315,7 +315,7 @@ void DuplicateFinder::setCollection(const QStringList &images, const QString &st
     collection_ = images;
     startFolder_ = startFolder;
     useCollection_->setText(tr("Use imported collection (%1)").arg(collection_.size()));
-    useCollection_->setEnabled(!collection_.isEmpty() && !isRunning());
+    useCollection_->setEnabled(!collection_.isEmpty());
     if (collection_.isEmpty())
         useCollection_->setChecked(false);
     refreshControls();

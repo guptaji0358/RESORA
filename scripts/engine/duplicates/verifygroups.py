@@ -8,9 +8,11 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Callable
 
+from .pairverdict import pair_verdict
 from .perceptual import FingerprintError
-from .pixels import load
-from .verify import compare
+from .pixels import ORIENTATIONS, load
+from .similar import category
+from .verify import PIXEL_IDENTICAL
 
 UNCHECKED = "unchecked"
 
@@ -31,9 +33,18 @@ def verify_groups(groups: list[dict[str, Any]], check: Callable[[], None],
             row["verdict"] = UNCHECKED
             if base is not None:
                 try:
-                    result = compare(base, load(Path(row["path"])), row["orientation"])
-                    row["verdict"], row["difference"] = result.verdict, result.mean
+                    pair = pair_verdict(Path(anchor["path"]), Path(row["path"]), base,
+                                        load(Path(row["path"])), row["orientation"])
+                    row["verdict"], row["difference"] = pair.verdict, pair.pixels.mean
+                    if pair.aligned:
+                        turn = 1 if pair.alignment is not None and pair.alignment.mirrored else 0
+                        row["orientation"], row["transform"] = turn, ORIENTATIONS[turn][1]
+                    if pair.verdict == PIXEL_IDENTICAL:  # certain: the fingerprint score must not say less
+                        row["similarity"], row["category"] = 100.0, category(100.0)
                 except FingerprintError:
                     pass
             done += 1
             progress(done, total, row["name"])
+        if members:
+            group["lowest_similarity"] = min(row["similarity"] for row in members)
+            group["category"] = category(group["lowest_similarity"])

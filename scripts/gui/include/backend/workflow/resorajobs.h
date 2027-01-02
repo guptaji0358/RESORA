@@ -95,4 +95,19 @@ private:
     ImportOutcome result_;
 };
 
+// Folder search for relink candidates (matchByName off the GUI thread; cancellable).
+class MatchJob : public JobBase
+{
+    Q_OBJECT
+public:
+    explicit MatchJob(QObject *parent = nullptr) : JobBase(parent) {}
+    ~MatchJob() override { shutdown(); }
+    bool start(const QList<resora::LinkStatus> &problems, const QString &folder);
+signals:
+    void finished(const QHash<QString, QString> &matches);  // empty when cancelled
+
+private:
+    QHash<QString, QString> result_;
+};
+
 }  // namespace resoraui

@@ -8,7 +8,8 @@ from __future__ import annotations
 import json
 import sys
 import threading
-from typing import Any, TextIO
+import time
+from typing import Any, Callable, TextIO
 
 PROTOCOL_VERSION = 1
 
@@ -89,3 +90,44 @@ def watch_stdin(token: CancelToken) -> threading.Thread:
     thread = threading.Thread(target=run, name="stdin-watch", daemon=True)
     thread.start()
     return thread
+
+
+def flag(params: dict[str, Any], key: str, default: bool = False) -> bool:
+    """A JSON true/false; anything else ("false" included) is rejected."""
+    value = params.get(key)
+    if value is None:
+        return default
+    if not isinstance(value, bool):
+        raise BackendError("invalid_input", f"'{key}' must be true or false", EXIT_INVALID_INPUT)
+    return value
+
+
+def text(params: dict[str, Any], key: str) -> str | None:
+    value = params.get(key)
+    if value is not None and not isinstance(value, str):
+        raise BackendError("invalid_input", f"'{key}' must be a string", EXIT_INVALID_INPUT)
+    return value
+
+
+HEARTBEAT_INTERVAL = 1.0  # seconds between envelopes
+
+
+def heartbeat(
+    check: Callable[[], None],
+    progress: Callable[[int, None, str], None],
+    message: str,
+    clock: Callable[[], float] = time.monotonic,
+) -> Callable[[], None]:
+    """A cancel check that also reports life: the GUI stops a job that is silent for
+    60 s, and folder discovery has no total to report progress against."""
+    last = clock()
+
+    def tick() -> None:
+        nonlocal last
+        check()
+        now = clock()
+        if now - last >= HEARTBEAT_INTERVAL:
+            progress(0, None, message)
+            last = now
+
+    return tick

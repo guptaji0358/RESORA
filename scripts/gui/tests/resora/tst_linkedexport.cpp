@@ -382,6 +382,8 @@ private slots:
     // published as a verified export. The finalize seam runs exactly in that window: it damages the source
     // (same size, mtime restored) and then performs the real swap. Expected (detect-after-publish): the swap
     // happens, but the export is reported as SourceProblem and the destination is kept, not trusted.
+    // A source that another program already holds open for writing cannot be locked, so the post-publish
+    // re-check is what catches this edit.
     void sourceEditedBetweenFinalRehashAndRenameIsNotPublished()
     {
         const QByteArray orig = pattern(4096, 21);
@@ -391,6 +393,8 @@ private slots:
         const QDateTime mtime = QFileInfo(p("g1.png")).lastModified();
         auto in = base();
         in.images = {img(p("g1.png"))};
+        QFile writer(p("g1.png"));
+        QVERIFY(writer.open(QIODevice::ReadWrite));  // open before the export: defeats the source hold
         bool tampered = false;
         detail::ExportSeams seams;
         seams.finalize = [&](const QString &tmp, const QString &target) {
@@ -412,6 +416,29 @@ private slots:
         QCOMPARE(r.issues[0].kind, SourceIssue::Changed);
         QVERIFY(QFile::exists(p("gap.resora")));  // detect-after-publish: kept, reported as failed
         QCOMPARE(tmpLeftovers(dir_.path()), QStringList());
+    }
+
+    void sourceCannotBeEditedOrDeletedDuringRename()
+    {
+#ifndef Q_OS_WIN
+        QSKIP("Windows share modes");
+#endif
+        const QByteArray orig = pattern(4096, 27);
+        QVERIFY(put(p("i1.png"), orig));
+        auto in = base();
+        in.images = {img(p("i1.png"))};
+        bool wrote = true, removed = true;
+        detail::ExportSeams seams;
+        seams.finalize = [&](const QString &tmp, const QString &target) {
+            wrote = QFile(p("i1.png")).open(QIODevice::ReadWrite);
+            removed = QFile::remove(p("i1.png"));
+            return finalizeDestination(tmp, target);
+        };
+        const auto r = detail::exportLinkedWith(in, p("held.resora"), ExportProgressFn{}, seams);
+        QVERIFY(!wrote);
+        QVERIFY(!removed);
+        QCOMPARE(r.error, ExportError::None);
+        QVERIFY(QFile(p("i1.png")).open(QIODevice::ReadWrite));  // released afterwards
     }
 
     // A source edited after verification but before the final re-check and swap must be REFUSED: the

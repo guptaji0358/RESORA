@@ -309,6 +309,31 @@ private slots:
         QVERIFY(!job.isRunning());
     }
 
+    void missingFileNamesWhatAnInterruptedExportLeft()
+    {
+        const QString file = p("gone.resora");
+        exportTo(resoraui::Mode::Bundled, file);
+        const QString complete = file + ".0123abcd.tmp", partial = file + ".89abcdef.tmp.AbCdEf";
+        QVERIFY(QFile::rename(file, complete));  // the state a kill between the two renames leaves
+        QVERIFY(put(partial, "partial"));
+
+        OpenResoraDialog dlg;
+        dlg.setFile(file);
+        QVERIFY(dlg.message().contains("gone.resora.0123abcd.tmp"));
+        QVERIFY(dlg.message().contains("gone.resora.89abcdef.tmp.AbCdEf"));
+        QVERIFY(!dlg.openButton()->isEnabled());
+        QVERIFY(QFileInfo(complete).isFile() && QFileInfo(partial).isFile() && !QFileInfo::exists(file));
+
+        dlg.setFile(p("other.resora"));  // no leftovers: the note goes away
+        QVERIFY(dlg.message().isEmpty());
+
+        dlg.setFile(complete);  // a survivor can be opened as it is
+        QVERIFY(dlg.startOpen());
+        QTRY_VERIFY(!dlg.isRunning());
+        QCOMPARE(dlg.state(), OpenResoraDialog::State::Done);
+        QVERIFY(QFileInfo(complete).isFile() && !QFileInfo::exists(file));
+    }
+
     void missingFileCannotStart()
     {
         OpenResoraDialog dlg;
@@ -359,6 +384,25 @@ private slots:
         const auto *big = rp->model().find(idOf(rp, "big.png"));
         QVERIFY(big && big->roles.contains("largest") && big->roles.contains("highest"));
         QCOMPARE(rp->table()->item(0, 2)->text(), QString("Missing"));
+    }
+
+    // A retry that fails for another reason (file briefly unreadable) must not forget accepted replacements.
+    void reopenAfterFailedRetryKeepsChosenReplacements()
+    {
+        OpenResoraDialog dlg;
+        blockBoth(dlg);
+        RelinkPanel *rp = dlg.relinkPanel();
+        rp->assign(idOf(rp, "big.png"), p("moved_big.png"));
+        rp->assign(idOf(rp, "s.jpg"), p("moved_s.jpg"));
+        const QByteArray good = slurp(p("l.resora"));
+        put(p("l.resora"), QByteArray(300, 'q'));
+        QVERIFY(dlg.retryWithRelinks());
+        QTRY_VERIFY(!dlg.isRunning());
+        QCOMPARE(dlg.state(), OpenResoraDialog::State::Failed);
+        put(p("l.resora"), good);
+        dlg.openButton()->click();
+        QTRY_VERIFY(!dlg.isRunning());
+        QCOMPARE(dlg.state(), OpenResoraDialog::State::Done);
     }
 
     // Every column, including all action buttons, is visible without horizontal scrolling.
@@ -513,6 +557,45 @@ private slots:
         QCOMPARE(asked, 2);
         QVERIFY(!rp->complete());  // big.png is still unresolved
         QVERIFY(!dlg.retryWithRelinks());
+    }
+
+    void folderSearchMatchesSameNamesByRecordedFolder()
+    {
+        put(p("found/a/IMG.jpg"), "a");
+        put(p("found/b/IMG.jpg"), "b");
+        QList<resora::LinkStatus> problems(2);
+        for (int i = 0; i < 2; ++i) {
+            problems[i].imageId = QString::number(i);
+            problems[i].name = "IMG.jpg";
+            problems[i].recordedPath = QStringLiteral("C:/old/%1/IMG.jpg").arg(i ? "a" : "b");
+        }
+        const auto m = resoraui::matchByName(problems, p("found"));
+        QCOMPARE(m.value("0"), p("found/b/IMG.jpg"));
+        QCOMPARE(m.value("1"), p("found/a/IMG.jpg"));
+        QVERIFY(QDir(p("found")).removeRecursively());
+    }
+
+    void folderSearchRunsInTheBackgroundAndCanBeDiscarded()
+    {
+        OpenResoraDialog dlg;
+        blockBoth(dlg);
+        RelinkPanel *rp = dlg.relinkPanel();
+        QVERIFY(QDir().mkpath(p("search")));
+        QVERIFY(QFile::copy(p("moved_big.png"), p("search/big.png")));
+        QVERIFY(QFile::copy(p("moved_s.jpg"), p("search/s.jpg")));
+        rp->assignFolder(p("search"));
+        QVERIFY(rp->isSearching());  // returned before the walk was delivered
+        QVERIFY(!dlg.openButton()->isEnabled());
+        QTRY_VERIFY(!rp->isSearching());
+        QVERIFY(rp->complete());
+        // a cancelled search assigns nothing
+        for (const auto &row : rp->model().rows())
+            QVERIFY(rp->clearReplacement(row.imageId));
+        rp->assignFolder(p("search"));
+        rp->cancelSearch();
+        QTRY_VERIFY(!rp->isSearching());
+        QVERIFY(rp->chosen().isEmpty());
+        QVERIFY(QDir(p("search")).removeRecursively());
     }
 
     void wrongReplacementRejectedAcceptedOneKeptAndClearRestores()

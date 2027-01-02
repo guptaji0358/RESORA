@@ -56,6 +56,14 @@ class Verdicts(Base):
             self.assertEqual(f["verdict"], "pixel_identical", f["name"])
             self.assertTrue(f["transform"], f["name"])
 
+    def test_a_pixel_identical_copy_scores_100_percent(self):
+        base = picture(7, (640, 480))
+        self.save(base, "a.png")
+        self.save(base.transpose(Image.Transpose.ROTATE_90), "b.png")
+        group = self.scan()["similar_groups"][0]
+        self.assertEqual([f["similarity"] for f in group["files"]], [100.0, 100.0])
+        self.assertEqual(group["lowest_similarity"], 100.0)
+
     def test_cached_fingerprints_keep_every_orientation(self):
         base = picture(7, (640, 480))
         self.save(base, "a.png")

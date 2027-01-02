@@ -32,12 +32,14 @@ def render(a: Picture, b: Picture, orientation: int, output: Path) -> float | No
     return round(100.0 * mask.histogram()[255] / (size[0] * size[1]), 2)
 
 
-def render_aligned(first: Described, second: Described, found: Alignment, output: Path) -> float:
+def render_aligned(first: Described, second: Described, found: Alignment, output: Path) -> tuple[float, float]:
     """For crops: the second image dimmed, red where it differs from the matching part of the
-    first. Areas with no counterpart in the first image are tinted. Returns percent red."""
+    first. Areas with no counterpart in the first image are tinted. Returns (percent red, percent tinted)."""
     import cv2
     import numpy as np
 
+    if found.mirrored:
+        second = second.mirror()  # work in the matched frame; flipped back before saving
     height, width = second.grey.shape
     inverse = cv2.invertAffineTransform(found.matrix)
     warped = cv2.warpAffine(first.grey, inverse, (width, height), flags=cv2.INTER_LINEAR)
@@ -49,5 +51,7 @@ def render_aligned(first: Described, second: Described, found: Alignment, output
     shown = np.repeat((second.grey * 0.55).astype(np.uint8)[:, :, None], 3, axis=2)
     shown[~inside] = (shown[~inside] // 2) + np.array((20, 40, 90), np.uint8)  # not part of the first image
     shown[differs] = MARK
+    if found.mirrored:
+        shown = shown[:, ::-1].copy()
     Image.fromarray(shown, "RGB").save(output, "PNG")
-    return round(100.0 * float(differs.mean()), 2)
+    return round(100.0 * float(differs.mean()), 2), round(100.0 * float((~inside).mean()), 2)

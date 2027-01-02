@@ -5,9 +5,14 @@
 #include <QSet>
 
 namespace {
+// Same set a folder scan picks up (engine candidate_extensions); test_import_extensions keeps them in step.
 const QStringList kExtensions{"jpg", "jpeg", "jpe", "jfif", "png", "webp", "bmp", "dib", "tif", "tiff",
                               "gif", "ico", "ppm", "pgm", "pbm", "tga", "jp2", "j2k", "pcx",
-                              "avif", "heic", "heif", "jxl"};
+                              "avif", "heic", "heif", "jxl",
+                              "apng", "avifs", "blp", "bw", "cur", "dcx", "dds", "emf", "eps", "fit", "fits",
+                              "flc", "fli", "ftc", "ftu", "gbr", "icb", "icns", "iim", "im", "j2c", "jpc",
+                              "jpf", "jpx", "mpeg", "mpg", "msp", "pcd", "pfm", "pnm", "ps", "psd", "pxr",
+                              "qoi", "ras", "rgb", "rgba", "sgi", "vda", "vst", "wmf", "xbm", "xpm"};
 constexpr int kListedNames = 5;
 
 QString nativeAbsolute(const QString &p)

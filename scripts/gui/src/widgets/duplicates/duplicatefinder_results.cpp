@@ -31,7 +31,11 @@ void revealInFolder(const QString &path)
 {
     const QString native = QDir::toNativeSeparators(path);
 #ifdef Q_OS_WIN
-    QProcess::startDetached(QStringLiteral("explorer.exe"), {QStringLiteral("/select,") + native});
+    // Only the path may be quoted: Explorer opens Documents when the whole argument is.
+    QProcess explorer;
+    explorer.setProgram(QStringLiteral("explorer.exe"));
+    explorer.setNativeArguments(QStringLiteral("/select,\"%1\"").arg(native));
+    explorer.startDetached();
 #else
     QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(path).absolutePath()));
 #endif
@@ -147,6 +151,7 @@ QWidget *DuplicateFinder::groupHeader(const DupGroup &g, int number)
     h->addStretch(1);
     const QString detail = g.exact ? tr("Exact · saves %1").arg(DuplicatesModel::bytesText(g.savingsBytes))
                                    : g.lowest < 0 ? g.category
+                                   : g.lowest >= 99.95 ? tr("%1 · %2 match").arg(g.category, DuplicatesModel::similarityText(g.lowest))
                                    : tr("%1 · ≥ %2 match").arg(g.category, DuplicatesModel::similarityText(g.lowest));
     auto *d = new QLabel(detail);
     d->setProperty("role", QStringLiteral("muted"));
