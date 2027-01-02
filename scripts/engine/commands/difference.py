@@ -12,10 +12,10 @@ from typing import Any
 
 from ..command import Command, Context
 from ..duplicates.diffview import render, render_aligned
-from ..duplicates.features import align_both, describe, load_grey
+from ..duplicates.pairverdict import pair_verdict
 from ..duplicates.perceptual import FingerprintError
 from ..duplicates.pixels import ORIENTATIONS, load
-from ..duplicates.verify import SIMILAR_ONLY, best_orientation, compare
+from ..duplicates.verify import best_orientation
 from ..protocol import EXIT_INVALID_INPUT, BackendError
 
 
@@ -57,28 +57,26 @@ def run(args: argparse.Namespace, ctx: Context) -> dict[str, Any]:
         ctx.emit.progress(index, 2, "Reading images")
     first, second = pictures
     turn = best_orientation(first.image, second.image)
-    result = compare(first, second, turn)
+    try:
+        pair = pair_verdict(Path(files[0]), Path(files[1]), first, second, turn)
+    except FingerprintError as exc:
+        raise _invalid(exc.message) from exc
     ctx.cancel.check()
-    verdict, found = result.verdict, None
-    if verdict == SIMILAR_ONLY:  # possibly a crop or an edit: try to line the pictures up by their detail
-        try:
-            base, other = (describe(load_grey(Path(name))) for name in files)
-        except FingerprintError as exc:
-            raise _invalid(exc.message) from exc
-        found, aligned = align_both(base, other)
-        if aligned is not None:
-            verdict, turn = aligned, 0
-    changed = None
+    result, verdict, found = pair.pixels, pair.verdict, pair.alignment
+    if pair.aligned:
+        turn = 1 if found is not None and found.mirrored else 0
+    changed = outside = None
     if output is not None:
         try:
-            if result.same_framing and verdict == result.verdict:
+            if result.same_framing and not pair.aligned:
                 changed = render(first, second, turn, Path(output))
             elif found is not None:
-                changed = render_aligned(base, other, found, Path(output))
+                changed, outside = render_aligned(pair.first, pair.second, found, Path(output))
         except OSError as exc:
             raise BackendError("output_error", f"could not write the difference picture: {exc}") from exc
     return {"verdict": verdict, "difference": result.mean, "same_framing": result.same_framing,
             "transform": ORIENTATIONS[turn][1], "changed_percent": changed,
+            "outside_percent": outside,
             "image": output if changed is not None else None}
 
 

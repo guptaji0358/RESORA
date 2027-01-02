@@ -151,6 +151,7 @@ QWidget *DuplicateFinder::groupHeader(const DupGroup &g, int number)
     h->addStretch(1);
     const QString detail = g.exact ? tr("Exact · saves %1").arg(DuplicatesModel::bytesText(g.savingsBytes))
                                    : g.lowest < 0 ? g.category
+                                   : g.lowest >= 99.95 ? tr("%1 · %2 match").arg(g.category, DuplicatesModel::similarityText(g.lowest))
                                    : tr("%1 · ≥ %2 match").arg(g.category, DuplicatesModel::similarityText(g.lowest));
     auto *d = new QLabel(detail);
     d->setProperty("role", QStringLiteral("muted"));

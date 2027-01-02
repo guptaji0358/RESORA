@@ -19,6 +19,7 @@ FEATURES = 1200
 MIN_MATCHES = 20
 MIN_INLIERS = 15
 MIN_INLIER_SHARE = 0.25   # the pixel check afterwards is what rejects chance fits
+MAX_SCALE = 10.0          # a transform beyond this (either way) is a collapsed chance fit, not a resize
 MIN_OVERLAP = 0.25        # of the second picture's area that must lie inside the first
 CHANGED_LEVEL = 40        # grey levels (after a blur) that count as a different pixel
 CROP_CHANGED_MAX = 0.02   # share of the shared area that may differ for a clean crop
@@ -33,6 +34,13 @@ class Described:
     grey: Any          # uint8 array, long side <= WORK_EDGE
     points: Any        # N x 2 float32
     descriptors: Any   # N x 32 uint8, or None when the picture has no usable detail
+    _mirror: Described | None = None
+
+    def mirror(self) -> Described:
+        """The same picture flipped left to right (described once, on first use)."""
+        if self._mirror is None:
+            self._mirror = describe(Image.fromarray(self.grey[:, ::-1].copy()))
+        return self._mirror
 
 
 @dataclass
@@ -42,6 +50,7 @@ class Alignment:
     changed: float     # share of the shared area that differs
     coverage: float    # share of the first picture that the second one shows
     same_frame: bool = False
+    mirrored: bool = False  # `matrix` then maps the mirrored second picture
 
 
 def load_grey(path: Path) -> Image.Image:
@@ -77,7 +86,20 @@ def describe(grey: Image.Image) -> Described:
 
 
 def align(first: Described, second: Described) -> Alignment | None:
-    """How `second` sits in `first` (shift, scale, rotation). None when they are not related."""
+    """How `second` sits in `first` (shift, scale, rotation, mirroring). None when they are not related.
+
+    The detail descriptors do not survive mirroring, so the flipped `second` is tried when the
+    picture as it is does not fit. One horizontal flip covers vertical ones (plus rotation)."""
+    found = _fit(first, second)
+    if found is None and first.descriptors is not None and second.descriptors is not None:
+        found = _fit(first, second.mirror())
+        if found is not None:
+            found.mirrored = True
+    return found
+
+
+def _fit(first: Described, second: Described) -> Alignment | None:
+    """`align` without mirroring."""
     import cv2
     import numpy as np
 
@@ -92,12 +114,14 @@ def align(first: Described, second: Described) -> Alignment | None:
     matrix, inliers = cv2.estimateAffinePartial2D(source, target, method=cv2.RANSAC, ransacReprojThreshold=3.0)
     if matrix is None or inliers.sum() < max(MIN_INLIERS, MIN_INLIER_SHARE * len(good)):
         return None
+    scale = float(np.hypot(matrix[0, 0], matrix[1, 0]))
+    if not 1.0 / MAX_SCALE <= scale <= MAX_SCALE:
+        return None
     height, width = first.grey.shape
     warped = cv2.warpAffine(second.grey, matrix, (width, height), flags=cv2.INTER_LINEAR)
     inside = cv2.warpAffine(np.full(second.grey.shape, 255, np.uint8), matrix, (width, height), flags=cv2.INTER_NEAREST)
     inside = cv2.erode(inside, np.ones((5, 5), np.uint8)) > 0  # resampled edges are not evidence
     shared = int(inside.sum())
-    scale = float(np.hypot(matrix[0, 0], matrix[1, 0]))
     second_area = second.grey.size * scale * scale
     if shared == 0 or shared < MIN_OVERLAP * second_area:
         return None

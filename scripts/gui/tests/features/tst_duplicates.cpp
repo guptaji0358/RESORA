@@ -129,12 +129,33 @@ private slots:
         QVERIFY(verdictShown);
     }
 
+    void aFullMatchHeaderHasNoAtLeastSign()
+    {
+        DuplicateFinder dlg({}, QString(), QString());
+        DupResult r = DuplicatesModel::fromJson(sample());
+        QVERIFY(!r.similar.isEmpty());
+        r.similar[0].lowest = 100.0;
+        dlg.showResult(r);
+        dlg.showKind(false);
+        bool full = false, atLeast = false;
+        for (QLabel *l : dlg.findChildren<QLabel *>()) {
+            full |= l->text().endsWith("100.0% match");
+            atLeast |= l->text().contains(QStringLiteral("≥ 100"));
+        }
+        QVERIFY(full);
+        QVERIFY(!atLeast);
+    }
+
     void differenceViewStatesTheVerdict()
     {
         DifferenceView view;
         view.showResult(QJsonObject{{"verdict", "similar_only"}, {"changed_percent", 1.5}, {"same_framing", true}});
         QVERIFY(view.verdictText().startsWith("Looks similar only"));
         QVERIFY(view.verdictText().contains("1.50%"));
+        QVERIFY(!view.verdictText().contains("blue"));
+        view.showResult(QJsonObject{{"verdict", "cropped"}, {"changed_percent", 0.0}, {"outside_percent", 48.3},
+                                    {"same_framing", false}});
+        QVERIFY(view.verdictText().contains("0.00% of the picture marked red, 48.30% tinted blue"));
         view.showResult(QJsonObject{{"verdict", "similar_only"}, {"same_framing", false}});
         QVERIFY(!view.verdictText().contains('%'));
     }

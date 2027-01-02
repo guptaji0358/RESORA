@@ -80,6 +80,62 @@ class Cropped(Base):
                 self.assertEqual(shown.size, image.size if max(image.size) <= 1024 else shown.size)
             self.assertEqual(r["changed_percent"] > 1, verdict == "edited", r["changed_percent"])
 
+    def test_mirrored_crop_is_found_and_lined_up(self):
+        base = scene(1)
+        part = base.crop((200, 100, 1000, 900))
+        for name, method in (("mirror.png", Image.Transpose.FLIP_LEFT_RIGHT),
+                             ("flip.png", Image.Transpose.FLIP_TOP_BOTTOM)):
+            a, b = self.save(base, "full.png"), self.save(part.transpose(method), name)
+            for limit in (60, 0):  # every pair, and through the feature index
+                with mock.patch.object(cropped, "DIRECT_LIMIT", limit):
+                    r = self.scan()
+                self.assertEqual(self.rows(r), {"full.png": "base", name: "cropped"}, limit)
+                self.assertEqual(r["similar_groups"][0]["files"][1]["transform"], "mirrored")
+            for files in ([str(a), str(b)], [str(b), str(a)]):
+                out = self.root.parent / (self.root.name + "_diff.png")
+                self.addCleanup(out.unlink, missing_ok=True)
+                d = cmd.run(argparse.Namespace(files=[], output=None), Context(
+                    Emitter(io.StringIO()), CancelToken(), {"files": files, "output": str(out)}))
+                self.assertEqual((d["verdict"], d["transform"]), ("cropped", "mirrored"))
+                self.assertLess(d["changed_percent"], 1)
+            b.unlink()
+
+    def test_mirroring_does_not_relate_different_pictures(self):
+        for seed in range(1, 7):
+            self.save(scene(seed).transpose(Image.Transpose.FLIP_LEFT_RIGHT if seed % 2 else
+                                            Image.Transpose.ROTATE_180), f"{seed}.png")
+        self.assertEqual(self.scan()["similar_groups"], [])
+
+    def test_a_collapsed_transform_is_not_a_match(self):
+        """Unrelated pictures once grouped: every match pointed at one spot (scale 0)."""
+        import numpy as np
+
+        first, second = features.describe(scene(1).convert("L")), features.describe(scene(2).convert("L"))
+        flat = np.array([[0.0, 0.0, 300.0], [0.0, 0.0, 40.0]])
+        pairs = [[mock.Mock(distance=1, queryIdx=i, trainIdx=i), mock.Mock(distance=100)] for i in range(40)]
+        with mock.patch("cv2.BFMatcher") as matcher, mock.patch(
+                "cv2.estimateAffinePartial2D", return_value=(flat, np.ones((40, 1)))):
+            matcher.return_value.knnMatch.return_value = pairs
+            self.assertIsNone(features.align(first, second))
+
+    def test_slight_crop_reads_the_same_in_the_list_and_in_differences(self):
+        base = scene(1)
+        a = self.save(base, "a.png")
+        b = self.save(base.crop((32, 24, 1589, 1192)), "b.png")  # same shape: a fingerprint match too
+        group = self.scan()["similar_groups"][0]
+        d = cmd.run(argparse.Namespace(files=[], output=None),
+                    Context(Emitter(io.StringIO()), CancelToken(), {"files": [str(a), str(b)]}))
+        self.assertEqual((group["files"][1]["verdict"], d["verdict"]), ("cropped", "cropped"))
+        self.assertGreaterEqual(group["files"][1]["similarity"], 90)  # found by the fingerprint stage
+
+    def test_difference_reports_the_part_the_first_image_does_not_show(self):
+        base = scene(1)
+        a, b = self.save(base.crop((0, 0, 800, 1200)), "half.png"), self.save(base, "full.png")
+        d = cmd.run(argparse.Namespace(files=[], output=None), Context(
+            Emitter(io.StringIO()), CancelToken(), {"files": [str(a), str(b)], "output": str(self.root / "d.png")}))
+        self.assertAlmostEqual(d["outside_percent"], 50, delta=3)
+        self.assertLess(d["changed_percent"], 1)
+
     def test_the_verdict_does_not_depend_on_which_file_comes_first(self):
         """Seen on real pictures: one direction reports the whole frame on both sides, the other does not."""
         base = scene(1)
