@@ -45,6 +45,7 @@ private:
     void onFinished(const resoraui::ImportOutcome &o);
     void setState(State s);
     void browse();
+    void showLeftovers();  // names what an interrupted export left when the chosen file is absent
     void chooseFolder();
 
     State state_ = State::Idle;
@@ -53,6 +54,7 @@ private:
     std::shared_ptr<dashboard::Session> session_;
     std::shared_ptr<dashboard::CacheCleanupManager> cleanup_;
     bool closeWhenDone_ = false;
+    bool leftoversShown_ = false;
 
     QLineEdit *path_ = nullptr;
     WrapText *status_ = nullptr;

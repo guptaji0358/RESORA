@@ -309,6 +309,31 @@ private slots:
         QVERIFY(!job.isRunning());
     }
 
+    void missingFileNamesWhatAnInterruptedExportLeft()
+    {
+        const QString file = p("gone.resora");
+        exportTo(resoraui::Mode::Bundled, file);
+        const QString complete = file + ".0123abcd.tmp", partial = file + ".89abcdef.tmp.AbCdEf";
+        QVERIFY(QFile::rename(file, complete));  // the state a kill between the two renames leaves
+        QVERIFY(put(partial, "partial"));
+
+        OpenResoraDialog dlg;
+        dlg.setFile(file);
+        QVERIFY(dlg.message().contains("gone.resora.0123abcd.tmp"));
+        QVERIFY(dlg.message().contains("gone.resora.89abcdef.tmp.AbCdEf"));
+        QVERIFY(!dlg.openButton()->isEnabled());
+        QVERIFY(QFileInfo(complete).isFile() && QFileInfo(partial).isFile() && !QFileInfo::exists(file));
+
+        dlg.setFile(p("other.resora"));  // no leftovers: the note goes away
+        QVERIFY(dlg.message().isEmpty());
+
+        dlg.setFile(complete);  // a survivor can be opened as it is
+        QVERIFY(dlg.startOpen());
+        QTRY_VERIFY(!dlg.isRunning());
+        QCOMPARE(dlg.state(), OpenResoraDialog::State::Done);
+        QVERIFY(QFileInfo(complete).isFile() && !QFileInfo::exists(file));
+    }
+
     void missingFileCannotStart()
     {
         OpenResoraDialog dlg;
