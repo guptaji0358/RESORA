@@ -14,6 +14,11 @@
 #include <QHash>
 #include <QUuid>
 
+#ifdef Q_OS_WIN
+#include <windows.h>
+#include <vector>
+#endif
+
 namespace resora {
 
 namespace {
@@ -46,6 +51,35 @@ QJsonValue nz(const QJsonValue &v) { return v.isUndefined() ? QJsonValue(QJsonVa
 // Stage windows of the overall bar: validate 0-850, write 850-920, verify 920-950, finalize 950, done 1000.
 constexpr int kBase[] = {0, 850, 920, 950, 1000};
 constexpr int kSpan[] = {850, 70, 30, 0, 0};
+// While alive, other programs cannot write, rename or delete the held sources (Windows share mode).
+// Best effort: a source another program already has open for writing cannot be held; the post-publish
+// re-check still covers it.
+class SourceHolds
+{
+public:
+    SourceHolds() = default;
+    SourceHolds(const SourceHolds &) = delete;
+    SourceHolds &operator=(const SourceHolds &) = delete;
+#ifdef Q_OS_WIN
+    void add(const QString &path)
+    {
+        const HANDLE h = CreateFileW(QDir::toNativeSeparators(path).toStdWString().c_str(), GENERIC_READ,
+                                     FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (h != INVALID_HANDLE_VALUE)
+            held_.push_back(h);
+    }
+    ~SourceHolds()
+    {
+        for (HANDLE h : held_)
+            CloseHandle(h);
+    }
+
+private:
+    std::vector<HANDLE> held_;
+#else
+    void add(const QString &) {}
+#endif
+};
 }  // namespace
 
 LinkedExportResult exportLinked(const LinkedExportInput &in, const QString &targetPath, const ExportProgressFn &progress)
@@ -310,6 +344,9 @@ LinkedExportResult runLinked(const LinkedExportInput &in, const QString &targetP
         res.message = QStringLiteral("A referenced image could not be read during the export");
         return res;
     };
+    SourceHolds holds;  // released when the export returns, after the swap and the last re-check
+    for (const LinkedImage &im : in.images)
+        holds.add(im.sourcePath);
     for (int i = 0; i < in.images.size(); ++i)
         if (!detail::sameSource(in.images[i].sourcePath, srcs[i])) {
             if (!QFileInfo(in.images[i].sourcePath).isFile())
